@@ -1495,3 +1495,18 @@ a { color: inherit; text-decoration: none; }
     padding-bottom: 132px !important;
   }
 }
+
+
+/* Notebook: preencher melhor a área branca com o conteúdo Wellhub */
+@media (min-width: 901px) {
+  .wellhub-feature-inner {
+    transform: translateY(24px);
+  }
+  .wellhub-feature-intro h2 {
+    font-size: clamp(36px, 4vw, 51px) !important;
+  }
+  .wellhub-feature-intro p {
+    font-size: 15px !important;
+    line-height: 1.7 !important;
+  }
+}
