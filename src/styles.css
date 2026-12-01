@@ -1367,3 +1367,25 @@ a { color: inherit; text-decoration: none; }
       #ccd7e5 67%, #9aacc5 82%, #536b91 93%, #071b49 100%) !important;
   }
 }
+
+/* Wellhub: ocupar a área visível do notebook com fundo branco puro.
+   Sem gradientes ou alterações no hero/mascote. */
+@media (min-width: 901px) {
+  .wellhub-feature {
+    background: #fff !important;
+    min-height: calc(100vh - 76px) !important;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    padding: 56px 0 72px !important;
+  }
+  .wellhub-feature:after { display: none !important; content: none !important; }
+  .wellhub-feature-inner { width: 100%; }
+}
+@media (max-width: 900px) {
+  .wellhub-feature {
+    background: #fff !important;
+    padding-bottom: 76px !important;
+  }
+  .wellhub-feature:after { display: none !important; content: none !important; }
+}
