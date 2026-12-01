@@ -165,7 +165,7 @@ function HomePage() {
       <section className="wellhub-feature" id="plataformas">
         <div className="container wellhub-feature-inner">
           <div className="wellhub-feature-intro">
-            <span className="wellhub-feature-eyebrow">BEM-ESTAR QUE ACOMPANHA VOCÊ</span>
+            <span className="wellhub-feature-eyebrow">CHECK IN EVERY DAY</span>
             <div className="wellhub-feature-word">wellhub</div>
             <h2>Mais possibilidades<br /><span>para cuidar de você.</span></h2>
             <p>Uma experiência que conecta você a opções de atividade física e bem-estar, em uma única assinatura.</p>
@@ -192,7 +192,7 @@ function HomePage() {
       <section className="totalpass-feature" id="totalpass">
         <div className="container totalpass-feature-inner">
           <div className="totalpass-feature-intro">
-            <span className="totalpass-feature-eyebrow">02 / CONHEÇA O TOTALPASS</span>
+            <span className="totalpass-feature-eyebrow">NÃO ACEITE NADA MENOS QUE O TOTAL</span>
             <div className="totalpass-feature-word"><span>Total</span><span>Pass</span></div>
             <h2>Uma rotina ativa.<br /><span>Um cuidado completo.</span></h2>
             <p>Descubra uma forma de cuidar do corpo e da mente, com opções que acompanham o seu estilo de vida.</p>
