@@ -212,6 +212,32 @@ function HomePage() {
         </div>
       </section>
 
+      <section className="platform-choice-section" id="escolha-plataforma">
+        <div className="container platform-choice-inner">
+          <div className="platform-choice-heading">
+            <span className="eyebrow">SUA ESCOLHA, SEU CAMINHO</span>
+            <h2>Do seu jeito.<br /><span>No seu ritmo.</span></h2>
+            <p>Escolha a plataforma que combina com você e encontre a melhor forma de começar.</p>
+          </div>
+          <div className="platform-choice-grid">
+            <a className="platform-choice-card platform-wellhub" href="#planos">
+              <div className="platform-choice-brand"><span className="platform-brand-well">well</span><span className="platform-brand-hub">hub</span></div>
+              <span className="platform-choice-accent" />
+              <h3>Mais movimento.<br />Mais possibilidades.</h3>
+              <p>Academias, atividades e opções de bem-estar para fazer parte da sua rotina.</p>
+              <span className="platform-choice-link">Quero Wellhub <ArrowRight size={17} /></span>
+            </a>
+            <a className="platform-choice-card platform-totalpass" href="#planos">
+              <div className="platform-choice-brand"><span className="platform-brand-total">Total</span><span className="platform-brand-pass">Pass</span></div>
+              <span className="platform-choice-accent" />
+              <h3>Seu bem-estar.<br />Por completo.</h3>
+              <p>Explore formas de cuidar da saúde, se movimentar e viver melhor.</p>
+              <span className="platform-choice-link">Quero TotalPass <ArrowRight size={17} /></span>
+            </a>
+          </div>
+        </div>
+      </section>
+
       <section className="plans-section section-pad" id="planos">
         <div className="container">
           <div className="plans-top">
