@@ -909,3 +909,20 @@ a { color: inherit; text-decoration: none; }
 @media (min-width: 901px) {
   .hero-art .hero-mascot-floating { position: relative; top: 18px; }
 }
+
+
+/* Hero: apresentação oficial das plataformas no lugar da descrição antiga */
+.hero-platforms { margin-top: 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; color: #eaf4ff; }
+.hero-platform-intro, .hero-platform-outro { font-size: clamp(13px, 1.15vw, 16px); font-weight: 600; line-height: 1.3; }
+.hero-platform-logos { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.hero-platform-logos img { display: block; object-fit: contain; height: 40px; width: auto; max-width: 190px; }
+.hero-platform-logos img:first-child { max-width: 180px; }
+.hero-platform-logos img:last-child { max-width: 170px; }
+@media (max-width: 640px) {
+  .hero-platforms { margin-top: 16px; gap: 7px; }
+  .hero-platform-intro, .hero-platform-outro { font-size: 13px; }
+  .hero-platform-logos { gap: 16px; }
+  .hero-platform-logos img { height: 34px; max-width: 155px; }
+  .hero-platform-logos img:first-child { max-width: 145px; }
+  .hero-platform-logos img:last-child { max-width: 140px; }
+}
