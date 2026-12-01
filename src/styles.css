@@ -1437,3 +1437,31 @@ a { color: inherit; text-decoration: none; }
   .wellhub-story-copy h3 { font-size: 21px; }
   .wellhub-story-copy p { font-size: 13px; }
 }
+
+/* Wellhub card: borda realmente visível e tipografia consistente no conteúdo */
+.wellhub-story-card {
+  border: 2px solid #c8d6e8 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 12px 30px rgba(7,27,73,.12), 0 2px 8px rgba(7,27,73,.06) !important;
+  background: #fff !important;
+}
+.wellhub-story-copy {
+  border-top: 1px solid #e1e9f3;
+  background: #fff;
+}
+.wellhub-story-copy h3 {
+  font-family: "Sora", sans-serif !important;
+  font-weight: 800 !important;
+  color: #071b49 !important;
+}
+.wellhub-story-copy p {
+  font-family: "Sora", sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  line-height: 1.7 !important;
+  color: #405573 !important;
+}
+@media(max-width:640px) {
+  .wellhub-story-card { border-width: 2px !important; }
+  .wellhub-story-copy p { font-size: 13px !important; }
+}
