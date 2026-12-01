@@ -1118,12 +1118,6 @@ a { color: inherit; text-decoration: none; }
 .wellhub-feature-label { color:#d9365a !important; }
 .wellhub-feature-item h3 { color:#071b49 !important; }
 .wellhub-feature-item p { color:#4c5d78 !important; }
-/* Acaba com a faixa azul residual entre o topo e o bloco branco ao rolar */
-.hero-section:after {
-  height:110px !important;
-  background:linear-gradient(180deg,transparent 0%,#ffffff 100%) !important;
-}
-
 /* Navegação com distribuição uniforme, centralização e maior peso */
 @media(min-width:641px) {
  .header-inner { gap:clamp(24px,3vw,48px); }
@@ -1131,20 +1125,6 @@ a { color: inherit; text-decoration: none; }
  .main-nav > a:not(.nav-cta) { color:#0756d9 !important; font-weight:800 !important; font-size:13px; white-space:nowrap; }
  .main-nav .nav-cta { font-weight:800 !important; white-space:nowrap; }
 }
-/* Transição azul-branco mais longa e difusa, sem linha de corte */
-.hero-section {
- background:linear-gradient(180deg,#06163a 0%,#071b49 46%,#0a347f 70%,#1760c8 88%,#347bd8 100%) !important;
-}
-.hero-section:after {
- height:clamp(170px,20vw,245px) !important;
- background:linear-gradient(180deg,
-   transparent 0%,
-   #ffffff12 16%,
-   #ffffff38 35%,
-   #ffffff85 64%,
-   #ffffff 100%) !important;
-}
-
 /* Fixar todos os links da navegação no azul HeroPass, em todos os estados */
 .site-header .main-nav a:not(.nav-cta),
 .site-header .main-nav a:not(.nav-cta):visited,
@@ -1274,29 +1254,6 @@ a { color: inherit; text-decoration: none; }
  .totalpass-feature-benefits small { text-align:left; }
 }
 
-
-/* Transições de seção suaves: sem linha de corte entre fundos */
-.hero-section {
-  position:relative;
-  overflow:hidden;
-  background:linear-gradient(180deg,#06163a 0%,#071b49 48%,#0a347f 72%,#1760c8 100%) !important;
-}
-.hero-section:after {
-  content:"";
-  position:absolute;
-  left:0;right:0;bottom:0;
-  height:clamp(220px,28vw,360px) !important;
-  pointer-events:none;
-  z-index:1;
-  background:linear-gradient(180deg,
-    rgba(255,255,255,0) 0%,
-    rgba(255,255,255,.035) 18%,
-    rgba(255,255,255,.12) 34%,
-    rgba(255,255,255,.34) 53%,
-    rgba(255,255,255,.72) 76%,
-    #fff 100%) !important;
-}
-.hero-content { position:relative;z-index:2; }
 
 /* O Wellhub começa no branco do fade e termina misturando com o navy do TotalPass */
 .wellhub-feature {
