@@ -1486,3 +1486,12 @@ a { color: inherit; text-decoration: none; }
   font-family: "Sora", sans-serif !important;
   font-weight: 700 !important;
 }
+
+
+/* Notebook: estender discretamente o branco da seção Wellhub antes do TotalPass */
+@media (min-width: 901px) {
+  .wellhub-feature {
+    min-height: calc(100vh - 76px + 72px) !important;
+    padding-bottom: 132px !important;
+  }
+}
