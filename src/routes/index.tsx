@@ -159,28 +159,24 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="platform-section section-pad" id="plataformas">
-        <div className="container">
-          <div className="platform-choice-heading">
-            <span className="eyebrow">ESCOLHA SUA PLATAFORMA</span>
-            <h2>Seu próximo passo para<br /><span>ter mais benefícios.</span></h2>
-            <p>Escolha Wellhub ou TotalPass e siga com sua adesão pela HeroPass.</p>
+      <section className="wellhub-spotlight section-pad" id="plataformas">
+        <div className="container wellhub-spotlight-inner">
+          <div className="wellhub-spotlight-brand">
+            <span className="wellhub-spotlight-kicker">BENEFÍCIO DE BEM-ESTAR</span>
+            <div className="wellhub-spotlight-word">wellhub</div>
+            <span className="wellhub-spotlight-tag">MOVIMENTO • SAÚDE • BEM-ESTAR</span>
           </div>
-          <div className="platform-choice-grid">
-            <article className="platform-choice-card wellhub-choice">
-              <span className="platform-choice-label">PLATAFORMA 01</span>
-              <h3 className="wellhub-choice-word">wellhub</h3>
-              <p>Tenha acesso ao Wellhub com orientação da equipe HeroPass durante seu processo de adesão.</p>
-              <a className="platform-choice-link" href="#planos">Quero Wellhub <ArrowRight size={17} /></a>
-            </article>
-            <article className="platform-choice-card totalpass-choice">
-              <span className="platform-choice-label">PLATAFORMA 02</span>
-              <h3 className="totalpass-choice-word"><span>Total</span><span>Pass</span></h3>
-              <p>Escolha o TotalPass e conte com nosso acompanhamento para encaminhar sua adesão.</p>
-              <a className="platform-choice-link" href="#planos">Quero TotalPass <ArrowRight size={17} /></a>
-            </article>
+          <div className="wellhub-spotlight-copy">
+            <h2>Seu bem-estar.<br /><span>Do seu jeito.</span></h2>
+            <p>Uma assinatura para explorar academias, estúdios e aplicativos de bem-estar — de acordo com o plano disponível para você.</p>
+            <ul>
+              <li><Check size={18} /> Academias e estúdios parceiros</li>
+              <li><Check size={18} /> Atividades e apps de bem-estar</li>
+              <li><Check size={18} /> Opções de planos para diferentes rotinas</li>
+            </ul>
+            <a className="wellhub-spotlight-cta" href="#planos">Quero Wellhub <ArrowRight size={18} /></a>
+            <small>Elegibilidade e opções dependem das regras vigentes.</small>
           </div>
-          <p className="platform-choice-note">A disponibilidade e a aprovação do cadastro dependem dos critérios vigentes de cada plataforma.</p>
         </div>
       </section>
 
