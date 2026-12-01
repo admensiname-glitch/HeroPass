@@ -1590,3 +1590,19 @@ a { color: inherit; text-decoration: none; }
     padding-bottom: clamp(82px, 6.8vw, 96px) !important;
   }
 }
+
+
+/* TotalPass: aplicar a mesma família tipográfica aprovada na seção Wellhub */
+.totalpass-feature-intro,
+.totalpass-feature-intro *,
+.totalpass-story-copy,
+.totalpass-story-copy *,
+.totalpass-story-label {
+  font-family: "Sora", sans-serif !important;
+}
+.totalpass-feature-intro h2,
+.totalpass-story-copy h3 { font-weight: 800 !important; }
+.totalpass-feature-intro p,
+.totalpass-story-copy p { font-weight: 500 !important; }
+.totalpass-feature-eyebrow,
+.totalpass-story-label { font-weight: 700 !important; }
