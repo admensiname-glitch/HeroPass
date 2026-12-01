@@ -999,3 +999,31 @@ a { color: inherit; text-decoration: none; }
   .platform-choice-card h3 { margin: 17px 0 12px; }
   .wellhub-choice-word, .totalpass-choice-word { font-size: 38px; }
 }
+
+/* Wellhub spotlight: uma plataforma por tela, contraste forte e sem cards */
+.wellhub-spotlight { padding: clamp(58px, 8vw, 100px) 0; background: linear-gradient(125deg, #071b49 0%, #0b2862 52%, #124da8 100%); color: #fff; overflow: hidden; }
+.wellhub-spotlight-inner { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(36px, 7vw, 90px); }
+.wellhub-spotlight-brand { min-height: 330px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; position: relative; padding: 34px; border-radius: 28px; background: radial-gradient(circle at 70% 35%, #ffffff20, transparent 50%), linear-gradient(140deg, #ffffff12, #ffffff05); border: 1px solid #ffffff20; }
+.wellhub-spotlight-brand:after { content: ""; position: absolute; width: 220px; height: 220px; right: -55px; bottom: -75px; border-radius: 50%; border: 1px solid #ffffff20; box-shadow: 0 0 0 30px #ffffff08, 0 0 0 60px #ffffff05; }
+.wellhub-spotlight-kicker { color: #c6dcff; font: 800 11px/1.4 "Manrope", sans-serif; letter-spacing: 1.8px; }
+.wellhub-spotlight-word { color: #EF466A; font: 800 clamp(52px, 6.4vw, 84px)/1 "Sora", sans-serif; letter-spacing: -4px; margin: 22px 0; text-shadow: 0 12px 40px #0003; }
+.wellhub-spotlight-tag { color: #d9e8ff; font: 700 11px/1.4 "Manrope", sans-serif; letter-spacing: 1.4px; }
+.wellhub-spotlight-copy h2 { margin: 0 0 18px; font: 800 clamp(36px, 4.5vw, 54px)/1.12 "Sora", sans-serif; letter-spacing: -2px; color: #fff; }
+.wellhub-spotlight-copy h2 span { color: #64b5ff; }
+.wellhub-spotlight-copy > p { color: #d7e5fa; font: 500 15px/1.7 "Manrope", sans-serif; margin: 0 0 22px; max-width: 480px; }
+.wellhub-spotlight-copy ul { list-style: none; margin: 0 0 26px; padding: 0; display: grid; gap: 12px; }
+.wellhub-spotlight-copy li { display: flex; align-items: center; gap: 10px; color: #f5f9ff; font: 700 14px/1.45 "Manrope", sans-serif; }
+.wellhub-spotlight-copy li svg { flex-shrink: 0; color: #62b6ff; }
+.wellhub-spotlight-cta { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #EF466A; color: #fff; padding: 15px 22px; font: 800 14px "Manrope", sans-serif; box-shadow: 0 12px 30px #ef466a35; transition: transform .2s, background .2s; }
+.wellhub-spotlight-cta:hover { transform: translateY(-2px); background: #ff5c7e; }
+.wellhub-spotlight-copy small { display: block; color: #a9c2e5; margin-top: 14px; font: 500 10px/1.5 "Manrope", sans-serif; }
+@media(max-width: 700px) {
+ .wellhub-spotlight { padding: 42px 0 50px; }
+ .wellhub-spotlight-inner { grid-template-columns: 1fr; gap: 28px; }
+ .wellhub-spotlight-brand { min-height: 205px; padding: 25px; border-radius: 22px; }
+ .wellhub-spotlight-word { font-size: clamp(46px, 13vw, 64px); letter-spacing: -3px; margin: 18px 0; }
+ .wellhub-spotlight-copy h2 { font-size: 36px; letter-spacing: -1.4px; }
+ .wellhub-spotlight-copy > p { font-size: 14px; }
+ .wellhub-spotlight-copy li { font-size: 13px; }
+ .wellhub-spotlight-cta { width: 100%; justify-content: center; min-height: 52px; }
+}
