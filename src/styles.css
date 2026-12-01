@@ -1273,3 +1273,77 @@ a { color: inherit; text-decoration: none; }
  .totalpass-feature-item p { font-size:12px !important; }
  .totalpass-feature-benefits small { text-align:left; }
 }
+
+
+/* Transições de seção suaves: sem linha de corte entre fundos */
+.hero-section {
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(180deg,#06163a 0%,#071b49 48%,#0a347f 72%,#1760c8 100%) !important;
+}
+.hero-section:after {
+  content:"";
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:clamp(220px,28vw,360px) !important;
+  pointer-events:none;
+  z-index:1;
+  background:linear-gradient(180deg,
+    rgba(255,255,255,0) 0%,
+    rgba(255,255,255,.035) 18%,
+    rgba(255,255,255,.12) 34%,
+    rgba(255,255,255,.34) 53%,
+    rgba(255,255,255,.72) 76%,
+    #fff 100%) !important;
+}
+.hero-content { position:relative;z-index:2; }
+
+/* O Wellhub começa no branco do fade e termina misturando com o navy do TotalPass */
+.wellhub-feature {
+  position:relative;
+  isolation:isolate;
+  background:#fff !important;
+  padding-bottom:clamp(115px,14vw,170px) !important;
+}
+.wellhub-feature:after {
+  content:"";
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:clamp(130px,17vw,210px);
+  pointer-events:none;
+  z-index:0;
+  background:linear-gradient(180deg,#fff 0%,#fff 12%,#f9fbff 34%,#dce8f7 58%,#7897c3 78%,#071b49 100%);
+}
+.wellhub-feature-inner { position:relative;z-index:1; }
+
+/* O fim do TotalPass mistura gradualmente com a área clara dos planos */
+.totalpass-feature {
+  position:relative;
+  isolation:isolate;
+  padding-bottom:clamp(120px,15vw,185px) !important;
+}
+.totalpass-feature:before {
+  height:0 !important;
+  background:none !important;
+}
+.totalpass-feature:after {
+  content:"";
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:clamp(140px,18vw,220px);
+  pointer-events:none;
+  z-index:0;
+  background:linear-gradient(180deg,
+    rgba(7,27,73,0) 0%,
+    rgba(7,27,73,.08) 20%,
+    rgba(7,27,73,.22) 38%,
+    rgba(7,27,73,.42) 55%,
+    rgba(7,27,73,.2) 72%,
+    #f6f8fc 100%);
+}
+.totalpass-feature-inner { position:relative;z-index:1; }
+
+/* Remover bordas/sombras que possam parecer uma linha divisória */
+.wellhub-feature,
+.totalpass-feature,
+.plans-section { border-top:0 !important; }
