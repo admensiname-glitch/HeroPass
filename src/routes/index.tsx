@@ -149,7 +149,14 @@ function HomePage() {
               Mais vantagens<br />
               <span>para você!</span>
             </h1>
-            <p>Aproveite benefícios exclusivos, descontos incríveis e muito mais, em um só lugar.</p>
+            <div className="hero-platforms">
+              <span className="hero-platform-intro">Tenha acesso ao</span>
+              <div className="hero-platform-logos" aria-label="Wellhub e TotalPass">
+                <img src="/wellhub.webp" alt="Wellhub" />
+                <img src="/Totalpass.avif" alt="TotalPass" />
+              </div>
+              <span className="hero-platform-outro">através da HeroPass.</span>
+            </div>
             <div className="hero-actions">
               <a className="button button-primary" href="#planos">
                 <Sparkles size={18} /> Comece agora <ArrowRight size={18} />
