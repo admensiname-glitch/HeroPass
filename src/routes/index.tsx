@@ -2,6 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
   ArrowUpRight,
+  Activity,
+  Dumbbell,
+  HeartPulse,
   Check,
   ChevronDown,
   CreditCard,  MessageCircle,  Sparkles,
@@ -162,24 +165,24 @@ function HomePage() {
       <section className="wellhub-feature" id="plataformas">
         <div className="container wellhub-feature-inner">
           <div className="wellhub-feature-intro">
-            <span className="wellhub-feature-eyebrow">CONHEÇA O BENEFÍCIO</span>
+            <span className="wellhub-feature-eyebrow">BEM-ESTAR QUE ACOMPANHA VOCÊ</span>
             <div className="wellhub-feature-word">wellhub</div>
             <h2>Mais possibilidades<br /><span>para cuidar de você.</span></h2>
-            <p>Uma assinatura que reúne atividade física e bem-estar em um só lugar.</p>
-            <a className="wellhub-feature-cta" href="#planos">Quero ter Wellhub <ArrowRight size={18} /></a>
+            <p>Uma experiência que conecta você a opções de atividade física e bem-estar, em uma única assinatura.</p>
+            <a className="wellhub-feature-cta" href="#planos">Conhecer minha adesão <ArrowRight size={18} /></a>
           </div>
           <div className="wellhub-feature-benefits">
             <div className="wellhub-feature-item">
-              <span className="wellhub-feature-number">01</span>
-              <div><h3>Academias e estúdios</h3><p>Explore opções presenciais de acordo com seu plano e região.</p></div>
+              <span className="wellhub-feature-icon"><Dumbbell size={21} /></span>
+              <div><span className="wellhub-feature-label">MOVIMENTE-SE</span><h3>Academias e estúdios</h3><p>Explore opções presenciais de acordo com seu plano e região.</p></div>
             </div>
             <div className="wellhub-feature-item">
-              <span className="wellhub-feature-number">02</span>
-              <div><h3>Atividades variadas</h3><p>Descubra aulas, treinos e outras formas de se movimentar.</p></div>
+              <span className="wellhub-feature-icon"><Activity size={21} /></span>
+              <div><span className="wellhub-feature-label">DESCUBRA</span><h3>Atividades variadas</h3><p>Descubra aulas, treinos e outras formas de se movimentar.</p></div>
             </div>
             <div className="wellhub-feature-item">
-              <span className="wellhub-feature-number">03</span>
-              <div><h3>Bem-estar além do treino</h3><p>Apps para apoiar sono, nutrição e saúde mental.</p></div>
+              <span className="wellhub-feature-icon"><HeartPulse size={21} /></span>
+              <div><span className="wellhub-feature-label">CUIDE-SE</span><h3>Bem-estar além do treino</h3><p>Apps para apoiar sono, nutrição e saúde mental.</p></div>
             </div>
             <small>Disponibilidade e acesso variam conforme elegibilidade, plano e região.</small>
           </div>
