@@ -1606,3 +1606,11 @@ a { color: inherit; text-decoration: none; }
 .totalpass-story-copy p { font-weight: 500 !important; }
 .totalpass-feature-eyebrow,
 .totalpass-story-label { font-weight: 700 !important; }
+
+
+/* TotalPass: reforço tipográfico nos dois textos que ainda não herdavam Sora */
+.totalpass-feature .totalpass-story-copy .totalpass-story-label,
+.totalpass-feature .totalpass-story-copy h3,
+.totalpass-feature .totalpass-story-copy p {
+  font-family: "Sora", sans-serif !important;
+}
