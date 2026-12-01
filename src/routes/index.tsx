@@ -159,23 +159,29 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="wellhub-spotlight section-pad" id="plataformas">
-        <div className="container wellhub-spotlight-inner">
-          <div className="wellhub-spotlight-brand">
-            <span className="wellhub-spotlight-kicker">BENEFÍCIO DE BEM-ESTAR</span>
-            <div className="wellhub-spotlight-word">wellhub</div>
-            <span className="wellhub-spotlight-tag">MOVIMENTO • SAÚDE • BEM-ESTAR</span>
+      <section className="wellhub-feature" id="plataformas">
+        <div className="container wellhub-feature-inner">
+          <div className="wellhub-feature-intro">
+            <span className="wellhub-feature-eyebrow">CONHEÇA O BENEFÍCIO</span>
+            <div className="wellhub-feature-word">wellhub</div>
+            <h2>Mais possibilidades<br /><span>para cuidar de você.</span></h2>
+            <p>Uma assinatura que reúne atividade física e bem-estar em um só lugar.</p>
+            <a className="wellhub-feature-cta" href="#planos">Quero ter Wellhub <ArrowRight size={18} /></a>
           </div>
-          <div className="wellhub-spotlight-copy">
-            <h2>Seu bem-estar.<br /><span>Do seu jeito.</span></h2>
-            <p>Uma assinatura para explorar academias, estúdios e aplicativos de bem-estar — de acordo com o plano disponível para você.</p>
-            <ul>
-              <li><Check size={18} /> Academias e estúdios parceiros</li>
-              <li><Check size={18} /> Atividades e apps de bem-estar</li>
-              <li><Check size={18} /> Opções de planos para diferentes rotinas</li>
-            </ul>
-            <a className="wellhub-spotlight-cta" href="#planos">Quero Wellhub <ArrowRight size={18} /></a>
-            <small>Elegibilidade e opções dependem das regras vigentes.</small>
+          <div className="wellhub-feature-benefits">
+            <div className="wellhub-feature-item">
+              <span className="wellhub-feature-number">01</span>
+              <div><h3>Academias e estúdios</h3><p>Explore opções presenciais de acordo com seu plano e região.</p></div>
+            </div>
+            <div className="wellhub-feature-item">
+              <span className="wellhub-feature-number">02</span>
+              <div><h3>Atividades variadas</h3><p>Descubra aulas, treinos e outras formas de se movimentar.</p></div>
+            </div>
+            <div className="wellhub-feature-item">
+              <span className="wellhub-feature-number">03</span>
+              <div><h3>Bem-estar além do treino</h3><p>Apps para apoiar sono, nutrição e saúde mental.</p></div>
+            </div>
+            <small>Disponibilidade e acesso variam conforme elegibilidade, plano e região.</small>
           </div>
         </div>
       </section>
