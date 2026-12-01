@@ -971,3 +971,31 @@ a { color: inherit; text-decoration: none; }
   .hero-wellhub-word { font-size: 1.34em; }
   .hero-totalpass-word { font-size: 1.22em; }
 }
+
+/* Plataforma: escolha Wellhub ou TotalPass — continuação visual do Hero */
+.platform-choice-heading { text-align: center; max-width: 760px; margin: 0 auto 38px; }
+.platform-choice-heading h2 { font-family: "Sora", sans-serif; color: var(--hp-navy); font-size: clamp(30px, 4vw, 48px); line-height: 1.12; letter-spacing: -1.8px; margin: 12px 0 14px; font-weight: 800; }
+.platform-choice-heading h2 span { color: var(--hp-blue); }
+.platform-choice-heading p { color: #65728a; font-size: 15px; line-height: 1.65; margin: 0; }
+.platform-choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; max-width: 1000px; margin: 0 auto; }
+.platform-choice-card { min-height: 300px; border-radius: 24px; border: 1px solid #e3eaf5; background: #fff; padding: 32px; display: flex; flex-direction: column; align-items: flex-start; box-shadow: 0 12px 36px #0b2d6410; transition: transform .2s ease, box-shadow .2s ease; }
+.platform-choice-card:hover { transform: translateY(-4px); box-shadow: 0 18px 42px #0b2d6418; }
+.platform-choice-label { color: #7c8aa3; font-size: 10px; font-weight: 800; letter-spacing: 1.5px; }
+.platform-choice-card h3 { margin: 20px 0 14px; font-family: "Sora", sans-serif; line-height: 1; }
+.wellhub-choice-word { color: #D8385E; font-size: clamp(34px, 4.5vw, 52px); font-weight: 800; letter-spacing: -2px; }
+.totalpass-choice-word { display: flex; gap: 0; font-size: clamp(33px, 4.3vw, 49px); font-weight: 800; letter-spacing: -2px; }
+.totalpass-choice-word span:first-child { color: #10264d; }
+.totalpass-choice-word span:last-child { color: #00A85A; }
+.platform-choice-card p { color: #65728a; font-size: 14px; line-height: 1.65; max-width: 410px; margin: 0 0 24px; }
+.platform-choice-link { margin-top: auto; display: inline-flex; align-items: center; gap: 9px; padding: 12px 18px; border-radius: 999px; background: var(--hp-blue); color: #fff; font-size: 13px; font-weight: 800; text-decoration: none; transition: gap .18s ease, background .18s ease; }
+.platform-choice-link:hover { gap: 13px; background: #168bff; }
+.platform-choice-note { margin: 24px auto 0; max-width: 720px; text-align: center; color: #8a95a8; font-size: 11px; line-height: 1.6; }
+@media (max-width: 640px) {
+  .platform-choice-heading { margin-bottom: 26px; }
+  .platform-choice-heading h2 { font-size: clamp(28px, 8vw, 36px); letter-spacing: -1.2px; }
+  .platform-choice-heading p { font-size: 14px; }
+  .platform-choice-grid { grid-template-columns: 1fr; gap: 14px; }
+  .platform-choice-card { min-height: 245px; padding: 24px; border-radius: 20px; }
+  .platform-choice-card h3 { margin: 17px 0 12px; }
+  .wellhub-choice-word, .totalpass-choice-word { font-size: 38px; }
+}
