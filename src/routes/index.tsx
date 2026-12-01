@@ -189,27 +189,25 @@ function HomePage() {
 
       <section className="totalpass-feature" id="totalpass">
         <div className="container totalpass-feature-inner">
+          <article className="totalpass-story-card">
+            <img
+              className="totalpass-story-photo"
+              src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&fm=jpg&q=85&w=1400"
+              alt="Pessoa praticando atividade física em uma academia"
+              loading="lazy"
+            />
+            <div className="totalpass-story-copy">
+              <span className="totalpass-story-label">MOVIMENTO E BEM-ESTAR</span>
+              <h3>Mais movimento na sua rotina.</h3>
+              <p>Explore opções de academias, atividades e experiências de bem-estar para encontrar o que combina com você.</p>
+            </div>
+          </article>
           <div className="totalpass-feature-intro">
             <span className="totalpass-feature-eyebrow">NÃO ACEITE NADA MENOS QUE O TOTAL</span>
             <div className="totalpass-feature-word"><span>Total</span><span>Pass</span></div>
             <h2>Uma rotina ativa.<br /><span>Um cuidado completo.</span></h2>
             <p>Descubra uma forma de cuidar do corpo e da mente, com opções que acompanham o seu estilo de vida.</p>
             <a className="totalpass-feature-cta" href="#planos">Quero conhecer TotalPass <ArrowRight size={18} /></a>
-          </div>
-          <div className="totalpass-feature-benefits">
-            <div className="totalpass-feature-item">
-              <span className="totalpass-feature-icon"><Dumbbell size={21} /></span>
-              <div><span className="totalpass-feature-label">MOVIMENTO</span><h3>Treine do seu jeito</h3><p>Academias, estúdios e modalidades para explorar novas formas de se movimentar.</p></div>
-            </div>
-            <div className="totalpass-feature-item">
-              <span className="totalpass-feature-icon"><HeartPulse size={21} /></span>
-              <div><span className="totalpass-feature-label">MENTE</span><h3>Cuide de dentro para fora</h3><p>Recursos e experiências de bem-estar emocional para apoiar sua rotina.</p></div>
-            </div>
-            <div className="totalpass-feature-item">
-              <span className="totalpass-feature-icon"><Activity size={21} /></span>
-              <div><span className="totalpass-feature-label">EQUILÍBRIO</span><h3>Bem-estar além da academia</h3><p>Conteúdos e serviços de saúde para complementar seus cuidados.</p></div>
-            </div>
-            <small>Serviços e parceiros disponíveis variam conforme plano e elegibilidade.</small>
           </div>
         </div>
       </section>
