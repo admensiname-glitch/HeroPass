@@ -150,7 +150,7 @@ function HomePage() {
               <span>para você!</span>
             </h1>
             <p className="hero-platforms">
-              Tenha <span className="hero-wellhub-word">wellhub</span> ou <span className="hero-totalpass-word"><span className="totalpass-total">Total</span><span className="totalpass-pass">Pass</span></span> através da HeroPass.
+              Tenha <span className="hero-wellhub-word">wellhub</span> ou <span className="hero-totalpass-word"><span className="totalpass-total">Total</span><span className="totalpass-pass">Pass</span></span><br className="hero-platform-line-break" /> através da HeroPass.
             </p>
             </div>
           <div className="hero-art" aria-label="Hiro, mascote super-herói HeroPass em voo">
