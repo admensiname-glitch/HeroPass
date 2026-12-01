@@ -165,7 +165,7 @@ function HomePage() {
       <section className="wellhub-feature" id="plataformas">
         <div className="container wellhub-feature-inner">
           <div className="wellhub-feature-intro">
-            <span className="wellhub-feature-eyebrow">CHECK IN EVERY DAY</span>
+            <span className="wellhub-feature-eyebrow">BEM-ESTAR TODOS OS DIAS</span>
             <div className="wellhub-feature-word">wellhub</div>
             <h2>Mais possibilidades<br /><span>para cuidar de você.</span></h2>
             <p>Uma experiência que conecta você a opções de atividade física e bem-estar, em uma única assinatura.</p>
