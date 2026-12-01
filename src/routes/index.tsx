@@ -161,23 +161,26 @@ function HomePage() {
 
       <section className="platform-section section-pad" id="plataformas">
         <div className="container">
-          <div className="partner-showcase" aria-live="polite">
-            <div className="partner-showcase-copy">
-              <span className="eyebrow">VOCÊ NO CONTROLE</span>
-              <h2>Seu próximo passo<br /><span>começa com bem-estar.</span></h2>
-              <p>Conheça a plataforma e escolha o plano de adesão ideal com o acompanhamento HeroPass.</p>
-              <a className="button button-primary" href="#planos">Ver opções de adesão <ArrowRight size={17} /></a>
-              <p className="platform-note">A disponibilidade e a aprovação do cadastro dependem dos critérios vigentes da plataforma.</p>
-            </div>
-            <div className="partner-showcase-art">
-              <div className="partner-logo-stage">
-                <img className="partner-logo-image" src="/wellhub.webp" alt="Wellhub" />
-              </div>
-              <img className="partner-presenter" src="/heropass-mascote-corrigido.webp" alt="Hiro, mascote HeroPass apresentando a plataforma" />
-              <span className="partner-art-spark partner-art-spark-one" aria-hidden="true">✦</span>
-              <span className="partner-art-spark partner-art-spark-two" aria-hidden="true">✦</span>
-            </div>
+          <div className="platform-choice-heading">
+            <span className="eyebrow">ESCOLHA SUA PLATAFORMA</span>
+            <h2>Seu próximo passo para<br /><span>ter mais benefícios.</span></h2>
+            <p>Escolha Wellhub ou TotalPass e siga com sua adesão pela HeroPass.</p>
           </div>
+          <div className="platform-choice-grid">
+            <article className="platform-choice-card wellhub-choice">
+              <span className="platform-choice-label">PLATAFORMA 01</span>
+              <h3 className="wellhub-choice-word">wellhub</h3>
+              <p>Tenha acesso ao Wellhub com orientação da equipe HeroPass durante seu processo de adesão.</p>
+              <a className="platform-choice-link" href="#planos">Quero Wellhub <ArrowRight size={17} /></a>
+            </article>
+            <article className="platform-choice-card totalpass-choice">
+              <span className="platform-choice-label">PLATAFORMA 02</span>
+              <h3 className="totalpass-choice-word"><span>Total</span><span>Pass</span></h3>
+              <p>Escolha o TotalPass e conte com nosso acompanhamento para encaminhar sua adesão.</p>
+              <a className="platform-choice-link" href="#planos">Quero TotalPass <ArrowRight size={17} /></a>
+            </article>
+          </div>
+          <p className="platform-choice-note">A disponibilidade e a aprovação do cadastro dependem dos critérios vigentes de cada plataforma.</p>
         </div>
       </section>
 
