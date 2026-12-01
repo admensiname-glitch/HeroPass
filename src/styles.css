@@ -912,35 +912,40 @@ a { color: inherit; text-decoration: none; }
 
 
 
-/* Hero: frase corrida, ampliada para ocupar melhor a área abaixo do título */
+/* Hero: frase integrada, com Wellhub e TotalPass em destaque */
 .hero-platforms {
   margin: 24px 0 0;
   max-width: 600px;
   color: #eaf4ff;
   font-family: "Sora", sans-serif;
-  font-size: clamp(25px, 2.65vw, 34px);
+  font-size: clamp(25px, 2.45vw, 31px);
   font-weight: 700;
-  line-height: 1.42;
-  letter-spacing: -1px;
+  line-height: 1.4;
+  letter-spacing: -0.8px;
+  text-wrap: pretty;
 }
 .hero-wellhub-word {
   color: #EF466A;
   font-family: "Sora", sans-serif;
+  font-size: 1.32em;
   font-weight: 800;
-  letter-spacing: -1px;
+  letter-spacing: -1.2px;
   white-space: nowrap;
+  vertical-align: -0.04em;
 }
 .hero-totalpass-word {
   display: inline;
   font-family: "Sora", sans-serif;
+  font-size: 1.32em;
   font-style: normal;
   font-weight: 800;
-  letter-spacing: -1px;
+  letter-spacing: -1.1px;
   white-space: nowrap;
+  vertical-align: -0.04em;
 }
 .totalpass-total { color: #f7f9ff; font-weight: 800; }
 .totalpass-pass { color: #00D66F; font-weight: 800; }
 @media (max-width: 640px) {
-  .hero-platforms { margin-top: 18px; font-size: clamp(20px, 5.5vw, 25px); line-height: 1.42; letter-spacing: -0.6px; }
-  .hero-wellhub-word, .hero-totalpass-word { letter-spacing: -0.6px; }
+  .hero-platforms { margin-top: 18px; font-size: clamp(20px, 5vw, 24px); line-height: 1.45; letter-spacing: -0.5px; }
+  .hero-wellhub-word, .hero-totalpass-word { font-size: 1.25em; letter-spacing: -0.6px; }
 }
