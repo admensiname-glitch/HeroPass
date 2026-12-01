@@ -192,24 +192,24 @@ function HomePage() {
       <section className="totalpass-feature" id="totalpass">
         <div className="container totalpass-feature-inner">
           <div className="totalpass-feature-intro">
-            <span className="totalpass-feature-eyebrow">SEU BEM-ESTAR EM TODAS AS DIMENSÕES</span>
+            <span className="totalpass-feature-eyebrow">02 / CONHEÇA O TOTALPASS</span>
             <div className="totalpass-feature-word"><span>Total</span><span>Pass</span></div>
-            <h2>Mais movimento.<br /><span>Mais qualidade de vida.</span></h2>
-            <p>Uma plataforma para cuidar da saúde física, mental e da alimentação, no ritmo da sua rotina.</p>
+            <h2>Uma rotina ativa.<br /><span>Um cuidado completo.</span></h2>
+            <p>Descubra uma forma de cuidar do corpo e da mente, com opções que acompanham o seu estilo de vida.</p>
             <a className="totalpass-feature-cta" href="#planos">Quero conhecer TotalPass <ArrowRight size={18} /></a>
           </div>
           <div className="totalpass-feature-benefits">
             <div className="totalpass-feature-item">
               <span className="totalpass-feature-icon"><Dumbbell size={21} /></span>
-              <div><span className="totalpass-feature-label">TOTAL FIT</span><h3>Academias e mais de 250 modalidades</h3><p>Musculação, pilates, natação, dança, lutas e muito mais.</p></div>
+              <div><span className="totalpass-feature-label">MOVIMENTO</span><h3>Treine do seu jeito</h3><p>Academias, estúdios e modalidades para explorar novas formas de se movimentar.</p></div>
             </div>
             <div className="totalpass-feature-item">
               <span className="totalpass-feature-icon"><HeartPulse size={21} /></span>
-              <div><span className="totalpass-feature-label">TOTAL MIND</span><h3>Saúde mental e equilíbrio</h3><p>Recursos de meditação e opções de psicologia on-line.</p></div>
+              <div><span className="totalpass-feature-label">MENTE</span><h3>Cuide de dentro para fora</h3><p>Recursos e experiências de bem-estar emocional para apoiar sua rotina.</p></div>
             </div>
             <div className="totalpass-feature-item">
               <span className="totalpass-feature-icon"><Activity size={21} /></span>
-              <div><span className="totalpass-feature-label">TOTAL NUTRI</span><h3>Alimentação e nutrição</h3><p>Conteúdos, plano alimentar e opções de consulta nutricional.</p></div>
+              <div><span className="totalpass-feature-label">EQUILÍBRIO</span><h3>Bem-estar além da academia</h3><p>Conteúdos e serviços de saúde para complementar seus cuidados.</p></div>
             </div>
             <small>Serviços e parceiros disponíveis variam conforme plano e elegibilidade.</small>
           </div>
