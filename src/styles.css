@@ -911,18 +911,19 @@ a { color: inherit; text-decoration: none; }
 }
 
 
-/* Hero: apresentação oficial das plataformas no lugar da descrição antiga */
+
+/* Hero: wordmarks tipográficos (sem imagens) */
 .hero-platforms { margin-top: 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; color: #eaf4ff; }
 .hero-platform-intro, .hero-platform-outro { font-size: clamp(13px, 1.15vw, 16px); font-weight: 600; line-height: 1.3; }
-.hero-platform-logos { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
-.hero-platform-logos img { display: block; object-fit: contain; height: 40px; width: auto; max-width: 190px; }
-.hero-platform-logos img:first-child { max-width: 180px; }
-.hero-platform-logos img:last-child { max-width: 170px; }
+.hero-platform-names { display: flex; align-items: baseline; gap: 26px; flex-wrap: wrap; }
+.hero-wellhub-word { font-family: Rubik, Arial, sans-serif; font-size: clamp(26px, 2.6vw, 36px); font-weight: 800; letter-spacing: -1.5px; text-transform: lowercase; color: #D8385E; line-height: 1; }
+.hero-totalpass-word { display: inline-flex; align-items: baseline; font-family: Arial, Helvetica, sans-serif; font-size: clamp(24px, 2.4vw, 33px); font-style: italic; line-height: 1; letter-spacing: -1px; }
+.totalpass-total { color: #f7f9ff; font-weight: 400; }
+.totalpass-pass { color: #00D66F; font-weight: 800; }
 @media (max-width: 640px) {
   .hero-platforms { margin-top: 16px; gap: 7px; }
   .hero-platform-intro, .hero-platform-outro { font-size: 13px; }
-  .hero-platform-logos { gap: 16px; }
-  .hero-platform-logos img { height: 34px; max-width: 155px; }
-  .hero-platform-logos img:first-child { max-width: 145px; }
-  .hero-platform-logos img:last-child { max-width: 140px; }
+  .hero-platform-names { gap: 18px; }
+  .hero-wellhub-word { font-size: 27px; }
+  .hero-totalpass-word { font-size: 24px; }
 }
