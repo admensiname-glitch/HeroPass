@@ -4,16 +4,9 @@ import {
   ArrowUpRight,
   Check,
   ChevronDown,
-  CreditCard,
-  Gem,
-  Gift,
-  MessageCircle,
-  ShieldCheck,
-  Sparkles,
+  CreditCard,  MessageCircle,  Sparkles,
   Users,
-  Wallet,
-  Zap,
-} from "lucide-react";
+  Wallet,} from "lucide-react";
 import { useState } from "react";
 
 export const Route = createFileRoute("/")({
@@ -167,12 +160,6 @@ function HomePage() {
             <div className="hero-art-glow" aria-hidden="true" />
             <HeroMascot />
           </div>
-        </div>
-        <div className="container hero-benefits">
-          <div className="hero-benefit"><Gem size={34} /><span>Descontos<br />exclusivos</span></div>
-          <div className="hero-benefit"><Gift size={34} /><span>Benefícios<br />personalizados</span></div>
-          <div className="hero-benefit"><Zap size={34} /><span>Acesso rápido<br />e fácil</span></div>
-          <div className="hero-benefit"><ShieldCheck size={34} /><span>Segurança<br />em primeiro lugar</span></div>
         </div>
       </section>
 
