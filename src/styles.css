@@ -1086,3 +1086,40 @@ a { color: inherit; text-decoration: none; }
  .wellhub-feature-item p { font-size:12px; }
  .wellhub-feature-benefits { gap:10px; }
 }
+
+/* Cabeçalho claro e continuidade visual com a seção Wellhub */
+.site-header {
+  background:#fff !important;
+  border-bottom:1px solid #e9edf4 !important;
+  box-shadow:0 3px 14px #0b28520a;
+}
+.site-header .brand { color:#071b49 !important; }
+.site-header .brand-symbol { background:#0756d9 !important; box-shadow:0 5px 14px #0756d926 !important; }
+.site-header .main-nav { color:#263957 !important; }
+.site-header .main-nav > a:not(.nav-cta) { color:#263957 !important; }
+.site-header .main-nav > a:not(.nav-cta):hover { color:#0756d9 !important; }
+.site-header .nav-cta { color:#0756d9 !important; border-color:#0756d9 !important; background:#fff !important; }
+.site-header .nav-cta:hover { color:#fff !important; background:#0756d9 !important; }
+@media(max-width:640px) {
+ .site-header .main-nav.is-open { background:#fff !important; border:1px solid #e4eaf3 !important; box-shadow:0 18px 38px #0b28521a !important; }
+ .site-header .main-nav.is-open a:not(.nav-cta) { color:#263957 !important; }
+}
+/* Mais contraste e presença nos benefícios Wellhub */
+.wellhub-feature-item {
+  background:linear-gradient(115deg,#f2f6ff 0%,#fff8fa 100%) !important;
+  border:1px solid #dce5f4 !important;
+  box-shadow:0 7px 20px #092b6212 !important;
+}
+.wellhub-feature-icon {
+  background:#ffe8ef !important;
+  border-color:#f4c4d1 !important;
+  color:#d9365a !important;
+}
+.wellhub-feature-label { color:#d9365a !important; }
+.wellhub-feature-item h3 { color:#071b49 !important; }
+.wellhub-feature-item p { color:#4c5d78 !important; }
+/* Acaba com a faixa azul residual entre o topo e o bloco branco ao rolar */
+.hero-section:after {
+  height:110px !important;
+  background:linear-gradient(180deg,transparent 0%,#ffffff 100%) !important;
+}
