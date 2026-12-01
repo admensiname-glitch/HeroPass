@@ -189,35 +189,29 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="how-section section-pad" id="como-funciona">
-        <div className="container how-layout">
-          <div className="section-heading how-heading">
-            <span className="eyebrow eyebrow-light">SIMPLES DO COMEÇO AO FIM</span>
-            <h2>Seu caminho para<br /><span>começar é assim.</span></h2>
-            <p>Você escolhe. Nossa equipe confere as informações e acompanha as próximas etapas com você.</p>
-            <a className="text-link text-link-light" href="#planos">Encontrar meu plano <ArrowRight size={17} /></a>
+      <section className="totalpass-feature" id="totalpass">
+        <div className="container totalpass-feature-inner">
+          <div className="totalpass-feature-intro">
+            <span className="totalpass-feature-eyebrow">SEU BEM-ESTAR EM TODAS AS DIMENSÕES</span>
+            <div className="totalpass-feature-word"><span>Total</span><span>Pass</span></div>
+            <h2>Mais movimento.<br /><span>Mais qualidade de vida.</span></h2>
+            <p>Uma plataforma para cuidar da saúde física, mental e da alimentação, no ritmo da sua rotina.</p>
+            <a className="totalpass-feature-cta" href="#planos">Quero conhecer TotalPass <ArrowRight size={18} /></a>
           </div>
-          <div className="steps-list">
-            <div className="step-item">
-              <span className="step-index">01</span>
-              <div><h3>Escolha a plataforma</h3><p>Selecione Gympass ou TotalPass.</p></div>
-              <Check size={19} />
+          <div className="totalpass-feature-benefits">
+            <div className="totalpass-feature-item">
+              <span className="totalpass-feature-icon"><Dumbbell size={21} /></span>
+              <div><span className="totalpass-feature-label">TOTAL FIT</span><h3>Academias e mais de 250 modalidades</h3><p>Musculação, pilates, natação, dança, lutas e muito mais.</p></div>
             </div>
-            <div className="step-item">
-              <span className="step-index">02</span>
-              <div><h3>Defina seu plano</h3><p>Escolha a quantidade de pessoas.</p></div>
-              <Users size={19} />
+            <div className="totalpass-feature-item">
+              <span className="totalpass-feature-icon"><HeartPulse size={21} /></span>
+              <div><span className="totalpass-feature-label">TOTAL MIND</span><h3>Saúde mental e equilíbrio</h3><p>Recursos de meditação e opções de psicologia on-line.</p></div>
             </div>
-            <div className="step-item">
-              <span className="step-index">03</span>
-              <div><h3>Faça a adesão</h3><p>Pagamento único por Pix ou cartão.</p></div>
-              <Wallet size={19} />
+            <div className="totalpass-feature-item">
+              <span className="totalpass-feature-icon"><Activity size={21} /></span>
+              <div><span className="totalpass-feature-label">TOTAL NUTRI</span><h3>Alimentação e nutrição</h3><p>Conteúdos, plano alimentar e opções de consulta nutricional.</p></div>
             </div>
-            <div className="step-item">
-              <span className="step-index">04</span>
-              <div><h3>Acompanhe pelo WhatsApp</h3><p>A equipe valida a contratação e orienta o processo.</p></div>
-              <MessageCircle size={19} />
-            </div>
+            <small>Serviços e parceiros disponíveis variam conforme plano e elegibilidade.</small>
           </div>
         </div>
       </section>
