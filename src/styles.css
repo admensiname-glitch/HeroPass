@@ -1123,3 +1123,24 @@ a { color: inherit; text-decoration: none; }
   height:110px !important;
   background:linear-gradient(180deg,transparent 0%,#ffffff 100%) !important;
 }
+
+/* Navegação com distribuição uniforme, centralização e maior peso */
+@media(min-width:641px) {
+ .header-inner { gap:clamp(24px,3vw,48px); }
+ .main-nav { flex:1; justify-content:space-between; gap:0 !important; margin-left:clamp(18px,2vw,34px); }
+ .main-nav > a:not(.nav-cta) { color:#0756d9 !important; font-weight:800 !important; font-size:13px; white-space:nowrap; }
+ .main-nav .nav-cta { font-weight:800 !important; white-space:nowrap; }
+}
+/* Transição azul-branco mais longa e difusa, sem linha de corte */
+.hero-section {
+ background:linear-gradient(180deg,#06163a 0%,#071b49 46%,#0a347f 70%,#1760c8 88%,#347bd8 100%) !important;
+}
+.hero-section:after {
+ height:clamp(170px,20vw,245px) !important;
+ background:linear-gradient(180deg,
+   transparent 0%,
+   #ffffff12 16%,
+   #ffffff38 35%,
+   #ffffff85 64%,
+   #ffffff 100%) !important;
+}
