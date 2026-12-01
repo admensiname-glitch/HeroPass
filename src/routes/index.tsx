@@ -151,18 +151,13 @@ function HomePage() {
             </h1>
             <div className="hero-platforms">
               <span className="hero-platform-intro">Tenha acesso ao</span>
-              <div className="hero-platform-logos" aria-label="Wellhub e TotalPass">
-                <img src="/wellhub.webp" alt="Wellhub" />
-                <img src="/Totalpass.avif" alt="TotalPass" />
+              <div className="hero-platform-names" aria-label="Wellhub ou TotalPass">
+                <span className="hero-wellhub-word">wellhub</span>
+                <span className="hero-totalpass-word"><span className="totalpass-total">TOTAL</span><span className="totalpass-pass">PASS</span></span>
               </div>
               <span className="hero-platform-outro">através da HeroPass.</span>
             </div>
-            <div className="hero-actions">
-              <a className="button button-primary" href="#planos">
-                <Sparkles size={18} /> Comece agora <ArrowRight size={18} />
-              </a>
             </div>
-          </div>
           <div className="hero-art" aria-label="Hiro, mascote super-herói HeroPass em voo">
             <div className="hero-art-glow" aria-hidden="true" />
             <HeroMascot />
