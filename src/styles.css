@@ -1381,3 +1381,32 @@ a { color: inherit; text-decoration: none; }
       #d9e2ef 58%, #b2c4dc 73%, #7891b5 86%, #071b49 100%) !important;
   }
 }
+
+/* Correção pontual: transição Wellhub -> TotalPass curta e natural */
+.wellhub-feature {
+  padding-bottom: clamp(65px, 8vw, 95px) !important;
+}
+.wellhub-feature:after {
+  height: clamp(125px, 14vw, 175px) !important;
+  background: linear-gradient(180deg,
+    #ffffff 0%,
+    #ffffff 18%,
+    #f7f8fb 35%,
+    #e8edf4 52%,
+    #cbd6e5 68%,
+    #9aacc5 82%,
+    #536b91 93%,
+    #071b49 100%) !important;
+}
+.totalpass-feature {
+  background: linear-gradient(180deg, #071b49 0%, #08224f 22%, #092d50 100%) !important;
+}
+@media(max-width:700px) {
+  .wellhub-feature { padding-bottom: 78px !important; }
+  .wellhub-feature:after {
+    height: 145px !important;
+    background: linear-gradient(180deg,
+      #fff 0%, #fff 16%, #f7f8fb 34%, #e9eef5 50%,
+      #ccd7e5 67%, #9aacc5 82%, #536b91 93%, #071b49 100%) !important;
+  }
+}
