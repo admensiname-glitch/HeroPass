@@ -143,7 +143,6 @@ function HomePage() {
         <div className="hero-backdrop-glow" aria-hidden="true" />
         <div className="container hero-content">
           <div className="hero-copy">
-            <div className="hero-kicker"><Sparkles size={15} /> SUA JORNADA DE BENEFÍCIOS COMEÇA AQUI</div>
             <h1>
               HeroPass<br />
               Mais vantagens<br />
