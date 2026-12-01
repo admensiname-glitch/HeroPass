@@ -1189,3 +1189,54 @@ a { color: inherit; text-decoration: none; }
  .totalpass-feature-item p { font-size:12px; }
  .totalpass-feature-benefits { gap:10px; }
 }
+
+/* TotalPass vira uma experiência visual própria: transição imersiva do Wellhub claro para o navy */
+.totalpass-feature {
+  position:relative;
+  overflow:hidden;
+  border:0 !important;
+  padding:clamp(62px,8vw,100px) 0 !important;
+  color:#fff !important;
+  background:
+    radial-gradient(ellipse at 88% 12%,#087b4b45 0%,transparent 38%),
+    radial-gradient(ellipse at 12% 100%,#0756d933 0%,transparent 36%),
+    linear-gradient(135deg,#061632 0%,#071b49 52%,#092d50 100%) !important;
+}
+.totalpass-feature:before {
+  content:"";
+  position:absolute;
+  top:0;left:0;right:0;
+  height:5px;
+  background:linear-gradient(90deg,#20b66d 0%,#79e0a8 45%,transparent 100%);
+}
+.totalpass-feature-inner { position:relative;z-index:1; grid-template-columns:1.02fr .98fr;gap:clamp(36px,6vw,80px); }
+.totalpass-feature-eyebrow { color:#75dfa5 !important; letter-spacing:2px; }
+.totalpass-feature-word { font-size:clamp(52px,6.5vw,78px); margin:18px 0 25px; text-shadow:0 12px 30px #0002; }
+.totalpass-feature-word span:first-child { color:#fff !important; }
+.totalpass-feature-word span:last-child { color:#50d68b !important; }
+.totalpass-feature-intro h2 { color:#fff !important;font-size:clamp(36px,4.2vw,54px) !important;letter-spacing:-2px !important; }
+.totalpass-feature-intro h2 span { color:#67b6ff !important; }
+.totalpass-feature-intro p { color:#c7d6e9 !important; }
+.totalpass-feature-cta { background:#24b86e !important;color:#06203a !important;box-shadow:0 12px 30px #22b76a30 !important; }
+.totalpass-feature-cta:hover { background:#55d78e !important; }
+.totalpass-feature-benefits { gap:14px; }
+.totalpass-feature-item {
+  background:linear-gradient(110deg,#ffffff0d,#ffffff06) !important;
+  border:1px solid #ffffff20 !important;
+  box-shadow:0 10px 26px #00000016 !important;
+  backdrop-filter:blur(5px);
+  padding:20px 21px !important;
+}
+.totalpass-feature-item:hover { transform:translateX(4px);border-color:#4bd18a70 !important;box-shadow:0 12px 30px #0002 !important; }
+.totalpass-feature-icon { color:#61dda0 !important;background:#1a694633 !important;border-color:#50d68b35 !important; }
+.totalpass-feature-label { color:#71dda3 !important; }
+.totalpass-feature-item h3 { color:#fff !important;font-size:16px !important; }
+.totalpass-feature-item p { color:#c1d1e4 !important; }
+.totalpass-feature-benefits small { color:#90a9c6 !important;margin-top:8px; }
+@media(max-width:700px) {
+ .totalpass-feature { padding:48px 0 54px !important; }
+ .totalpass-feature-inner { gap:27px; }
+ .totalpass-feature-word { font-size:58px; }
+ .totalpass-feature-intro h2 { font-size:37px !important; }
+ .totalpass-feature-item { padding:16px 15px !important; }
+}
