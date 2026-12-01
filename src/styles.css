@@ -1581,3 +1581,12 @@ a { color: inherit; text-decoration: none; }
   .totalpass-feature-intro h2 { font-size: 35px !important; }
   .totalpass-feature-cta { width: 100%; justify-content: center; }
 }
+
+
+/* Notebook: equilibrar verticalmente a composição TotalPass, afastando-a do cabeçalho */
+@media (min-width: 901px) {
+  .totalpass-feature {
+    padding-top: clamp(104px, 8.6vw, 120px) !important;
+    padding-bottom: clamp(82px, 6.8vw, 96px) !important;
+  }
+}
