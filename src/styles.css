@@ -800,7 +800,8 @@ a { color: inherit; text-decoration: none; }
 .hero-art .hero-mascot-floating {
   display: block;
   width: min(120%, 620px);
-  animation: hero-reference-float 4.3s ease-in-out infinite !important;
+  /* Movimento contínuo e lento de flutuação do Hiro, sem deslocamento lateral. */
+  animation: hero-reference-float 6.2s ease-in-out infinite !important;
   will-change: transform;
   position: relative;
   z-index: 2;
@@ -814,8 +815,8 @@ a { color: inherit; text-decoration: none; }
   mix-blend-mode: normal;
 }
 @keyframes hero-reference-float {
-  0%, 100% { transform: translateY(2px) rotate(-.4deg); }
-  50% { transform: translateY(-18px) rotate(.5deg); }
+  0%, 100% { transform: translate3d(0, 2px, 0) rotate(-.25deg); }
+  50% { transform: translate3d(0, -13px, 0) rotate(.25deg); }
 }
 .hero-benefits {
   position: relative;
