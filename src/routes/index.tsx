@@ -215,24 +215,30 @@ function HomePage() {
       <section className="platform-choice-section" id="escolha-plataforma">
         <div className="container platform-choice-inner">
           <div className="platform-choice-heading">
-            <span className="eyebrow">SUA ESCOLHA, SEU CAMINHO</span>
-            <h2>Do seu jeito.<br /><span>No seu ritmo.</span></h2>
-            <p>Escolha a plataforma que combina com você e encontre a melhor forma de começar.</p>
+            <span className="eyebrow">ENCONTRE O QUE COMBINA COM VOCÊ</span>
+            <h2>Duas possibilidades.<br /><span>Um novo jeito de se cuidar.</span></h2>
+            <p>Conheça as plataformas e escolha por onde quer começar com o HeroPass.</p>
           </div>
           <div className="platform-choice-grid">
             <a className="platform-choice-card platform-wellhub" href="#planos">
-              <div className="platform-choice-brand"><span className="platform-brand-well">well</span><span className="platform-brand-hub">hub</span></div>
-              <span className="platform-choice-accent" />
-              <h3>Mais movimento.<br />Mais possibilidades.</h3>
-              <p>Academias, atividades e opções de bem-estar para fazer parte da sua rotina.</p>
-              <span className="platform-choice-link">Quero Wellhub <ArrowRight size={17} /></span>
+              <div className="platform-choice-topline"><span>01 / WELLHUB</span><span className="platform-choice-mark">W</span></div>
+              <div className="platform-choice-body">
+                <h3>Wellhub</h3>
+                <span className="platform-choice-rule" />
+                <h4>Seu bem-estar abre possibilidades.</h4>
+                <p>Uma rede de opções para movimentar o corpo, encontrar atividades e cuidar de você no seu dia a dia.</p>
+                <span className="platform-choice-link">Conhecer adesão <ArrowRight size={17} /></span>
+              </div>
             </a>
             <a className="platform-choice-card platform-totalpass" href="#planos">
-              <div className="platform-choice-brand"><span className="platform-brand-total">Total</span><span className="platform-brand-pass">Pass</span></div>
-              <span className="platform-choice-accent" />
-              <h3>Seu bem-estar.<br />Por completo.</h3>
-              <p>Explore formas de cuidar da saúde, se movimentar e viver melhor.</p>
-              <span className="platform-choice-link">Quero TotalPass <ArrowRight size={17} /></span>
+              <div className="platform-choice-topline"><span>02 / TOTALPASS</span><span className="platform-choice-mark">T</span></div>
+              <div className="platform-choice-body">
+                <h3>TotalPass</h3>
+                <span className="platform-choice-rule" />
+                <h4>Mais saúde. Mais vida.</h4>
+                <p>Descubra experiências que ajudam a criar uma rotina mais ativa, equilibrada e com mais cuidado.</p>
+                <span className="platform-choice-link">Conhecer adesão <ArrowRight size={17} /></span>
+              </div>
             </a>
           </div>
         </div>
