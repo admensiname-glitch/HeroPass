@@ -171,21 +171,19 @@ function HomePage() {
             <p>Uma experiência que conecta você a opções de atividade física e bem-estar, em uma única assinatura.</p>
             <a className="wellhub-feature-cta" href="#planos">Conhecer minha adesão <ArrowRight size={18} /></a>
           </div>
-          <div className="wellhub-feature-benefits">
-            <div className="wellhub-feature-item">
-              <span className="wellhub-feature-icon"><Dumbbell size={21} /></span>
-              <div><span className="wellhub-feature-label">MOVIMENTE-SE</span><h3>Academias e estúdios</h3><p>Explore opções presenciais de acordo com seu plano e região.</p></div>
+          <article className="wellhub-story-card">
+            <img
+              className="wellhub-story-photo"
+              src="https://images.unsplash.com/photo-1661439193765-392d81462003?auto=format&fit=crop&fm=jpg&q=85&w=1400"
+              alt="Pessoa treinando força em uma academia"
+              loading="lazy"
+            />
+            <div className="wellhub-story-copy">
+              <span className="wellhub-feature-label">MOVIMENTO E BEM-ESTAR</span>
+              <h3>Seu treino, do seu jeito.</h3>
+              <p>O Wellhub reúne acesso a academias, estúdios, atividades e aplicativos de bem-estar em uma assinatura. Você escolhe como cuidar da saúde e se movimentar, conforme as opções disponíveis no seu plano e região.</p>
             </div>
-            <div className="wellhub-feature-item">
-              <span className="wellhub-feature-icon"><Activity size={21} /></span>
-              <div><span className="wellhub-feature-label">DESCUBRA</span><h3>Atividades variadas</h3><p>Descubra aulas, treinos e outras formas de se movimentar.</p></div>
-            </div>
-            <div className="wellhub-feature-item">
-              <span className="wellhub-feature-icon"><HeartPulse size={21} /></span>
-              <div><span className="wellhub-feature-label">CUIDE-SE</span><h3>Bem-estar além do treino</h3><p>Apps para apoiar sono, nutrição e saúde mental.</p></div>
-            </div>
-            <small>Disponibilidade e acesso variam conforme elegibilidade, plano e região.</small>
-          </div>
+          </article>
         </div>
       </section>
 
