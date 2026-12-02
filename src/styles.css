@@ -2238,3 +2238,62 @@ a { color: inherit; text-decoration: none; }
   .plans-carousel-prev { left: 7px; }
   .plans-carousel-next { right: 7px; }
 }
+
+
+/* Compact centered carousel cards with visible neighboring previews */
+.plans-carousel-shell { max-width: 900px; margin: 0 auto; position: relative; }
+.plans-grid {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 22px max(12%, calc((100% - 420px) / 2)) 26px;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 12%;
+  scrollbar-width: none;
+}
+.plans-grid::-webkit-scrollbar { display: none; }
+.plans-grid .price-card {
+  box-sizing: border-box;
+  flex: 0 0 min(420px, 76%);
+  height: 258px;
+  min-height: 0;
+  padding: 27px 30px 23px;
+  justify-content: center;
+  scroll-snap-align: center;
+  border-radius: 16px;
+  transform: scale(.94);
+  opacity: .68;
+  transition: transform .25s ease, opacity .25s ease, box-shadow .25s ease;
+}
+.plans-grid .price-card.price-card-active {
+  transform: scale(1);
+  opacity: 1;
+  box-shadow: 0 16px 38px #102c5a16;
+}
+.plans-grid .price-card::before { height: 5px; }
+.plans-grid .price-card h3 { font-size: 25px; margin: 7px 0 12px; }
+.plans-grid .price-value { font-size: 38px; }
+.plans-grid .price-caption { margin-top: 3px; font-size: 10px; }
+.plans-grid .price-per-person { margin-top: 11px; }
+.plans-grid .button-full { min-height: 40px; margin-top: 15px; }
+.plans-carousel-arrow { width: 36px; height: 36px; }
+.plans-carousel-prev { left: 2px; }
+.plans-carousel-next { right: 2px; }
+@media (max-width: 640px) {
+  .plans-carousel-shell { max-width: none; margin: 0 -18px; }
+  .plans-grid { gap: 10px; padding: 18px 11% 22px; scroll-padding-inline: 11%; }
+  .plans-grid .price-card {
+    flex-basis: 78%;
+    height: 245px;
+    padding: 24px 20px 19px;
+    transform: scale(.94);
+  }
+  .plans-grid .price-card h3 { font-size: 22px; }
+  .plans-grid .price-value { font-size: 34px; }
+  .plans-grid .price-card-active { transform: scale(1); }
+  .plans-carousel-arrow { width: 31px; height: 31px; top: 50%; }
+  .plans-carousel-prev { left: 4px; }
+  .plans-carousel-next { right: 4px; }
+}
