@@ -2297,3 +2297,32 @@ a { color: inherit; text-decoration: none; }
   .plans-carousel-prev { left: 4px; }
   .plans-carousel-next { right: 4px; }
 }
+
+
+/* Plans section: centered heading and slightly taller horizontal cards */
+.plans-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.plans-top .section-heading { width: 100%; text-align: center; }
+.plans-top .section-heading .eyebrow { display: block; text-align: center; }
+.plans-top .section-heading h2 { margin-left: auto; margin-right: auto; }
+.plans-top > p {
+  max-width: 560px;
+  margin: 0 auto;
+  text-align: center;
+}
+.plans-carousel-shell { margin-top: 0; }
+.plans-grid { padding-top: 14px; }
+.plans-grid .price-card { height: 276px; }
+@media (max-width: 640px) {
+  .plans-top { gap: 8px; margin-bottom: 16px; }
+  .plans-top > p { max-width: 330px; font-size: 11px; }
+  .plans-grid { padding-top: 12px; }
+  .plans-grid .price-card { height: 260px; }
+}
