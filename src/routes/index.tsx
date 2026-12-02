@@ -320,14 +320,28 @@ function HomePage() {
             </button>
             <div className="plans-grid" ref={plansTrack} onScroll={handlePlansScroll}>
               {plans.map((plan, index) => (
-                <article className={`price-card price-card-${index + 1} ${index === 1 ? "price-card-featured" : ""} ${activePlan === index ? "price-card-active" : ""}`} key={plan.name}>
+                <article
+                  className={`price-card price-card-${index + 1} ${index === 1 ? "price-card-featured" : ""} ${activePlan === index ? "price-card-active" : ""}`}
+                  key={plan.name}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Selecionar plano ${plan.name}`}
+                  aria-pressed={activePlan === index}
+                  onClick={() => goToPlan(index)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      goToPlan(index);
+                    }
+                  }}
+                >
                   {index === 1 && <span className="popular-tag">MAIS ESCOLHIDO</span>}
                   <span className="price-people">{plan.people}</span>
                   <h3>{plan.name}</h3>
                   <div className="price-value"><small>R$</small>{plan.price}</div>
                   <span className="price-caption">adesão anual HeroPass</span>
                   <div className="price-per-person">{plan.perPerson}</div>
-                  <a className={index === 1 ? "button button-primary button-full" : "button button-outline button-full"} href="#atendimento">
+                  <a className={index === 1 ? "button button-primary button-full" : "button button-outline button-full"} href="#atendimento" onClick={(event) => event.stopPropagation()}>
                     Tenho interesse <ArrowRight size={16} />
                   </a>
                 </article>
