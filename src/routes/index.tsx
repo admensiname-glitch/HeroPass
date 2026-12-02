@@ -42,45 +42,6 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-const plans = [
-  {
-    name: "Individual",
-    people: "1 pessoa",
-    price: "149,90",
-    perPerson: "R$ 149,90 por pessoa",
-    label: "Sua jornada começa aqui",
-    description: "Uma adesão anual para você escolher sua plataforma e cuidar da sua rotina com mais liberdade.",
-    detail: "Ideal para quem quer começar no próprio ritmo.",
-  },
-  {
-    name: "Duplo",
-    people: "2 pessoas",
-    price: "269,90",
-    perPerson: "R$ 134,95 por pessoa",
-    label: "Compartilhe o movimento",
-    description: "Uma adesão anual para duas pessoas. Mais incentivo para manter a constância e dividir essa escolha.",
-    detail: "Duas pessoas. Um objetivo em comum.",
-  },
-  {
-    name: "Trio",
-    people: "3 pessoas",
-    price: "369,90",
-    perPerson: "R$ 123,30 por pessoa",
-    label: "Mais gente, mais motivação",
-    description: "Reúna três pessoas em uma adesão anual e aproveite um valor proporcional ainda mais vantajoso.",
-    detail: "Perfeito para amigos ou família.",
-  },
-  {
-    name: "Quarteto",
-    people: "4 pessoas",
-    price: "449,90",
-    perPerson: "R$ 112,48 por pessoa",
-    label: "A escolha para compartilhar",
-    description: "A opção com o menor custo por pessoa. Uma adesão anual para juntar até quatro participantes.",
-    detail: "Mais economia para o grupo todo.",
-  },
-];
-
 const faqs = [
   {
     question: "O valor do plano é uma mensalidade?",
@@ -145,36 +106,6 @@ function HeroMascot() {
 function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [activePlan, setActivePlan] = useState(0);
-  const plansTrack = useRef<HTMLDivElement>(null);
-  const goToPlan = (index: number) => {
-    const track = plansTrack.current;
-    const card = track?.children[index] as HTMLElement | undefined;
-    if (!track || !card) return;
-    const cardLeft = card.offsetLeft - track.offsetLeft;
-    const target = index === 0
-      ? 0
-      : cardLeft - (track.clientWidth - card.offsetWidth) / 2;
-    track.scrollTo({ left: target, behavior: "smooth" });
-    setActivePlan(index);
-  };
-  const handlePlansScroll = () => {
-    const track = plansTrack.current;
-    if (!track) return;
-    const center = track.scrollLeft + track.clientWidth / 2;
-    let closest = 0;
-    let distance = Number.POSITIVE_INFINITY;
-    Array.from(track.children).forEach((child, index) => {
-      const card = child as HTMLElement;
-      const cardCenter = card.offsetLeft - track.offsetLeft + card.offsetWidth / 2;
-      const nextDistance = Math.abs(center - cardCenter);
-      if (nextDistance < distance) {
-        closest = index;
-        distance = nextDistance;
-      }
-    });
-    setActivePlan(closest);
-  };
   const closeMenu = () => setMenuOpen(false);
 
   return (
