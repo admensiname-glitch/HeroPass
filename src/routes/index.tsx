@@ -221,22 +221,20 @@ function HomePage() {
           </div>
           <div className="platform-choice-grid">
             <a className="platform-choice-card platform-wellhub" href="#planos">
-              <div className="platform-choice-topline"><span>01 / PLATAFORMA</span></div>
               <div className="platform-choice-body">
                 <h3 className="platform-choice-brand platform-choice-brand-wellhub">wellhub</h3>
                 <span className="platform-choice-rule" />
                 <h4>Seu bem-estar abre possibilidades.</h4>
-                <p>Uma rede de opções para movimentar o corpo, encontrar atividades e cuidar de você no seu dia a dia.</p>
+                <p>Encontre academias, estúdios, aulas e experiências que acompanham seus objetivos. Com diferentes caminhos para se movimentar e cuidar da saúde física e mental, você escolhe o que faz sentido para sua rotina — e pode explorar novas possibilidades de bem-estar.</p>
                 <span className="platform-choice-link">Conhecer adesão <ArrowRight size={17} /></span>
               </div>
             </a>
             <a className="platform-choice-card platform-totalpass" href="#planos">
-              <div className="platform-choice-topline"><span>02 / PLATAFORMA</span></div>
               <div className="platform-choice-body">
                 <h3 className="platform-choice-brand platform-choice-brand-totalpass"><span>Total</span><span>Pass</span></h3>
                 <span className="platform-choice-rule" />
                 <h4>Mais saúde. Mais vida.</h4>
-                <p>Descubra experiências que ajudam a criar uma rotina mais ativa, equilibrada e com mais cuidado.</p>
+                <p>Tenha mais possibilidades para incluir atividade física e bem-estar no seu dia a dia. Explore academias, modalidades e experiências para manter o corpo em movimento, cuidar da mente e construir uma rotina mais ativa, no seu ritmo.</p>
                 <span className="platform-choice-link">Conhecer adesão <ArrowRight size={17} /></span>
               </div>
             </a>
