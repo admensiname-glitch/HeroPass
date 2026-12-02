@@ -84,7 +84,7 @@ const faqs = [
   {
     question: "O valor do plano é uma mensalidade?",
     answer:
-      "Não. O valor apresentado é uma adesão única ao HeroPass. Depois, a mensalidade do Gympass ou do TotalPass é tratada e paga diretamente à plataforma escolhida.",
+      "Não. O valor apresentado é a adesão anual ao HeroPass, paga uma vez a cada ano. A mensalidade do Wellhub ou do TotalPass é tratada e paga separadamente, diretamente à plataforma escolhida.",
   },
   {
     question: "Posso escolher entre Gympass e TotalPass?",
