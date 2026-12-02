@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -133,6 +133,7 @@ const adhesionPlans = [
 
 function HomePage() {
   const [selectedPlan, setSelectedPlan] = useState(0);
+  const planTouchStart = useRef<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const closeMenu = () => setMenuOpen(false);
@@ -286,7 +287,21 @@ function HomePage() {
                 <ChevronDown size={18} className="plans-arrow-left" />
               </button>
 
-              <div className="plans-carousel-track" aria-live="polite">
+              <div
+                className="plans-carousel-track"
+                aria-live="polite"
+                onTouchStart={(event) => { planTouchStart.current = event.touches[0]?.clientX ?? null; }}
+                onTouchEnd={(event) => {
+                  if (planTouchStart.current === null) return;
+                  const delta = event.changedTouches[0].clientX - planTouchStart.current;
+                  if (Math.abs(delta) > 35) {
+                    setSelectedPlan((current) => delta < 0
+                      ? Math.min(adhesionPlans.length - 1, current + 1)
+                      : Math.max(0, current - 1));
+                  }
+                  planTouchStart.current = null;
+                }}
+              >
                 {selectedPlan > 0 && (
                   <button
                     type="button"
