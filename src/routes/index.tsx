@@ -106,28 +106,24 @@ const adhesionPlans = [
   {
     name: "Individual",
     price: "R$ 149,90",
-    people: "1 pessoa",
     description: "Adesão anual para uma pessoa. Ideal para quem quer começar a aproveitar os benefícios de bem-estar com a própria conta.",
     detail: "Uma adesão, uma pessoa e acompanhamento da equipe HeroPass durante a validação.",
   },
   {
     name: "Duplo",
     price: "R$ 269,90",
-    people: "2 pessoas",
     description: "Adesão anual para duas pessoas. Uma opção para compartilhar a experiência e aproveitar as plataformas acompanhado.",
     detail: "No Wellhub, cada participante utiliza sua própria conta. No TotalPass, a composição segue as regras de titular e dependente.",
   },
   {
     name: "Triplo",
     price: "R$ 369,90",
-    people: "3 pessoas",
     description: "Adesão anual para três pessoas. Mais participantes podem começar juntos uma rotina de movimento e bem-estar.",
     detail: "No Wellhub, cada participante utiliza sua própria conta. No TotalPass, a composição segue as regras de titular e dependentes.",
   },
   {
     name: "Quarteto",
     price: "R$ 449,90",
-    people: "4 pessoas",
     description: "Adesão anual para quatro pessoas. Uma alternativa para incluir mais gente na jornada de saúde e bem-estar.",
     detail: "No Wellhub, cada participante utiliza sua própria conta. No TotalPass, a composição segue as regras de titular e dependentes.",
   },
@@ -348,8 +344,13 @@ function HomePage() {
             <div className="plans-dynamic-description" aria-live="polite">
               <span className="eyebrow">PLANO HERO PASS</span>
               <h2>{adhesionPlans[selectedPlan].name}</h2>
-              <p className="plans-description-people">{adhesionPlans[selectedPlan].people}</p>
               <strong className="plans-description-price">{adhesionPlans[selectedPlan].price}</strong>
+              {selectedPlan > 0 && (
+                <p className="plans-savings">
+                  ECONOMIZE {["", "R$ 29,90", "R$ 79,80", "R$ 149,70"][selectedPlan]}
+                  <span> em relação a adesões individuais separadas</span>
+                </p>
+              )}
               <p className="plans-description-summary">{adhesionPlans[selectedPlan].description}</p>
               <small>{adhesionPlans[selectedPlan].detail}</small>
               <a
@@ -359,7 +360,6 @@ function HomePage() {
               >
                 CONTRATAR <ArrowRight size={17} />
               </a>
-              <span className="plans-annual-note">ADESÃO ANUAL</span>
             </div>
           </div>
         </div>
