@@ -221,9 +221,9 @@ function HomePage() {
           </div>
           <div className="platform-choice-grid">
             <a className="platform-choice-card platform-wellhub" href="#planos">
-              <div className="platform-choice-topline"><span>01 / WELLHUB</span><span className="platform-choice-mark">W</span></div>
+              <div className="platform-choice-topline"><span>01 / PLATAFORMA</span></div>
               <div className="platform-choice-body">
-                <h3>Wellhub</h3>
+                <h3 className="platform-choice-brand platform-choice-brand-wellhub">wellhub</h3>
                 <span className="platform-choice-rule" />
                 <h4>Seu bem-estar abre possibilidades.</h4>
                 <p>Uma rede de opções para movimentar o corpo, encontrar atividades e cuidar de você no seu dia a dia.</p>
@@ -231,9 +231,9 @@ function HomePage() {
               </div>
             </a>
             <a className="platform-choice-card platform-totalpass" href="#planos">
-              <div className="platform-choice-topline"><span>02 / TOTALPASS</span><span className="platform-choice-mark">T</span></div>
+              <div className="platform-choice-topline"><span>02 / PLATAFORMA</span></div>
               <div className="platform-choice-body">
-                <h3>TotalPass</h3>
+                <h3 className="platform-choice-brand platform-choice-brand-totalpass"><span>Total</span><span>Pass</span></h3>
                 <span className="platform-choice-rule" />
                 <h4>Mais saúde. Mais vida.</h4>
                 <p>Descubra experiências que ajudam a criar uma rotina mais ativa, equilibrada e com mais cuidado.</p>
