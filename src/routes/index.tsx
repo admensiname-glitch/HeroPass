@@ -237,7 +237,7 @@ function HomePage() {
           <div className="plans-mascot-stage">
             <img
               className="plans-mascot-image"
-              src="/hero-planos.webp"
+              src="/5a53c713-b6cf-413f-92a6-84c560a67b8e.png"
               alt="Hiro, mascote HeroPass, apresentando os planos"
               loading="eager"
               fetchPriority="high"
