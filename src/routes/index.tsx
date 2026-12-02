@@ -351,7 +351,7 @@ function HomePage() {
               <p className="plans-description-people">{adhesionPlans[selectedPlan].people}</p>
               <p>{adhesionPlans[selectedPlan].description}</p>
               <small>{adhesionPlans[selectedPlan].detail}</small>
-              <span className="plans-annual-note">Adesão anual • pagamento único</span>
+              <span className="plans-annual-note">ADESÃO ANUAL</span>
             </div>
           </div>
         </div>
