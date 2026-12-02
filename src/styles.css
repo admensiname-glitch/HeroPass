@@ -2326,3 +2326,132 @@ a { color: inherit; text-decoration: none; }
   .plans-grid { padding-top: 12px; }
   .plans-grid .price-card { height: 260px; }
 }
+
+
+/* HeroPass design-system alignment — pricing carousel */
+.plans-section {
+  background: #f4f7fc;
+}
+.plans-top .section-heading .eyebrow {
+  color: #0756d9;
+  font-family: "Manrope", sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+.plans-top .section-heading h2 {
+  color: #071b49;
+  font-family: "Sora", sans-serif;
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 800;
+  letter-spacing: -1.8px;
+  line-height: 1.12;
+}
+.plans-top .section-heading h2 span { color: #0756d9; }
+.plans-top > p {
+  color: #64718a;
+  font-family: "Manrope", sans-serif;
+  font-size: 13px;
+  line-height: 1.75;
+}
+.plans-grid .price-card {
+  --plan-accent: #0756d9;
+  background: #fff;
+  border: 1px solid #e4eaf3;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px #071b490d;
+  font-family: "Manrope", sans-serif;
+}
+.plans-grid .price-card::before {
+  background: #0756d9;
+  height: 4px;
+}
+.plans-grid .price-card-2,
+.plans-grid .price-card-3,
+.plans-grid .price-card-4 {
+  --plan-accent: #0756d9;
+  background: #fff;
+}
+.plans-grid .price-card h3 {
+  color: #071b49;
+  font-family: "Sora", sans-serif;
+  font-weight: 700;
+  letter-spacing: -.7px;
+}
+.plans-grid .price-people {
+  color: #64718a;
+  font-family: "Manrope", sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+.plans-grid .price-value {
+  color: #0756d9;
+  font-family: "Sora", sans-serif;
+  font-weight: 800;
+  letter-spacing: -1.4px;
+}
+.plans-grid .price-caption {
+  color: #64718a;
+  font-family: "Manrope", sans-serif;
+  font-size: 10px;
+}
+.plans-grid .price-per-person {
+  background: #f1f6ff;
+  color: #0756d9;
+  border: 1px solid #e0eaff;
+  border-radius: 8px;
+  font-family: "Manrope", sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+}
+.plans-grid .price-card-featured {
+  border: 1.5px solid #168bff;
+  box-shadow: 0 14px 34px #0756d91a;
+}
+.plans-grid .popular-tag {
+  background: #0756d9;
+  font-family: "Manrope", sans-serif;
+  letter-spacing: .8px;
+}
+.plans-grid .button-full {
+  border-radius: 10px;
+  font-family: "Manrope", sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+}
+.plans-grid .button-outline {
+  border-color: #dce6f3;
+  color: #0756d9;
+  background: #fff;
+}
+.plans-grid .button-outline:hover {
+  border-color: #0756d9;
+  background: #f4f8ff;
+}
+.plans-carousel-arrow {
+  border-color: #e4eaf3;
+  color: #0756d9;
+}
+.plans-carousel-dots button.is-active { background: #0756d9; }
+.plans-carousel-footer {
+  color: #64718a;
+  font-family: "Manrope", sans-serif;
+}
+.billing-note {
+  border-color: #e4eaf3;
+  background: #fff;
+  border-radius: 14px;
+}
+.billing-note p {
+  color: #64718a;
+  font-family: "Manrope", sans-serif;
+}
+.billing-note strong { color: #071b49; }
+@media (max-width: 640px) {
+  .plans-top .section-heading h2 {
+    font-size: clamp(29px, 8vw, 36px);
+    letter-spacing: -1.2px;
+  }
+  .plans-top > p { font-size: 11px; }
+}
