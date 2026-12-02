@@ -1921,3 +1921,75 @@ a { color: inherit; text-decoration: none; }
     margin-bottom: 22px !important;
   }
 }
+
+
+/* Refinamento visual final dos cards de escolha */
+.platform-choice-section .platform-choice-heading { display: none !important; }
+.platform-choice-card .platform-choice-body {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+.platform-choice-card .platform-choice-link,
+.platform-wellhub .platform-choice-link,
+.platform-totalpass .platform-choice-link {
+  width: 100% !important;
+  min-height: 48px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  padding: 12px 20px !important;
+  margin-top: auto !important;
+  border-radius: 999px !important;
+  color: #ffffff !important;
+  font: 700 14px/1.2 "Sora", sans-serif !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+}
+.platform-choice-link svg { flex: 0 0 auto; }
+.platform-wellhub .platform-choice-link { background: #EF466A !important; }
+.platform-totalpass .platform-choice-link { background: #0878e8 !important; }
+@media (min-width: 901px) {
+  .platform-choice-section {
+    min-height: calc(100svh - 76px) !important;
+    padding: 28px 0 !important;
+  }
+  .platform-choice-grid {
+    max-width: 1160px !important;
+    width: 100% !important;
+    gap: 28px !important;
+  }
+  .platform-choice-card { min-height: 430px !important; }
+  .platform-choice-body { padding: 42px 40px 36px !important; }
+  .platform-choice-card .platform-choice-brand {
+    font-size: clamp(52px, 4.8vw, 62px) !important;
+  }
+  .platform-choice-rule { margin: 22px 0 24px !important; }
+  .platform-choice-body h4 {
+    font-size: clamp(23px, 2.1vw, 27px) !important;
+    line-height: 1.28 !important;
+    margin-bottom: 14px !important;
+  }
+  .platform-choice-body p {
+    max-width: 500px !important;
+    font-size: 15px !important;
+    line-height: 1.78 !important;
+    margin-bottom: 26px !important;
+  }
+}
+@media (max-width: 900px) {
+  .platform-choice-card { min-height: 0 !important; }
+  .platform-choice-body { padding: 30px 26px !important; }
+  .platform-choice-body p {
+    font-size: 14px !important;
+    line-height: 1.7 !important;
+  }
+  .platform-choice-card .platform-choice-link {
+    min-height: 46px !important;
+    font-size: 13px !important;
+  }
+}
