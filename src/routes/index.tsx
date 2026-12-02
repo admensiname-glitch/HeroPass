@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   Activity,
   Dumbbell,
   HeartPulse,
@@ -10,7 +12,7 @@ import {
   CreditCard,  MessageCircle,  Sparkles,
   Users,
   Wallet,} from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -144,6 +146,35 @@ function HeroMascot() {
 function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [activePlan, setActivePlan] = useState(0);
+  const plansTrack = useRef<HTMLDivElement>(null);
+  const goToPlan = (index: number) => {
+    const track = plansTrack.current;
+    const card = track?.children[index] as HTMLElement | undefined;
+    if (!track || !card) return;
+    const target = index === 0
+      ? 0
+      : card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
+    track.scrollTo({ left: target, behavior: "smooth" });
+    setActivePlan(index);
+  };
+  const handlePlansScroll = () => {
+    const track = plansTrack.current;
+    if (!track) return;
+    const center = track.scrollLeft + track.clientWidth / 2;
+    let closest = 0;
+    let distance = Number.POSITIVE_INFINITY;
+    Array.from(track.children).forEach((child, index) => {
+      const card = child as HTMLElement;
+      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+      const nextDistance = Math.abs(center - cardCenter);
+      if (nextDistance < distance) {
+        closest = index;
+        distance = nextDistance;
+      }
+    });
+    setActivePlan(closest);
+  };
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -282,26 +313,42 @@ function HomePage() {
             </div>
             <p>Os mesmos valores para Gympass e TotalPass. Escolha a quantidade de pessoas e avance com a sua adesão.</p>
           </div>
-          <div className="plans-grid">
-            {plans.map((plan, index) => (
-              <article className={`price-card price-card-${index + 1} ${index === 1 ? "price-card-featured" : ""}`} key={plan.name}>
-                {index === 1 && <span className="popular-tag">MAIS ESCOLHIDO</span>}
-                <div className="price-card-topline">
-                  <span className="price-people">{plan.people}</span>
-                  <span className="price-card-number">0{index + 1}</span>
-                </div>
-                <span className="price-card-label">{plan.label}</span>
-                <h3>{plan.name}</h3>
-                <div className="price-value"><small>R$</small>{plan.price}</div>
-                <span className="price-caption">por ano · adesão HeroPass</span>
-                <div className="price-per-person">{plan.perPerson}</div>
-                <p className="price-description">{plan.description}</p>
-                <div className="price-card-detail"><Check size={15} />{plan.detail}</div>
-                <a className={index === 1 ? "button button-primary button-full" : "button button-outline button-full"} href="#atendimento">
-                  Tenho interesse <ArrowRight size={16} />
-                </a>
-              </article>
-            ))}
+          <div className="plans-carousel-shell">
+            <button className="plans-carousel-arrow plans-carousel-prev" type="button" aria-label="Ver plano anterior" onClick={() => goToPlan(Math.max(0, activePlan - 1))} disabled={activePlan === 0}>
+              <ChevronLeft size={22} />
+            </button>
+            <div className="plans-grid" ref={plansTrack} onScroll={handlePlansScroll}>
+              {plans.map((plan, index) => (
+                <article className={`price-card price-card-${index + 1} ${index === 1 ? "price-card-featured" : ""} ${activePlan === index ? "price-card-active" : ""}`} key={plan.name}>
+                  {index === 1 && <span className="popular-tag">MAIS ESCOLHIDO</span>}
+                  <div className="price-card-topline">
+                    <span className="price-people">{plan.people}</span>
+                    <span className="price-card-number">0{index + 1}</span>
+                  </div>
+                  <span className="price-card-label">{plan.label}</span>
+                  <h3>{plan.name}</h3>
+                  <div className="price-value"><small>R$</small>{plan.price}</div>
+                  <span className="price-caption">por ano · adesão HeroPass</span>
+                  <div className="price-per-person">{plan.perPerson}</div>
+                  <p className="price-description">{plan.description}</p>
+                  <div className="price-card-detail"><Check size={15} />{plan.detail}</div>
+                  <a className={index === 1 ? "button button-primary button-full" : "button button-outline button-full"} href="#atendimento">
+                    Tenho interesse <ArrowRight size={16} />
+                  </a>
+                </article>
+              ))}
+            </div>
+            <button className="plans-carousel-arrow plans-carousel-next" type="button" aria-label="Ver próximo plano" onClick={() => goToPlan(Math.min(plans.length - 1, activePlan + 1))} disabled={activePlan === plans.length - 1}>
+              <ChevronRight size={22} />
+            </button>
+          </div>
+          <div className="plans-carousel-footer">
+            <div className="plans-carousel-dots" aria-label="Selecionar plano">
+              {plans.map((plan, index) => (
+                <button key={plan.name} type="button" aria-label={`Ver plano ${plan.name}`} aria-current={activePlan === index ? "true" : undefined} className={activePlan === index ? "is-active" : ""} onClick={() => goToPlan(index)} />
+              ))}
+            </div>
+            <span>{activePlan + 1} de {plans.length} modalidades</span>
           </div>
           <div className="billing-note">
             <span className="billing-icon"><CreditCard size={20} /></span>
