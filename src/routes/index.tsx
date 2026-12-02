@@ -322,17 +322,11 @@ function HomePage() {
               {plans.map((plan, index) => (
                 <article className={`price-card price-card-${index + 1} ${index === 1 ? "price-card-featured" : ""} ${activePlan === index ? "price-card-active" : ""}`} key={plan.name}>
                   {index === 1 && <span className="popular-tag">MAIS ESCOLHIDO</span>}
-                  <div className="price-card-topline">
-                    <span className="price-people">{plan.people}</span>
-                    <span className="price-card-number">0{index + 1}</span>
-                  </div>
-                  <span className="price-card-label">{plan.label}</span>
+                  <span className="price-people">{plan.people}</span>
                   <h3>{plan.name}</h3>
                   <div className="price-value"><small>R$</small>{plan.price}</div>
-                  <span className="price-caption">por ano · adesão HeroPass</span>
+                  <span className="price-caption">adesão anual HeroPass</span>
                   <div className="price-per-person">{plan.perPerson}</div>
-                  <p className="price-description">{plan.description}</p>
-                  <div className="price-card-detail"><Check size={15} />{plan.detail}</div>
                   <a className={index === 1 ? "button button-primary button-full" : "button button-outline button-full"} href="#atendimento">
                     Tenho interesse <ArrowRight size={16} />
                   </a>
