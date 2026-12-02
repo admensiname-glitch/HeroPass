@@ -1806,3 +1806,62 @@ a { color: inherit; text-decoration: none; }
   }
   .platform-choice-link { font-size: 12px !important; }
 }
+
+
+/* Ajuste final de enquadramento: título e os dois cards inteiros na tela do notebook */
+@media (min-width: 901px) {
+  .platform-choice-section {
+    min-height: calc(100svh - 76px) !important;
+    height: auto !important;
+    padding: 18px 0 22px !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+  .platform-choice-heading {
+    margin-bottom: 14px !important;
+  }
+  .platform-choice-heading .eyebrow {
+    font-size: 9px !important;
+    letter-spacing: 1.4px !important;
+  }
+  .platform-choice-heading h2 {
+    font-size: clamp(27px, 2.6vw, 32px) !important;
+    line-height: 1.08 !important;
+    margin: 6px 0 !important;
+  }
+  .platform-choice-heading p {
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+  }
+  .platform-choice-grid {
+    gap: 16px !important;
+  }
+  .platform-choice-card {
+    min-height: 0 !important;
+    height: auto !important;
+  }
+  .platform-choice-body {
+    padding: 19px 24px 18px !important;
+  }
+  .platform-choice-card .platform-choice-brand {
+    font-size: 39px !important;
+  }
+  .platform-choice-rule {
+    width: 42px !important;
+    height: 3px !important;
+    margin: 11px 0 12px !important;
+  }
+  .platform-choice-body h4 {
+    font-size: 17px !important;
+    line-height: 1.2 !important;
+    margin: 0 0 7px !important;
+  }
+  .platform-choice-body p {
+    font-size: 10.5px !important;
+    line-height: 1.48 !important;
+    margin: 0 0 13px !important;
+  }
+  .platform-choice-link {
+    font-size: 11px !important;
+  }
+}
