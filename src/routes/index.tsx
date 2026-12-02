@@ -152,9 +152,10 @@ function HomePage() {
     const track = plansTrack.current;
     const card = track?.children[index] as HTMLElement | undefined;
     if (!track || !card) return;
+    const cardLeft = card.offsetLeft - track.offsetLeft;
     const target = index === 0
       ? 0
-      : card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
+      : cardLeft - (track.clientWidth - card.offsetWidth) / 2;
     track.scrollTo({ left: target, behavior: "smooth" });
     setActivePlan(index);
   };
@@ -166,7 +167,7 @@ function HomePage() {
     let distance = Number.POSITIVE_INFINITY;
     Array.from(track.children).forEach((child, index) => {
       const card = child as HTMLElement;
-      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+      const cardCenter = card.offsetLeft - track.offsetLeft + card.offsetWidth / 2;
       const nextDistance = Math.abs(center - cardCenter);
       if (nextDistance < distance) {
         closest = index;
