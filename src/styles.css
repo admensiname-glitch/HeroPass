@@ -3537,3 +3537,29 @@ a { color: inherit; text-decoration: none; }
   .plans-dynamic-description small { font-size: 11px !important; }
   .plans-contract-button { min-height: 46px; min-width: 180px; }
 }
+
+/* Economia comparativa: destaque discreto logo abaixo do valor. */
+.plans-savings {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  margin: -5px 0 13px !important;
+  color: #087b55;
+  font-family: "Sora", sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 800;
+  line-height: 1.35 !important;
+  letter-spacing: .015em;
+}
+.plans-savings span {
+  color: #64718a;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.45;
+}
+@media (max-width: 640px) {
+  .plans-savings { font-size: 13px !important; }
+  .plans-savings span { font-size: 10px; }
+}
