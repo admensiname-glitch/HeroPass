@@ -2098,3 +2098,52 @@ a { color: inherit; text-decoration: none; }
     font-size: 12px !important;
   }
 }
+
+
+/* Cards de plataforma com as cores das marcas e wordmarks brancos */
+.platform-wellhub {
+  background: #D93B64 !important;
+  border: 1px solid #D93B64 !important;
+  color: #fff !important;
+}
+.platform-totalpass {
+  background: #087B4B !important;
+  border: 1px solid #087B4B !important;
+  color: #fff !important;
+}
+.platform-wellhub .platform-choice-brand-wellhub,
+.platform-totalpass .platform-choice-brand-totalpass,
+.platform-totalpass .platform-choice-brand-totalpass span:first-child,
+.platform-totalpass .platform-choice-brand-totalpass span:last-child {
+  color: #fff !important;
+}
+.platform-wellhub .platform-choice-rule,
+.platform-totalpass .platform-choice-rule {
+  background: rgba(255,255,255,.9) !important;
+}
+.platform-wellhub .platform-choice-body h4,
+.platform-totalpass .platform-choice-body h4,
+.platform-wellhub .platform-choice-body p,
+.platform-totalpass .platform-choice-body p {
+  color: #fff !important;
+}
+.platform-wellhub .platform-choice-link,
+.platform-totalpass .platform-choice-link {
+  background: #fff !important;
+  color: #17324a !important;
+  box-shadow: none !important;
+}
+.platform-wellhub .platform-choice-link { color: #B92D53 !important; }
+.platform-totalpass .platform-choice-link { color: #07633D !important; }
+.platform-wellhub .platform-choice-link:hover,
+.platform-totalpass .platform-choice-link:hover {
+  filter: brightness(.96);
+}
+.platform-wellhub,
+.platform-totalpass {
+  box-shadow: 0 8px 24px rgba(7,27,73,.09) !important;
+}
+.platform-wellhub:hover,
+.platform-totalpass:hover {
+  box-shadow: 0 12px 30px rgba(7,27,73,.13) !important;
+}
