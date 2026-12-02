@@ -3362,3 +3362,31 @@ a { color: inherit; text-decoration: none; }
   }
   .plans-carousel-arrow:disabled { opacity: .42 !important; }
 }
+
+
+/* Micro-ajuste solicitado: cards ligeiramente maiores e alinhados mais acima/esquerda.
+   A arte e o posicionamento do Hiro permanecem intocados. */
+@media (min-width: 901px) {
+  .plans-carousel {
+    left: 28.5% !important;
+    top: 47.5% !important;
+  }
+  .plan-mini-card {
+    flex-basis: 76px !important;
+    width: 76px !important;
+    min-width: 76px !important;
+    min-height: 82px !important;
+  }
+  .plan-mini-card-neighbor {
+    flex-basis: 76px !important;
+    width: 76px !important;
+    min-width: 76px !important;
+    min-height: 82px !important;
+  }
+  .plan-mini-card-active {
+    flex-basis: 96px !important;
+    width: 96px !important;
+    min-width: 96px !important;
+    min-height: 98px !important;
+  }
+}
