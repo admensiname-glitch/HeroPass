@@ -2996,3 +2996,65 @@ a { color: inherit; text-decoration: none; }
   .plan-mini-card, .plans-carousel-arrow { transition: none; }
   .plans-dynamic-description { animation: none; }
 }
+
+
+/* Layout correction: keep Hiro left, cards centered over his presenting hand,
+   and plan copy in a dedicated column on the right. */
+@media (min-width: 901px) {
+  .plans-mascot-stage { min-height: 470px; }
+  .plans-mascot-image {
+    left: 8%; width: 520px; max-width: 520px;
+    height: 370px; max-height: 370px;
+  }
+  .plans-carousel {
+    left: 40%; top: 40%; width: min(390px, 34%); gap: 6px;
+  }
+  .plans-carousel-track {
+    gap: 6px; padding: 8px 0; overflow: visible;
+  }
+  .plans-carousel-arrow {
+    flex-basis: 28px; width: 28px; height: 28px;
+  }
+  .plan-mini-card {
+    width: 80px; min-height: 88px; padding: 10px 5px;
+    border-radius: 16px;
+  }
+  .plan-mini-card-neighbor { width: 72px; min-height: 78px; }
+  .plan-mini-card-neighbor strong { font-size: 14px; }
+  .plan-mini-card-active { width: 112px; min-height: 102px; }
+  .plan-mini-card-active strong { font-size: 22px; }
+  .plans-dynamic-description {
+    top: 68%; right: 0; width: 24%; padding-left: 4px;
+  }
+}
+@media (max-width: 900px) and (min-width: 641px) {
+  .plans-mascot-image {
+    left: 3%; width: 420px; max-width: 420px; height: 340px;
+  }
+  .plans-carousel {
+    left: 37%; top: 39%; width: 37%; gap: 5px;
+  }
+  .plans-carousel-track {
+    gap: 4px; padding: 8px 0; overflow: visible;
+  }
+  .plans-carousel-arrow {
+    flex-basis: 26px; width: 26px; height: 26px;
+  }
+  .plan-mini-card {
+    width: 66px; min-height: 78px; padding: 8px 3px;
+    gap: 5px; border-radius: 14px;
+  }
+  .plan-mini-card span { font-size: 9px; }
+  .plan-mini-card strong { font-size: 13px; }
+  .plan-mini-card-neighbor { width: 62px; min-height: 70px; }
+  .plan-mini-card-neighbor strong { font-size: 11px; }
+  .plan-mini-card-active { width: 92px; min-height: 88px; }
+  .plan-mini-card-active strong { font-size: 18px; }
+  .plans-dynamic-description {
+    top: 69%; right: 0; width: 25%; padding-left: 3px;
+  }
+  .plans-dynamic-description h2 { font-size: 32px; }
+  .plans-dynamic-description > p:not(.plans-description-people) { font-size: 11px; }
+  .plans-dynamic-description small { font-size: 10px; }
+}
+.plans-arrow-left, .plans-arrow-right { transform: none; }
