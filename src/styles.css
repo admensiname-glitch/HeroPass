@@ -2729,3 +2729,14 @@ a { color: inherit; text-decoration: none; }
     transform: translateX(-12%);
   }
 }
+
+
+/* Place the complete Hiro artwork at the mouse reference point */
+.plans-mascot-image {
+  transform: translateX(-38%);
+}
+@media (max-width: 640px) {
+  .plans-mascot-image {
+    transform: translateX(-15%);
+  }
+}
