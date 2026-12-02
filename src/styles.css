@@ -1650,3 +1650,56 @@ a { color: inherit; text-decoration: none; }
 .platform-choice-link svg { transition: transform .2s ease; }
 .platform-choice-card:hover .platform-choice-link svg { transform: translateX(4px); }
 @media (max-width: 700px) { .platform-choice-section { padding: 48px 0 54px; } .platform-choice-heading { margin-bottom: 27px; } .platform-choice-grid { grid-template-columns: 1fr; gap: 14px; } .platform-choice-card { min-height: 290px; border-radius: 18px; } .platform-choice-topline { padding: 17px 22px; } .platform-choice-body { padding: 24px 23px; } .platform-choice-body h3 { font-size: 28px; } .platform-choice-body h4 { font-size: 19px; } }
+
+
+/* Identidade oficial das marcas nos cards de escolha: wordmarks tipográficos, sem monogramas genéricos */
+.platform-choice-card .platform-choice-topline {
+  letter-spacing: 1.3px;
+  font-family: "Sora", sans-serif !important;
+}
+.platform-choice-card .platform-choice-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  margin: 0;
+  font-family: "Sora", sans-serif !important;
+  font-size: clamp(38px, 4vw, 48px) !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  letter-spacing: -2.6px !important;
+}
+.platform-wellhub {
+  background: #fff8fa !important;
+  border: 1px solid #f3c5d1 !important;
+}
+.platform-wellhub .platform-choice-topline {
+  color: #b34a66 !important;
+  border-bottom-color: #f3d8df !important;
+}
+.platform-wellhub .platform-choice-brand-wellhub {
+  color: #EF466A !important;
+  text-transform: lowercase;
+}
+.platform-wellhub .platform-choice-rule {
+  background: #EF466A !important;
+}
+.platform-wellhub .platform-choice-link {
+  color: #EF466A !important;
+}
+.platform-totalpass .platform-choice-brand-totalpass span:first-child {
+  color: #fff !important;
+}
+.platform-totalpass .platform-choice-brand-totalpass span:last-child {
+  color: #50d68b !important;
+}
+.platform-totalpass .platform-choice-rule {
+  background: #50d68b !important;
+}
+.platform-totalpass .platform-choice-link {
+  color: #50d68b !important;
+}
+@media (max-width: 700px) {
+  .platform-choice-card .platform-choice-brand {
+    font-size: 39px !important;
+  }
+}
