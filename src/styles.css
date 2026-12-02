@@ -2682,3 +2682,50 @@ a { color: inherit; text-decoration: none; }
     transform: translateX(-5%);
   }
 }
+
+
+/* Fine positioning from the latest visual reference */
+.plans-mascot-section {
+  padding-top: 38px;
+  padding-bottom: 0;
+  margin-bottom: 0;
+  overflow: hidden;
+}
+.plans-mascot-stage {
+  min-height: 350px;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  line-height: 0;
+}
+.plans-mascot-image {
+  display: block;
+  width: min(100%, 520px);
+  max-width: 520px;
+  max-height: 370px;
+  height: auto;
+  object-fit: contain;
+  object-position: center bottom;
+  transform: translateX(-16%);
+  margin-bottom: 0;
+}
+.payment-strip {
+  margin-top: 0;
+  border-top: 0;
+}
+@media (max-width: 640px) {
+  .plans-mascot-section {
+    padding-top: 24px;
+    padding-bottom: 0;
+  }
+  .plans-mascot-stage {
+    min-height: 0;
+    align-items: flex-end;
+  }
+  .plans-mascot-image {
+    width: 94%;
+    max-width: 520px;
+    max-height: none;
+    transform: translateX(-9%);
+  }
+}
