@@ -3,14 +3,11 @@ import { useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
-  Activity,
-  Dumbbell,
-  HeartPulse,
-  Check,
   ChevronDown,
-  CreditCard,  MessageCircle,  Sparkles,
-  Users,
-  Wallet,} from "lucide-react";
+  CreditCard,
+  MessageCircle,
+  Wallet,
+} from "lucide-react";
 
 
 export const Route = createFileRoute("/")({
