@@ -43,8 +43,8 @@ export const Route = createFileRoute("/")({
 
 const plans = [
   { name: "Individual", people: "1 pessoa", price: "149,90" },
-  { name: "Duplo", people: "2 pessoas", price: "249,90" },
-  { name: "Trio", people: "3 pessoas", price: "349,90" },
+  { name: "Duplo", people: "2 pessoas", price: "269,90" },
+  { name: "Trio", people: "3 pessoas", price: "369,90" },
   { name: "Quarteto", people: "4 pessoas", price: "449,90" },
 ];
 
