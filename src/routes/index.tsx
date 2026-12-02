@@ -274,6 +274,8 @@ function HomePage() {
               fetchPriority="high"
             />
 
+            <h2 className="plans-mobile-heading">NOSSOS PLANOS DISPONÍVEIS</h2>
+
             <div className="plans-carousel" aria-label="Carrossel de planos">
               <button
                 type="button"
