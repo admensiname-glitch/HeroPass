@@ -224,21 +224,30 @@ a { color: inherit; text-decoration: none; }
 .step-item h3 { font-family: "Sora", sans-serif; font-size: 16px; margin: 0 0 6px; }
 .step-item p { color: #aebfda; font-size: 12px; margin: 0; line-height: 1.6; }
 .step-item > svg { color: #7dbfff; }
-.plans-section { background: #f6f8fc; }
+.plans-section { background: linear-gradient(180deg, #f3f7fd 0%, #ffffff 100%); }
 .plans-top { display: flex; align-items: end; justify-content: space-between; gap: 50px; margin-bottom: 42px; }
 .plans-top > p { color: var(--hp-muted); max-width: 390px; font-size: 13px; line-height: 1.8; margin: 0 0 8px; }
-.plans-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: stretch; }
-.price-card { background: #fff; border: 1px solid #e4eaf3; border-radius: 13px; padding: 27px 22px 23px; min-width: 0; position: relative; display: flex; flex-direction: column; box-shadow: 0 6px 24px #102c5a06; }
-.price-card-featured { border: 1.5px solid #168bff; box-shadow: 0 12px 34px #0756d914; }
-.popular-tag { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--hp-blue); color: #fff; border-radius: 30px; padding: 6px 12px; font-size: 8px; letter-spacing: 1px; font-weight: 800; white-space: nowrap; }
-.price-people { color: #7a879c; font-size: 10px; font-weight: 700; }
-.price-card h3 { font-family: "Sora", sans-serif; color: var(--hp-navy); font-size: 20px; margin: 9px 0 18px; }
-.price-value { font-family: "Sora", sans-serif; color: var(--hp-blue); font-size: clamp(27px, 2.6vw, 34px); font-weight: 700; letter-spacing: -1.5px; white-space: nowrap; }
-.price-value small { font-size: 14px; letter-spacing: 0; margin-right: 4px; }
-.price-caption { color: #8b97aa; font-size: 10px; margin-top: 5px; }
-.price-divider { height: 1px; background: #edf0f5; margin: 22px 0 17px; }
-.price-card > p { display: flex; align-items: center; gap: 8px; color: #59677e; font-size: 10px; line-height: 1.5; margin: 0 0 12px; }
-.price-card > p svg { flex: 0 0 auto; color: #168bff; }
+.plans-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: stretch; }
+.price-card { --plan-accent: #2469d8; background: #fff; border: 1px solid #dfe8f5; border-radius: 18px; padding: 24px 20px 20px; min-width: 0; position: relative; display: flex; flex-direction: column; overflow: visible; box-shadow: 0 12px 32px #102c5a0b; transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+.price-card:hover { transform: translateY(-5px); box-shadow: 0 18px 38px #102c5a16; border-color: #a9c8f4; }
+.price-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; border-radius: 18px 18px 0 0; background: var(--plan-accent); }
+.price-card-2 { --plan-accent: #0879ed; background: linear-gradient(180deg, #f5faff 0%, #fff 46%); }
+.price-card-3 { --plan-accent: #174eaa; }
+.price-card-4 { --plan-accent: #08285f; background: linear-gradient(180deg, #f4f7fc 0%, #fff 46%); }
+.price-card-featured { border: 1.5px solid #168bff; box-shadow: 0 16px 38px #0756d91c; }
+.popular-tag { position: absolute; top: -13px; right: 17px; background: var(--hp-blue); color: #fff; border-radius: 30px; padding: 6px 11px; font-size: 8px; letter-spacing: .8px; font-weight: 800; white-space: nowrap; }
+.price-card-topline { display: flex; align-items: center; justify-content: space-between; margin-top: 7px; }
+.price-people { color: #74839b; font-size: 10px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
+.price-card-number { color: var(--plan-accent); opacity: .22; font: 800 22px "Sora", sans-serif; }
+.price-card-label { color: var(--plan-accent); font-size: 9px; font-weight: 800; letter-spacing: .45px; text-transform: uppercase; margin-top: 17px; min-height: 14px; }
+.price-card h3 { font-family: "Sora", sans-serif; color: var(--hp-navy); font-size: 22px; margin: 6px 0 16px; }
+.price-value { font-family: "Sora", sans-serif; color: var(--plan-accent); font-size: clamp(25px, 2.35vw, 32px); font-weight: 800; letter-spacing: -1.5px; white-space: nowrap; }
+.price-value small { font-size: 13px; letter-spacing: 0; margin-right: 4px; }
+.price-caption { color: #8290a5; font-size: 10px; margin-top: 5px; }
+.price-per-person { display: inline-flex; align-self: flex-start; margin-top: 15px; padding: 7px 9px; border-radius: 7px; background: #edf4ff; color: #174eaa; font-size: 9px; font-weight: 800; }
+.price-description { color: #596980; font-size: 11px; line-height: 1.7; margin: 15px 0 13px; min-height: 76px; }
+.price-card-detail { display: flex; align-items: flex-start; gap: 7px; color: #244b80; font-size: 10px; font-weight: 700; line-height: 1.5; padding-top: 12px; border-top: 1px solid #e9eef6; margin-bottom: 20px; }
+.price-card-detail svg { flex: 0 0 auto; color: var(--plan-accent); }
 .button-full { width: 100%; margin-top: auto; min-height: 44px; font-size: 11px; }
 .button-outline { border: 1px solid #d9e2f0; color: var(--hp-blue); background: white; }
 .button-outline:hover { border-color: var(--hp-blue); background: #f5f9ff; }
