@@ -12,7 +12,7 @@ import {
   CreditCard,  MessageCircle,  Sparkles,
   Users,
   Wallet,} from "lucide-react";
-import { useRef, useState } from "react";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -305,63 +305,16 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="plans-section section-pad" id="planos">
-        <div className="container">
-          <div className="plans-top">
-            <div className="section-heading">
-              <span className="eyebrow">ESCOLHA SEU TAMANHO</span>
-              <h2>Mais gente.<br /><span>Mais possibilidades.</span></h2>
-            </div>
-            <p>Os mesmos valores para Gympass e TotalPass. Escolha a quantidade de pessoas e avance com a sua adesão.</p>
-          </div>
-          <div className="plans-carousel-shell">
-            <button className="plans-carousel-arrow plans-carousel-prev" type="button" aria-label="Ver plano anterior" onClick={() => goToPlan(Math.max(0, activePlan - 1))} disabled={activePlan === 0}>
-              <ChevronLeft size={22} />
-            </button>
-            <div className="plans-grid" ref={plansTrack} onScroll={handlePlansScroll}>
-              {plans.map((plan, index) => (
-                <article
-                  className={`price-card price-card-${index + 1} ${index === 1 ? "price-card-featured" : ""} ${activePlan === index ? "price-card-active" : ""}`}
-                  key={plan.name}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Selecionar plano ${plan.name}`}
-                  aria-pressed={activePlan === index}
-                  onClick={() => goToPlan(index)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      goToPlan(index);
-                    }
-                  }}
-                >
-                  {index === 1 && <span className="popular-tag">MAIS ESCOLHIDO</span>}
-                  <span className="price-people">{plan.people}</span>
-                  <h3>{plan.name}</h3>
-                  <div className="price-value"><small>R$</small>{plan.price}</div>
-                  <span className="price-caption">adesão anual HeroPass</span>
-                  <div className="price-per-person">{plan.perPerson}</div>
-                  <a className={index === 1 ? "button button-primary button-full" : "button button-outline button-full"} href="#atendimento" onClick={(event) => event.stopPropagation()}>
-                    Tenho interesse <ArrowRight size={16} />
-                  </a>
-                </article>
-              ))}
-            </div>
-            <button className="plans-carousel-arrow plans-carousel-next" type="button" aria-label="Ver próximo plano" onClick={() => goToPlan(Math.min(plans.length - 1, activePlan + 1))} disabled={activePlan === plans.length - 1}>
-              <ChevronRight size={22} />
-            </button>
-          </div>
-          <div className="plans-carousel-footer">
-            <div className="plans-carousel-dots" aria-label="Selecionar plano">
-              {plans.map((plan, index) => (
-                <button key={plan.name} type="button" aria-label={`Ver plano ${plan.name}`} aria-current={activePlan === index ? "true" : undefined} className={activePlan === index ? "is-active" : ""} onClick={() => goToPlan(index)} />
-              ))}
-            </div>
-            <span>{activePlan + 1} de {plans.length} modalidades</span>
-          </div>
-          <div className="billing-note">
-            <span className="billing-icon"><CreditCard size={20} /></span>
-            <p><strong>Importante:</strong> a adesão ao HeroPass é anual e o valor indicado é renovado a cada ano. As mensalidades do Wellhub ou TotalPass são cobradas separadamente pela própria plataforma, conforme o plano contratado.</p>
+      <section className="plans-section plans-mascot-section" id="planos" aria-label="Apresentação dos planos HeroPass">
+        <div className="container plans-mascot-container">
+          <div className="plans-mascot-stage">
+            <img
+              className="plans-mascot-image"
+              src="/hero-planos.webp"
+              alt="Hiro, mascote HeroPass, apresentando os planos"
+              loading="eager"
+              fetchPriority="high"
+            />
           </div>
         </div>
       </section>
