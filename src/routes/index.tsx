@@ -4,6 +4,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   CreditCard,
   MessageCircle,
   Wallet,
@@ -284,7 +286,7 @@ function HomePage() {
                 onClick={() => setSelectedPlan((current) => Math.max(0, current - 1))}
                 disabled={selectedPlan === 0}
               >
-                <ChevronDown size={18} className="plans-arrow-left" />
+                <ChevronLeft size={18} />
               </button>
 
               <div
@@ -339,7 +341,7 @@ function HomePage() {
                 onClick={() => setSelectedPlan((current) => Math.min(adhesionPlans.length - 1, current + 1))}
                 disabled={selectedPlan === adhesionPlans.length - 1}
               >
-                <ChevronDown size={18} className="plans-arrow-right" />
+                <ChevronRight size={18} />
               </button>
             </div>
 
