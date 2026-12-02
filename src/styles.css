@@ -2455,3 +2455,12 @@ a { color: inherit; text-decoration: none; }
   }
   .plans-top > p { font-size: 11px; }
 }
+
+
+/* Whole pricing card is an accessible selection target */
+.plans-grid .price-card { cursor: pointer; }
+.plans-grid .price-card:focus-visible {
+  outline: 3px solid #168bff;
+  outline-offset: 4px;
+}
+.plans-grid .price-card .button-full { position: relative; z-index: 1; }
