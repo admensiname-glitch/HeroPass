@@ -349,8 +349,16 @@ function HomePage() {
               <span className="eyebrow">PLANO HERO PASS</span>
               <h2>{adhesionPlans[selectedPlan].name}</h2>
               <p className="plans-description-people">{adhesionPlans[selectedPlan].people}</p>
-              <p>{adhesionPlans[selectedPlan].description}</p>
+              <strong className="plans-description-price">{adhesionPlans[selectedPlan].price}</strong>
+              <p className="plans-description-summary">{adhesionPlans[selectedPlan].description}</p>
               <small>{adhesionPlans[selectedPlan].detail}</small>
+              <a
+                className="plans-contract-button"
+                href="#atendimento"
+                aria-label={`Contratar plano ${adhesionPlans[selectedPlan].name}`}
+              >
+                CONTRATAR <ArrowRight size={17} />
+              </a>
               <span className="plans-annual-note">ADESÃO ANUAL</span>
             </div>
           </div>
