@@ -214,6 +214,10 @@ function HomePage() {
 
       <section className="platform-choice-section" id="escolha-plataforma">
         <div className="container platform-choice-inner">
+          <div className="platform-choice-heading">
+            <h2>Descubra o melhor para você.</h2>
+            <p>Escolha a plataforma que combina com a sua rotina.</p>
+          </div>
           <div className="platform-choice-grid">
             <a className="platform-choice-card platform-wellhub" href="#planos">
               <div className="platform-choice-body">
