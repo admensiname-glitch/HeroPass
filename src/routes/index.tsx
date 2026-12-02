@@ -32,7 +32,7 @@ export const Route = createFileRoute("/")({
       },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap",
       },
     ],
   }),
@@ -100,7 +100,39 @@ function HeroMascot() {
   );
 }
 
+const adhesionPlans = [
+  {
+    name: "Individual",
+    price: "R$ 149,90",
+    people: "1 pessoa",
+    description: "Adesão anual para uma pessoa. Ideal para quem quer começar a aproveitar os benefícios de bem-estar com a própria conta.",
+    detail: "Uma adesão, uma pessoa e acompanhamento da equipe HeroPass durante a validação.",
+  },
+  {
+    name: "Duplo",
+    price: "R$ 269,90",
+    people: "2 pessoas",
+    description: "Adesão anual para duas pessoas. Uma opção para compartilhar a experiência e aproveitar as plataformas acompanhado.",
+    detail: "No Wellhub, cada participante utiliza sua própria conta. No TotalPass, a composição segue as regras de titular e dependente.",
+  },
+  {
+    name: "Triplo",
+    price: "R$ 369,90",
+    people: "3 pessoas",
+    description: "Adesão anual para três pessoas. Mais participantes podem começar juntos uma rotina de movimento e bem-estar.",
+    detail: "No Wellhub, cada participante utiliza sua própria conta. No TotalPass, a composição segue as regras de titular e dependentes.",
+  },
+  {
+    name: "Quarteto",
+    price: "R$ 449,90",
+    people: "4 pessoas",
+    description: "Adesão anual para quatro pessoas. Uma alternativa para incluir mais gente na jornada de saúde e bem-estar.",
+    detail: "No Wellhub, cada participante utiliza sua própria conta. No TotalPass, a composição segue as regras de titular e dependentes.",
+  },
+];
+
 function HomePage() {
+  const [selectedPlan, setSelectedPlan] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const closeMenu = () => setMenuOpen(false);
@@ -232,7 +264,7 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="plans-section plans-mascot-section" id="planos" aria-label="Apresentação dos planos HeroPass">
+      <section className="plans-section plans-mascot-section" id="planos" aria-label="Escolha seu plano HeroPass">
         <div className="container plans-mascot-container">
           <div className="plans-mascot-stage">
             <img
@@ -242,6 +274,68 @@ function HomePage() {
               loading="eager"
               fetchPriority="high"
             />
+
+            <div className="plans-carousel" aria-label="Carrossel de planos">
+              <button
+                type="button"
+                className="plans-carousel-arrow"
+                aria-label="Plano anterior"
+                onClick={() => setSelectedPlan((current) => Math.max(0, current - 1))}
+                disabled={selectedPlan === 0}
+              >
+                <ChevronDown size={18} className="plans-arrow-left" />
+              </button>
+
+              <div className="plans-carousel-track" aria-live="polite">
+                {selectedPlan > 0 && (
+                  <button
+                    type="button"
+                    className="plan-mini-card plan-mini-card-neighbor"
+                    onClick={() => setSelectedPlan(selectedPlan - 1)}
+                    aria-label={`Selecionar plano ${adhesionPlans[selectedPlan - 1].name}`}
+                  >
+                    <span>{adhesionPlans[selectedPlan - 1].name}</span>
+                    <strong>{adhesionPlans[selectedPlan - 1].price}</strong>
+                  </button>
+                )}
+
+                <button type="button" className="plan-mini-card plan-mini-card-active" aria-current="true">
+                  <span>{adhesionPlans[selectedPlan].name}</span>
+                  <strong>{adhesionPlans[selectedPlan].price}</strong>
+                </button>
+
+                {selectedPlan < adhesionPlans.length - 1 && (
+                  <button
+                    type="button"
+                    className="plan-mini-card plan-mini-card-neighbor"
+                    onClick={() => setSelectedPlan(selectedPlan + 1)}
+                    aria-label={`Selecionar plano ${adhesionPlans[selectedPlan + 1].name}`}
+                  >
+                    <span>{adhesionPlans[selectedPlan + 1].name}</span>
+                    <strong>{adhesionPlans[selectedPlan + 1].price}</strong>
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className="plans-carousel-arrow"
+                aria-label="Próximo plano"
+                onClick={() => setSelectedPlan((current) => Math.min(adhesionPlans.length - 1, current + 1))}
+                disabled={selectedPlan === adhesionPlans.length - 1}
+              >
+                <ChevronDown size={18} className="plans-arrow-right" />
+              </button>
+            </div>
+
+            <div className="plans-dynamic-description" aria-live="polite">
+              <span className="eyebrow">PLANO HERO PASS</span>
+              <h2>{adhesionPlans[selectedPlan].name}</h2>
+              <p className="plans-description-people">{adhesionPlans[selectedPlan].people}</p>
+              <p>{adhesionPlans[selectedPlan].description}</p>
+              <small>{adhesionPlans[selectedPlan].detail}</small>
+              <span className="plans-annual-note">Adesão anual • pagamento único</span>
+            </div>
           </div>
         </div>
       </section>
