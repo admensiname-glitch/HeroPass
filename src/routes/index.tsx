@@ -214,11 +214,6 @@ function HomePage() {
 
       <section className="platform-choice-section" id="escolha-plataforma">
         <div className="container platform-choice-inner">
-          <div className="platform-choice-heading">
-            <span className="eyebrow">ENCONTRE O QUE COMBINA COM VOCÊ</span>
-            <h2>Duas possibilidades.<br /><span>Um novo jeito de se cuidar.</span></h2>
-            <p>Conheça as plataformas e escolha por onde quer começar com o HeroPass.</p>
-          </div>
           <div className="platform-choice-grid">
             <a className="platform-choice-card platform-wellhub" href="#planos">
               <div className="platform-choice-body">
