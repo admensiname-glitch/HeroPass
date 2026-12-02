@@ -1753,3 +1753,56 @@ a { color: inherit; text-decoration: none; }
     line-height: 1.75 !important;
   }
 }
+
+
+/* Escolha de plataforma: seção compacta para caber inteira na primeira tela após TotalPass */
+@media (min-width: 901px) {
+  .platform-choice-section {
+    min-height: calc(100svh - 76px) !important;
+    padding: 30px 0 36px !important;
+    display: flex;
+    align-items: center;
+  }
+  .platform-choice-inner { width: 100%; }
+  .platform-choice-heading {
+    margin-bottom: 22px !important;
+  }
+  .platform-choice-heading h2 {
+    font-size: clamp(29px, 3vw, 37px) !important;
+    line-height: 1.12 !important;
+    margin: 8px 0 8px !important;
+    letter-spacing: -1.2px !important;
+  }
+  .platform-choice-heading p {
+    font-size: 12px !important;
+    line-height: 1.55 !important;
+  }
+  .platform-choice-grid {
+    gap: 18px !important;
+    max-width: 960px;
+  }
+  .platform-choice-card {
+    min-height: 0 !important;
+  }
+  .platform-choice-body {
+    padding: 24px 28px 22px !important;
+  }
+  .platform-choice-card .platform-choice-brand {
+    font-size: 43px !important;
+  }
+  .platform-choice-rule {
+    width: 48px !important;
+    margin: 14px 0 15px !important;
+  }
+  .platform-choice-body h4 {
+    font-size: 19px !important;
+    line-height: 1.25 !important;
+    margin-bottom: 9px !important;
+  }
+  .platform-choice-body p {
+    font-size: 12px !important;
+    line-height: 1.58 !important;
+    margin-bottom: 16px !important;
+  }
+  .platform-choice-link { font-size: 12px !important; }
+}
