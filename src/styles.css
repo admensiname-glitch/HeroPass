@@ -3368,7 +3368,7 @@ a { color: inherit; text-decoration: none; }
    A arte e o posicionamento do Hiro permanecem intocados. */
 @media (min-width: 901px) {
   .plans-carousel {
-    left: 28.5% !important;
+    left: 27% !important;
     top: 47.5% !important;
   }
   .plan-mini-card {
