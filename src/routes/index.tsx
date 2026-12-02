@@ -42,10 +42,42 @@ export const Route = createFileRoute("/")({
 });
 
 const plans = [
-  { name: "Individual", people: "1 pessoa", price: "149,90" },
-  { name: "Duplo", people: "2 pessoas", price: "269,90" },
-  { name: "Trio", people: "3 pessoas", price: "369,90" },
-  { name: "Quarteto", people: "4 pessoas", price: "449,90" },
+  {
+    name: "Individual",
+    people: "1 pessoa",
+    price: "149,90",
+    perPerson: "R$ 149,90 por pessoa",
+    label: "Sua jornada começa aqui",
+    description: "Uma adesão anual para você escolher sua plataforma e cuidar da sua rotina com mais liberdade.",
+    detail: "Ideal para quem quer começar no próprio ritmo.",
+  },
+  {
+    name: "Duplo",
+    people: "2 pessoas",
+    price: "269,90",
+    perPerson: "R$ 134,95 por pessoa",
+    label: "Compartilhe o movimento",
+    description: "Uma adesão anual para duas pessoas. Mais incentivo para manter a constância e dividir essa escolha.",
+    detail: "Duas pessoas. Um objetivo em comum.",
+  },
+  {
+    name: "Trio",
+    people: "3 pessoas",
+    price: "369,90",
+    perPerson: "R$ 123,30 por pessoa",
+    label: "Mais gente, mais motivação",
+    description: "Reúna três pessoas em uma adesão anual e aproveite um valor proporcional ainda mais vantajoso.",
+    detail: "Perfeito para amigos ou família.",
+  },
+  {
+    name: "Quarteto",
+    people: "4 pessoas",
+    price: "449,90",
+    perPerson: "R$ 112,48 por pessoa",
+    label: "A escolha para compartilhar",
+    description: "A opção com o menor custo por pessoa. Uma adesão anual para juntar até quatro participantes.",
+    detail: "Mais economia para o grupo todo.",
+  },
 ];
 
 const faqs = [
@@ -252,15 +284,19 @@ function HomePage() {
           </div>
           <div className="plans-grid">
             {plans.map((plan, index) => (
-              <article className={`price-card ${index === 1 ? "price-card-featured" : ""}`} key={plan.name}>
+              <article className={`price-card price-card-${index + 1} ${index === 1 ? "price-card-featured" : ""}`} key={plan.name}>
                 {index === 1 && <span className="popular-tag">MAIS ESCOLHIDO</span>}
-                <span className="price-people">{plan.people}</span>
+                <div className="price-card-topline">
+                  <span className="price-people">{plan.people}</span>
+                  <span className="price-card-number">0{index + 1}</span>
+                </div>
+                <span className="price-card-label">{plan.label}</span>
                 <h3>{plan.name}</h3>
                 <div className="price-value"><small>R$</small>{plan.price}</div>
-                <span className="price-caption">adesão única</span>
-                <div className="price-divider" />
-                <p><Check size={16} /> Pagamento único ao HeroPass</p>
-                <p><Check size={16} /> Orientação da equipe</p>
+                <span className="price-caption">por ano · adesão HeroPass</span>
+                <div className="price-per-person">{plan.perPerson}</div>
+                <p className="price-description">{plan.description}</p>
+                <div className="price-card-detail"><Check size={15} />{plan.detail}</div>
                 <a className={index === 1 ? "button button-primary button-full" : "button button-outline button-full"} href="#atendimento">
                   Tenho interesse <ArrowRight size={16} />
                 </a>
@@ -269,7 +305,7 @@ function HomePage() {
           </div>
           <div className="billing-note">
             <span className="billing-icon"><CreditCard size={20} /></span>
-            <p><strong>Importante:</strong> a adesão é paga uma única vez ao HeroPass. As mensalidades do Gympass ou TotalPass são cobradas separadamente pela própria plataforma, conforme o plano contratado.</p>
+            <p><strong>Importante:</strong> a adesão ao HeroPass é anual e o valor indicado é renovado a cada ano. As mensalidades do Wellhub ou TotalPass são cobradas separadamente pela própria plataforma, conforme o plano contratado.</p>
           </div>
         </div>
       </section>
