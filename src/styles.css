@@ -3563,3 +3563,81 @@ a { color: inherit; text-decoration: none; }
   .plans-savings { font-size: 13px !important; }
   .plans-savings span { font-size: 10px; }
 }
+
+/* Mobile-only plan layout: selector first, original Hiro artwork below,
+   and plan details last. Desktop composition remains unchanged. */
+@media (max-width: 640px) {
+  .plans-mascot-stage {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 0 !important;
+  }
+  .plans-carousel {
+    order: 1 !important;
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: 440px !important;
+    margin: 0 auto 18px !important;
+    transform: none !important;
+    justify-content: center !important;
+    gap: 5px !important;
+  }
+  .plans-carousel-track {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    overflow: visible !important;
+    padding: 8px 0 !important;
+  }
+  .plans-carousel > .plans-carousel-arrow {
+    flex: 0 0 24px !important;
+    width: 24px !important;
+    min-width: 24px !important;
+    height: 24px !important;
+  }
+  .plan-mini-card {
+    flex: 0 1 76px !important;
+    width: 76px !important;
+    min-width: 0 !important;
+    min-height: 72px !important;
+    padding: 8px 3px !important;
+    gap: 5px !important;
+    border-radius: 13px !important;
+  }
+  .plan-mini-card span {
+    font-size: 8px !important;
+    white-space: nowrap !important;
+  }
+  .plan-mini-card strong {
+    font-size: 10px !important;
+    white-space: nowrap !important;
+  }
+  .plan-mini-card-neighbor {
+    flex-basis: 68px !important;
+    width: 68px !important;
+    min-height: 66px !important;
+  }
+  .plan-mini-card-active {
+    flex-basis: 88px !important;
+    width: 88px !important;
+    min-height: 82px !important;
+  }
+  .plan-mini-card-active span { font-size: 9px !important; }
+  .plan-mini-card-active strong { font-size: 13px !important; }
+
+  .plans-mascot-image {
+    order: 2 !important;
+    align-self: center !important;
+    margin: 0 auto -4px !important;
+  }
+  .plans-dynamic-description {
+    order: 3 !important;
+    align-self: stretch !important;
+    margin-top: 0 !important;
+    padding: 14px 4px 26px !important;
+  }
+}
+
