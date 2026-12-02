@@ -1993,3 +1993,108 @@ a { color: inherit; text-decoration: none; }
     font-size: 13px !important;
   }
 }
+
+
+/* Escolha de plataforma — composição mais leve e proporcional */
+.platform-choice-section {
+  min-height: 0 !important;
+  padding: 48px 0 56px !important;
+  display: block !important;
+}
+.platform-choice-section .platform-choice-heading {
+  display: block !important;
+  text-align: center !important;
+  max-width: 560px !important;
+  margin: 0 auto 26px !important;
+}
+.platform-choice-heading h2 {
+  font: 800 clamp(23px, 2.5vw, 30px)/1.2 "Sora", sans-serif !important;
+  letter-spacing: -0.8px !important;
+  color: #071b49 !important;
+  margin: 0 0 7px !important;
+}
+.platform-choice-heading p {
+  font: 500 13px/1.55 "Manrope", sans-serif !important;
+  color: #718096 !important;
+  margin: 0 !important;
+}
+.platform-choice-grid {
+  max-width: 900px !important;
+  width: 100% !important;
+  gap: 22px !important;
+  margin: 0 auto !important;
+}
+.platform-choice-card {
+  min-height: 315px !important;
+  border-radius: 18px !important;
+  box-shadow: 0 7px 22px rgba(7,27,73,.055) !important;
+}
+.platform-choice-card:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 11px 28px rgba(7,27,73,.09) !important;
+}
+.platform-choice-card .platform-choice-body {
+  padding: 27px 27px 24px !important;
+}
+.platform-choice-card .platform-choice-brand {
+  font-size: clamp(39px, 3.8vw, 46px) !important;
+  letter-spacing: -1.4px !important;
+}
+.platform-choice-rule {
+  width: 42px !important;
+  height: 3px !important;
+  margin: 14px 0 15px !important;
+}
+.platform-choice-body h4 {
+  font-size: 19px !important;
+  line-height: 1.3 !important;
+  margin: 0 0 8px !important;
+}
+.platform-choice-body p {
+  max-width: 390px !important;
+  font-size: 12px !important;
+  line-height: 1.65 !important;
+  margin: 0 0 18px !important;
+}
+.platform-choice-card .platform-choice-link {
+  min-height: 42px !important;
+  padding: 10px 17px !important;
+  font-size: 12px !important;
+}
+@media (max-width: 900px) {
+  .platform-choice-section {
+    min-height: 0 !important;
+    padding: 42px 0 48px !important;
+  }
+  .platform-choice-section .platform-choice-heading {
+    display: block !important;
+    margin: 0 auto 22px !important;
+    padding: 0 10px !important;
+  }
+  .platform-choice-heading h2 { font-size: 25px !important; }
+  .platform-choice-heading p { font-size: 12px !important; }
+  .platform-choice-grid {
+    max-width: 560px !important;
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+  .platform-choice-card {
+    min-height: 0 !important;
+    border-radius: 16px !important;
+  }
+  .platform-choice-card .platform-choice-body {
+    padding: 24px 23px !important;
+  }
+  .platform-choice-card .platform-choice-brand { font-size: 42px !important; }
+  .platform-choice-rule { margin: 13px 0 14px !important; }
+  .platform-choice-body h4 { font-size: 18px !important; }
+  .platform-choice-body p {
+    font-size: 12px !important;
+    line-height: 1.62 !important;
+    margin-bottom: 17px !important;
+  }
+  .platform-choice-card .platform-choice-link {
+    min-height: 42px !important;
+    font-size: 12px !important;
+  }
+}
