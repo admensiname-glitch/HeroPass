@@ -3839,3 +3839,41 @@ a { color: inherit; text-decoration: none; }
     right: 18px;
   }
 }
+
+
+/* Reforço visual Wellhub: símbolo de pulso em destaque como marca d'água */
+.platform-wellhub .platform-choice-symbol {
+  width: 156px !important;
+  height: 156px !important;
+  top: 14px !important;
+  right: 18px !important;
+  color: #e33d68 !important;
+  opacity: .24 !important;
+  transform: rotate(0deg) !important;
+}
+.platform-wellhub .platform-choice-symbol::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  opacity: .34;
+}
+.platform-wellhub .platform-choice-symbol svg {
+  width: 108px !important;
+  height: 108px !important;
+  stroke-width: 2.1 !important;
+  filter: drop-shadow(0 3px 8px #e33d6820);
+}
+@media (max-width: 700px) {
+  .platform-wellhub .platform-choice-symbol {
+    width: 124px !important;
+    height: 124px !important;
+    top: 14px !important;
+    right: 13px !important;
+  }
+  .platform-wellhub .platform-choice-symbol svg {
+    width: 88px !important;
+    height: 88px !important;
+  }
+}
