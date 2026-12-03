@@ -370,7 +370,6 @@ function HomePage() {
       <section className="payment-strip">
         <div className="container payment-inner">
           <div className="payment-heading">
-            <span className="eyebrow eyebrow-light">FORMAS DE PAGAMENTO</span>
             <h2>Você escolhe como pagar.</h2>
           </div>
           <div className="payment-methods">
