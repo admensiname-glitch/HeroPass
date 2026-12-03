@@ -157,7 +157,7 @@ function HomePage() {
             <a href="#planos" onClick={closeMenu}>Planos</a>
             <a href="#como-funciona" onClick={closeMenu}>Sobre</a>
             <a href="#duvidas" onClick={closeMenu}>Ajuda</a>
-            <a className="nav-cta" href="https://wa.me/5511966274674" target="_blank" rel="noopener noreferrer" onClick={closeMenu}>
+            <a className="nav-cta" href="https://web.whatsapp.com/send?phone=5511966274674" target="_blank" rel="noopener noreferrer" onClick={closeMenu}>
               Falar com a equipe <ArrowUpRight size={16} />
             </a>
           </nav>
