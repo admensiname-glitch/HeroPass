@@ -3785,3 +3785,10 @@ a { color: inherit; text-decoration: none; }
     margin-right: auto !important;
   }
 }
+
+
+/* HeroPass FAQ: tipografia única e conteúdo compacto. */
+.faq-section, .faq-section * { font-family: "Sora", sans-serif !important; }
+.faq-section .faq-layout { gap: 28px; }
+.faq-section .section-heading h2 { font-family: "Sora", sans-serif !important; }
+.faq-section .section-heading p { display: none; }
