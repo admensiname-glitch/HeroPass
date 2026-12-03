@@ -44,7 +44,7 @@ export const Route = createFileRoute("/")({
 const faqs = [
   {
     question: "O que muda entre Individual, Duplo, Triplo e Quarteto?",
-    answer: "A quantidade de pessoas incluídas: 1, 2, 3 ou 4 participantes.",
+    answer: "O Individual custa R$ 149,90. No Duplo, duas adesões sairiam por R$ 299,80, mas o plano custa R$ 269,90: você economiza R$ 29,90. No Triplo, três individuais sairiam por R$ 449,70, mas o plano custa R$ 369,90: economia de R$ 79,80. No Quarteto, quatro individuais sairiam por R$ 599,60, mas o plano custa R$ 449,90: economia de R$ 149,70. Quanto mais pessoas no plano, maior a economia total.",
   },
   {
     question: "Qual a diferença entre Wellhub e TotalPass?",
