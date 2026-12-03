@@ -256,6 +256,8 @@ a { color: inherit; text-decoration: none; }
 .billing-note p { color: #65728a; font-size: 11px; line-height: 1.7; margin: 0; }
 .billing-note strong { color: var(--hp-navy); }
 .payment-strip { background: #0242D7; color: #fff; padding: 38px 0; }
+.payment-strip, .payment-strip * { font-family: "Sora", sans-serif !important; }
+.payment-heading h2 { font-family: "Sora", sans-serif !important; }
 .payment-inner { display: flex; align-items: center; justify-content: space-between; gap: 34px; }
 .payment-heading { flex: 0 0 245px; }
 .payment-heading h2 { font-family: "Sora", sans-serif; font-size: 23px; line-height: 1.3; margin: 9px 0 0; letter-spacing: -.6px; }
