@@ -391,22 +391,6 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="support-section section-pad" id="atendimento">
-        <div className="container support-card">
-          <div className="support-icon"><MessageCircle size={27} /></div>
-          <div className="support-copy">
-            <span className="eyebrow">GENTE DE VERDADE, DO SEU LADO</span>
-            <h2>Não precisa resolver tudo sozinho.</h2>
-            <p>Toda contratação passa pela validação da nossa equipe. Depois da confirmação do pagamento, você recebe as orientações e acompanha as atualizações pelo WhatsApp.</p>
-          </div>
-          <div className="support-action">
-            <span className="support-status"><i /> Atendimento via WhatsApp</span>
-            <a className="button button-primary" href="#planos">Começar minha adesão <ArrowRight size={17} /></a>
-            <small>Canal oficial de WhatsApp em configuração.</small>
-          </div>
-        </div>
-      </section>
-
       <section className="faq-section section-pad" id="duvidas">
         <div className="container faq-layout">
           <div className="section-heading">
