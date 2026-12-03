@@ -3792,3 +3792,50 @@ a { color: inherit; text-decoration: none; }
 .faq-section .faq-layout { gap: 28px; }
 .faq-section .section-heading h2 { font-family: "Sora", sans-serif !important; }
 .faq-section .section-heading p { display: none; }
+
+
+/* Grafismos fitness nos cards de escolha das plataformas */
+.platform-choice-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.platform-choice-symbol {
+  position: absolute;
+  z-index: 0;
+  top: 25px;
+  right: 25px;
+  width: 118px;
+  height: 118px;
+  display: grid;
+  place-items: center;
+  opacity: .13;
+  pointer-events: none;
+  transform: rotate(-17deg);
+}
+.platform-choice-symbol svg {
+  width: 100%;
+  height: 100%;
+  stroke-width: 1.25;
+}
+.platform-choice-body {
+  position: relative;
+  z-index: 1;
+}
+.platform-wellhub .platform-choice-symbol {
+  color: #c52e58;
+  opacity: .12;
+  transform: rotate(8deg);
+}
+.platform-totalpass .platform-choice-symbol {
+  color: #50d68b;
+  opacity: .16;
+}
+@media (max-width: 700px) {
+  .platform-choice-symbol {
+    width: 92px;
+    height: 92px;
+    top: 19px;
+    right: 18px;
+  }
+}
