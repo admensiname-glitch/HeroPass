@@ -48,7 +48,7 @@ const faqs = [
   },
   {
     question: "Qual a diferença entre Wellhub e TotalPass?",
-    answer: "As academias, estúdios e benefícios disponíveis variam entre as plataformas, conforme o plano e a região. Consulte a rede disponível antes de escolher.",
+    answer: "As redes exclusivas ajudam a diferenciar as opções. No Wellhub: Bodytech/Fórmula, Bluefit, Cia Athletica, Selfit e Panobianco. No TotalPass: Smart Fit, Bio Ritmo, Vidya, Velocity e Race. A disponibilidade depende da cidade e do plano; confira a rede no aplicativo antes de escolher.",
   },
   {
     question: "Como funcionam as contas para mais pessoas?",
