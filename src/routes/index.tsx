@@ -7,6 +7,8 @@ import {
   ChevronLeft,
   ChevronRight,
   CreditCard,
+  Dumbbell,
+  HeartPulse,
   FileText,
   MessageCircle,
 } from "lucide-react";
@@ -240,19 +242,21 @@ function HomePage() {
           </div>
           <div className="platform-choice-grid">
             <a className="platform-choice-card platform-wellhub" href="#planos">
+              <div className="platform-choice-symbol" aria-hidden="true"><HeartPulse /></div>
               <div className="platform-choice-body">
                 <h3 className="platform-choice-brand platform-choice-brand-wellhub">wellhub</h3>
                 <span className="platform-choice-rule" />
-                <h4>Seu bem-estar abre possibilidades.</h4>
+                <h4>Bem-estar todos os dias.</h4>
                 <p>Encontre academias, estúdios, aulas e experiências que acompanham seus objetivos. Com diferentes caminhos para se movimentar e cuidar da saúde física e mental, você escolhe o que faz sentido para sua rotina — e pode explorar novas possibilidades de bem-estar.</p>
                 <span className="platform-choice-link">Conhecer adesão <ArrowRight size={17} /></span>
               </div>
             </a>
             <a className="platform-choice-card platform-totalpass" href="#planos">
+              <div className="platform-choice-symbol" aria-hidden="true"><Dumbbell /></div>
               <div className="platform-choice-body">
                 <h3 className="platform-choice-brand platform-choice-brand-totalpass"><span>Total</span><span>Pass</span></h3>
                 <span className="platform-choice-rule" />
-                <h4>Mais saúde. Mais vida.</h4>
+                <h4>Não aceite nada menos que o total.</h4>
                 <p>Tenha mais possibilidades para incluir atividade física e bem-estar no seu dia a dia. Explore academias, modalidades e experiências para manter o corpo em movimento, cuidar da mente e construir uma rotina mais ativa, no seu ritmo.</p>
                 <span className="platform-choice-link">Conhecer adesão <ArrowRight size={17} /></span>
               </div>
