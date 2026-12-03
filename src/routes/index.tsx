@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CreditCard,
+  FileText,
   MessageCircle,
   Wallet,
 } from "lucide-react";
@@ -371,7 +372,8 @@ function HomePage() {
         <div className="container payment-inner">
           <div><span className="eyebrow eyebrow-light">PAGAMENTO SIMPLES</span><h2>Você escolhe como pagar.</h2></div>
           <div className="payment-method"><Wallet size={22} /><span><strong>Pix</strong><small>Pagamento à vista</small></span></div>
-          <div className="payment-method"><CreditCard size={22} /><span><strong>Cartão de crédito</strong><small>Consulte parcelamento</small></span></div>
+          <div className="payment-method"><CreditCard size={22} /><span><strong>Cartão de crédito</strong><small>Em até 12x; juros por conta do cliente</small></span></div>
+          <div className="payment-method"><FileText size={22} /><span><strong>Boleto bancário</strong><small>Pagamento via boleto</small></span></div>
         </div>
       </section>
 
