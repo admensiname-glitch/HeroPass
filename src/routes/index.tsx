@@ -134,6 +134,9 @@ function HomePage() {
   const planTouchStart = useRef<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [selectedPlatform, setSelectedPlatform] = useState("Wellhub");
+  const [selectedPayment, setSelectedPayment] = useState("Pix");
+  const [formNotice, setFormNotice] = useState(false);
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -366,6 +369,100 @@ function HomePage() {
               </a>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="checkout-section" id="atendimento">
+        <div className="container checkout-container">
+          <div className="checkout-heading">
+            <span className="checkout-eyebrow">SUA JORNADA COMEÇA AQUI</span>
+            <h2>Vamos dar o próximo passo?</h2>
+            <p>Preencha seus dados e escolha a plataforma e a forma de pagamento para sua adesão.</p>
+          </div>
+
+          <form
+            className="checkout-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setFormNotice(true);
+            }}
+          >
+            <div className="checkout-plan-summary">
+              <div>
+                <span>PLANO SELECIONADO</span>
+                <strong>{adhesionPlans[selectedPlan].name}</strong>
+              </div>
+              <strong className="checkout-plan-price">{adhesionPlans[selectedPlan].price}</strong>
+            </div>
+
+            <div className="checkout-fields">
+              <label className="checkout-field checkout-field-full">
+                <span>Nome completo</span>
+                <input name="nome" type="text" placeholder="Digite seu nome completo" autoComplete="name" required />
+              </label>
+              <label className="checkout-field">
+                <span>E-mail</span>
+                <input name="email" type="email" placeholder="seu@email.com" autoComplete="email" required />
+              </label>
+              <label className="checkout-field">
+                <span>Telefone / WhatsApp</span>
+                <input name="telefone" type="tel" placeholder="(00) 00000-0000" autoComplete="tel" required />
+              </label>
+              <label className="checkout-field checkout-field-full">
+                <span>CEP</span>
+                <input name="cep" type="text" inputMode="numeric" placeholder="00000-000" autoComplete="postal-code" maxLength={9} required />
+              </label>
+            </div>
+
+            <div className="checkout-choice-group">
+              <div className="checkout-choice-heading">
+                <span>01</span>
+                <div><strong>Qual plataforma você deseja?</strong><small>Escolha uma opção para sua adesão.</small></div>
+              </div>
+              <div className="checkout-choice-grid">
+                <label className={`checkout-choice-card ${selectedPlatform === "Wellhub" ? "is-selected" : ""}`}>
+                  <input type="radio" name="plataforma" value="Wellhub" checked={selectedPlatform === "Wellhub"} onChange={() => setSelectedPlatform("Wellhub")} />
+                  <span className="checkout-choice-radio" />
+                  <strong className="checkout-wellhub-word">wellhub</strong>
+                </label>
+                <label className={`checkout-choice-card ${selectedPlatform === "TotalPass" ? "is-selected" : ""}`}>
+                  <input type="radio" name="plataforma" value="TotalPass" checked={selectedPlatform === "TotalPass"} onChange={() => setSelectedPlatform("TotalPass")} />
+                  <span className="checkout-choice-radio" />
+                  <strong className="checkout-totalpass-word"><span>Total</span><span>Pass</span></strong>
+                </label>
+              </div>
+            </div>
+
+            <div className="checkout-choice-group">
+              <div className="checkout-choice-heading">
+                <span>02</span>
+                <div><strong>Como prefere pagar?</strong><small>Selecione a forma de pagamento.</small></div>
+              </div>
+              <div className="checkout-payment-grid">
+                {[
+                  { name: "Pix", note: "À vista" },
+                  { name: "Cartão de crédito", note: "Em até 12x*" },
+                  { name: "Boleto", note: "Pagamento via boleto" },
+                ].map((method) => (
+                  <label className={`checkout-payment-option ${selectedPayment === method.name ? "is-selected" : ""}`} key={method.name}>
+                    <input type="radio" name="pagamento" value={method.name} checked={selectedPayment === method.name} onChange={() => setSelectedPayment(method.name)} />
+                    <span className="checkout-choice-radio" />
+                    <strong>{method.name}</strong>
+                    <small>{method.note}</small>
+                  </label>
+                ))}
+              </div>
+              <p className="checkout-payment-note">*No cartão de crédito, os juros são por conta do cliente.</p>
+            </div>
+
+            <button className="checkout-submit" type="submit">Continuar <ArrowRight size={18} /></button>
+            {formNotice && (
+              <p className="checkout-notice" role="status">
+                Seus dados foram preenchidos. A etapa de envio e os links de pagamento serão conectados na próxima fase.
+              </p>
+            )}
+            <p className="checkout-privacy">Seus dados serão utilizados para dar andamento à sua solicitação de adesão HeroPass.</p>
+          </form>
         </div>
       </section>
 
