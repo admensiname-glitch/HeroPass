@@ -70,7 +70,7 @@
   --color-on-navy-muted: var(--on-navy-muted);
   --color-navy-line: var(--navy-line);
   --font-display: "Sora", ui-sans-serif, sans-serif;
-  --font-sans: "Manrope", ui-sans-serif, sans-serif;
+  --font-sans: "Sora", ui-sans-serif, sans-serif;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -137,13 +137,13 @@ body { font-family: var(--font-sans); }
   --hp-muted: #64718a;
   --hp-line: #e4eaf3;
   --hp-soft: #f4f7fc;
-  font-family: "Manrope", sans-serif;
+  font-family: "Sora", sans-serif;
   color: var(--hp-ink);
   scroll-behavior: smooth;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 90px; }
-body { margin: 0; background: #fff; font-family: "Manrope", sans-serif; }
+body { margin: 0; background: #fff; font-family: "Sora", sans-serif; }
 button, a { -webkit-tap-highlight-color: transparent; }
 a { color: inherit; text-decoration: none; }
 .container { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
@@ -282,7 +282,7 @@ a { color: inherit; text-decoration: none; }
 .faq-layout { display: grid; grid-template-columns: .8fr 1.2fr; gap: 90px; align-items: start; }
 .faq-list { border-top: 1px solid #dfe6f0; }
 .faq-item { border-bottom: 1px solid #dfe6f0; }
-.faq-item > button { width: 100%; border: 0; background: transparent; padding: 21px 0; display: flex; justify-content: space-between; align-items: center; gap: 20px; text-align: left; color: var(--hp-navy); font: 700 13px "Manrope", sans-serif; cursor: pointer; }
+.faq-item > button { width: 100%; border: 0; background: transparent; padding: 21px 0; display: flex; justify-content: space-between; align-items: center; gap: 20px; text-align: left; color: var(--hp-navy); font: 700 13px "Sora", sans-serif; cursor: pointer; }
 .faq-item > button svg { color: var(--hp-blue); flex: 0 0 auto; transition: transform .2s; }
 .faq-open > button svg { transform: rotate(180deg); }
 .faq-item > p { color: #69768c; font-size: 12px; line-height: 1.85; margin: -4px 35px 20px 0; }
@@ -590,7 +590,7 @@ a { color: inherit; text-decoration: none; }
 /* Hero partner wordmarks — matched height, original brand colors */
 .hero-offers { margin-top: 24px; max-width: 440px; }
 .hero-offers-title { display: flex; align-items: baseline; justify-content: flex-start; gap: 12px; margin-bottom: 12px; }
-.hero-offers h2 { margin: 0; color: #f4f8ff; font: 800 12px/1.3 "Manrope", sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+.hero-offers h2 { margin: 0; color: #f4f8ff; font: 800 12px/1.3 "Sora", sans-serif; letter-spacing: 1px; text-transform: uppercase; }
 .hero-offer-logos { display: flex; align-items: center; gap: 18px; }
 .hero-offer-logo { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: 28px; padding: 2px 0; background: transparent; border: 0; border-radius: 0; text-decoration: none; transition: transform .2s ease, filter .2s ease; }
 .hero-offer-logo:before { content: ""; position: absolute; z-index: -1; inset: -8px -10px; border-radius: 50%; filter: blur(16px); opacity: .12; transition: opacity .2s ease; }
@@ -598,11 +598,11 @@ a { color: inherit; text-decoration: none; }
 .totalpass-logo:before { background: #29CF7E; }
 .hero-offer-logo:hover { transform: translateY(-2px); filter: brightness(1.08); }
 .hero-offer-logo:hover:before { opacity: .26; }
-.wellhub-wordmark { display: inline-flex; align-items: center; color: #EF466A; font-family: "Manrope", sans-serif; font-size: 34px; line-height: 1; font-weight: 800; letter-spacing: -1.7px; text-transform: lowercase; white-space: nowrap; }
-.totalpass-wordmark { display: inline-flex; align-items: baseline; gap: 3px; font-family: "Manrope", sans-serif; font-size: 21px; line-height: 1; font-weight: 800; font-style: italic; letter-spacing: 1.8px; white-space: nowrap; }
+.wellhub-wordmark { display: inline-flex; align-items: center; color: #EF466A; font-family: "Sora", sans-serif; font-size: 34px; line-height: 1; font-weight: 800; letter-spacing: -1.7px; text-transform: lowercase; white-space: nowrap; }
+.totalpass-wordmark { display: inline-flex; align-items: baseline; gap: 3px; font-family: "Sora", sans-serif; font-size: 21px; line-height: 1; font-weight: 800; font-style: italic; letter-spacing: 1.8px; white-space: nowrap; }
 .totalpass-wordmark span:first-child { color: #29CF7E; }
 .totalpass-wordmark span:last-child { color: #FFFFFF; font-weight: 500; letter-spacing: 2.8px; }
-.hero-offers-connector { color: #a8c9e8; font: 500 15px/1 "Manrope", sans-serif; opacity: .65; }
+.hero-offers-connector { color: #a8c9e8; font: 500 15px/1 "Sora", sans-serif; opacity: .65; }
 @media (max-width: 640px) {
   .hero-offers { margin-top: 20px; max-width: 100%; }
   .hero-offers-title { margin-bottom: 10px; }
@@ -1020,18 +1020,18 @@ a { color: inherit; text-decoration: none; }
 .wellhub-spotlight-inner { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(36px, 7vw, 90px); }
 .wellhub-spotlight-brand { min-height: 330px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; position: relative; padding: 34px; border-radius: 28px; background: radial-gradient(circle at 70% 35%, #ffffff20, transparent 50%), linear-gradient(140deg, #ffffff12, #ffffff05); border: 1px solid #ffffff20; }
 .wellhub-spotlight-brand:after { content: ""; position: absolute; width: 220px; height: 220px; right: -55px; bottom: -75px; border-radius: 50%; border: 1px solid #ffffff20; box-shadow: 0 0 0 30px #ffffff08, 0 0 0 60px #ffffff05; }
-.wellhub-spotlight-kicker { color: #c6dcff; font: 800 11px/1.4 "Manrope", sans-serif; letter-spacing: 1.8px; }
+.wellhub-spotlight-kicker { color: #c6dcff; font: 800 11px/1.4 "Sora", sans-serif; letter-spacing: 1.8px; }
 .wellhub-spotlight-word { color: #EF466A; font: 800 clamp(52px, 6.4vw, 84px)/1 "Sora", sans-serif; letter-spacing: -4px; margin: 22px 0; text-shadow: 0 12px 40px #0003; }
-.wellhub-spotlight-tag { color: #d9e8ff; font: 700 11px/1.4 "Manrope", sans-serif; letter-spacing: 1.4px; }
+.wellhub-spotlight-tag { color: #d9e8ff; font: 700 11px/1.4 "Sora", sans-serif; letter-spacing: 1.4px; }
 .wellhub-spotlight-copy h2 { margin: 0 0 18px; font: 800 clamp(36px, 4.5vw, 54px)/1.12 "Sora", sans-serif; letter-spacing: -2px; color: #fff; }
 .wellhub-spotlight-copy h2 span { color: #64b5ff; }
-.wellhub-spotlight-copy > p { color: #d7e5fa; font: 500 15px/1.7 "Manrope", sans-serif; margin: 0 0 22px; max-width: 480px; }
+.wellhub-spotlight-copy > p { color: #d7e5fa; font: 500 15px/1.7 "Sora", sans-serif; margin: 0 0 22px; max-width: 480px; }
 .wellhub-spotlight-copy ul { list-style: none; margin: 0 0 26px; padding: 0; display: grid; gap: 12px; }
-.wellhub-spotlight-copy li { display: flex; align-items: center; gap: 10px; color: #f5f9ff; font: 700 14px/1.45 "Manrope", sans-serif; }
+.wellhub-spotlight-copy li { display: flex; align-items: center; gap: 10px; color: #f5f9ff; font: 700 14px/1.45 "Sora", sans-serif; }
 .wellhub-spotlight-copy li svg { flex-shrink: 0; color: #62b6ff; }
-.wellhub-spotlight-cta { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #EF466A; color: #fff; padding: 15px 22px; font: 800 14px "Manrope", sans-serif; box-shadow: 0 12px 30px #ef466a35; transition: transform .2s, background .2s; }
+.wellhub-spotlight-cta { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #EF466A; color: #fff; padding: 15px 22px; font: 800 14px "Sora", sans-serif; box-shadow: 0 12px 30px #ef466a35; transition: transform .2s, background .2s; }
 .wellhub-spotlight-cta:hover { transform: translateY(-2px); background: #ff5c7e; }
-.wellhub-spotlight-copy small { display: block; color: #a9c2e5; margin-top: 14px; font: 500 10px/1.5 "Manrope", sans-serif; }
+.wellhub-spotlight-copy small { display: block; color: #a9c2e5; margin-top: 14px; font: 500 10px/1.5 "Sora", sans-serif; }
 @media(max-width: 700px) {
  .wellhub-spotlight { padding: 42px 0 50px; }
  .wellhub-spotlight-inner { grid-template-columns: 1fr; gap: 28px; }
@@ -1048,20 +1048,20 @@ a { color: inherit; text-decoration: none; }
 .wellhub-feature { background:#fff; color:#071b49; padding:clamp(52px,7vw,86px) 0; }
 .wellhub-feature-inner { display:grid; grid-template-columns:1fr 1fr; gap:clamp(34px,7vw,88px); align-items:center; }
 .wellhub-feature-intro { max-width:560px; }
-.wellhub-feature-eyebrow { color:#EF466A; font:800 11px/1.4 "Manrope",sans-serif; letter-spacing:1.8px; }
+.wellhub-feature-eyebrow { color:#EF466A; font:800 11px/1.4 "Sora",sans-serif; letter-spacing:1.8px; }
 .wellhub-feature-word { color:#EF466A; font:800 clamp(48px,6.4vw,76px)/1 "Sora",sans-serif; letter-spacing:-3.5px; margin:15px 0 25px; }
 .wellhub-feature-intro h2 { margin:0 0 16px; color:#071b49; font:800 clamp(34px,4.3vw,52px)/1.13 "Sora",sans-serif; letter-spacing:-1.9px; }
 .wellhub-feature-intro h2 span { color:#0756d9; }
-.wellhub-feature-intro p { color:#53627c; font:500 15px/1.7 "Manrope",sans-serif; margin:0; max-width:440px; }
-.wellhub-feature-cta { margin-top:25px; display:inline-flex; align-items:center; gap:10px; background:#EF466A; color:white; border-radius:999px; padding:14px 21px; font:800 14px "Manrope",sans-serif; transition:background .2s,transform .2s; }
+.wellhub-feature-intro p { color:#53627c; font:500 15px/1.7 "Sora",sans-serif; margin:0; max-width:440px; }
+.wellhub-feature-cta { margin-top:25px; display:inline-flex; align-items:center; gap:10px; background:#EF466A; color:white; border-radius:999px; padding:14px 21px; font:800 14px "Sora",sans-serif; transition:background .2s,transform .2s; }
 .wellhub-feature-cta:hover { background:#d9365a; transform:translateY(-2px); }
 .wellhub-feature-benefits { border-left:2px solid #f6cad4; padding-left:clamp(20px,3vw,36px); }
 .wellhub-feature-item { display:grid; grid-template-columns:42px 1fr; gap:16px; align-items:start; padding:20px 0; border-bottom:1px solid #e7edf5; }
 .wellhub-feature-item:first-child { padding-top:0; }
 .wellhub-feature-number { color:#EF466A; font:800 15px "Sora",sans-serif; padding-top:3px; }
 .wellhub-feature-item h3 { color:#071b49; margin:0 0 5px; font:800 17px "Sora",sans-serif; }
-.wellhub-feature-item p { color:#61708a; margin:0; font:500 13px/1.65 "Manrope",sans-serif; }
-.wellhub-feature-benefits small { display:block; color:#8793a8; margin-top:16px; font:500 10px/1.5 "Manrope",sans-serif; }
+.wellhub-feature-item p { color:#61708a; margin:0; font:500 13px/1.65 "Sora",sans-serif; }
+.wellhub-feature-benefits small { display:block; color:#8793a8; margin-top:16px; font:500 10px/1.5 "Sora",sans-serif; }
 @media(max-width:700px) {
  .wellhub-feature { padding:44px 0 50px; }
  .wellhub-feature-inner { grid-template-columns:1fr; gap:28px; }
@@ -1086,7 +1086,7 @@ a { color: inherit; text-decoration: none; }
 .wellhub-feature-item:first-child { padding-top:18px; }
 .wellhub-feature-item:hover { transform:translateX(3px); border-color:#f2c2ce; box-shadow:0 9px 22px #092b6214; }
 .wellhub-feature-icon { width:46px; height:46px; border-radius:13px; display:grid; place-items:center; color:#EF466A; background:#fff0f4; border:1px solid #f8d8e0; }
-.wellhub-feature-label { display:block; margin-bottom:4px; color:#EF466A; font:800 9px/1.3 "Manrope",sans-serif; letter-spacing:1.4px; }
+.wellhub-feature-label { display:block; margin-bottom:4px; color:#EF466A; font:800 9px/1.3 "Sora",sans-serif; letter-spacing:1.4px; }
 .wellhub-feature-item h3 { font-size:16px; margin-bottom:4px; }
 .wellhub-feature-item p { font-size:12px; line-height:1.55; }
 .wellhub-feature-benefits small { margin:4px 3px 0; }
@@ -1154,23 +1154,23 @@ a { color: inherit; text-decoration: none; }
 .totalpass-feature { background:#fff; color:#071b49; padding:clamp(46px,6vw,76px) 0; border-top:1px solid #eef2f7; }
 .totalpass-feature-inner { display:grid; grid-template-columns:1fr 1fr; gap:clamp(30px,5vw,64px); align-items:center; }
 .totalpass-feature-intro { max-width:560px; }
-.totalpass-feature-eyebrow { color:#1e8a55; font:800 10px/1.4 "Manrope",sans-serif; letter-spacing:1.7px; }
+.totalpass-feature-eyebrow { color:#1e8a55; font:800 10px/1.4 "Sora",sans-serif; letter-spacing:1.7px; }
 .totalpass-feature-word { display:flex; align-items:baseline; margin:14px 0 21px; font:800 clamp(48px,6.4vw,74px)/1 "Sora",sans-serif; letter-spacing:-3.5px; }
 .totalpass-feature-word span:first-child { color:#071b49; }
 .totalpass-feature-word span:last-child { color:#29a66a; }
 .totalpass-feature-intro h2 { margin:0 0 16px; color:#071b49; font:800 clamp(34px,3.8vw,48px)/1.13 "Sora",sans-serif; letter-spacing:-1.8px; }
 .totalpass-feature-intro h2 span { color:#0756d9; }
-.totalpass-feature-intro p { color:#53627c; font:500 15px/1.7 "Manrope",sans-serif; margin:0; max-width:440px; }
-.totalpass-feature-cta { margin-top:25px; display:inline-flex; align-items:center; gap:10px; background:#0756d9; color:#fff; border-radius:999px; padding:15px 23px; font:800 14px "Manrope",sans-serif; box-shadow:0 10px 24px #0756d930; transition:background .2s,transform .2s; }
+.totalpass-feature-intro p { color:#53627c; font:500 15px/1.7 "Sora",sans-serif; margin:0; max-width:440px; }
+.totalpass-feature-cta { margin-top:25px; display:inline-flex; align-items:center; gap:10px; background:#0756d9; color:#fff; border-radius:999px; padding:15px 23px; font:800 14px "Sora",sans-serif; box-shadow:0 10px 24px #0756d930; transition:background .2s,transform .2s; }
 .totalpass-feature-cta:hover { background:#0648b8; transform:translateY(-2px); }
 .totalpass-feature-benefits { display:grid; gap:12px; }
 .totalpass-feature-item { display:grid; grid-template-columns:48px 1fr; gap:16px; align-items:center; padding:18px 19px; border:1px solid #dce8e1; border-radius:15px; background:linear-gradient(115deg,#f1faf5 0%,#fff 100%); box-shadow:0 7px 20px #092b6212; transition:transform .2s,box-shadow .2s; }
 .totalpass-feature-item:hover { transform:translateX(3px); box-shadow:0 9px 22px #092b6218; }
 .totalpass-feature-icon { width:46px;height:46px;border-radius:13px;display:grid;place-items:center;color:#18844e;background:#e2f6eb;border:1px solid #c5e8d4; }
-.totalpass-feature-label { display:block; margin-bottom:4px;color:#18844e;font:800 9px/1.3 "Manrope",sans-serif;letter-spacing:1.4px; }
+.totalpass-feature-label { display:block; margin-bottom:4px;color:#18844e;font:800 9px/1.3 "Sora",sans-serif;letter-spacing:1.4px; }
 .totalpass-feature-item h3 { color:#071b49;margin:0 0 5px;font:800 16px "Sora",sans-serif; }
-.totalpass-feature-item p { color:#4c5d78;margin:0;font:500 12px/1.6 "Manrope",sans-serif; }
-.totalpass-feature-benefits small { display:block;color:#8793a8;margin:4px 3px 0;font:500 10px/1.5 "Manrope",sans-serif; }
+.totalpass-feature-item p { color:#4c5d78;margin:0;font:500 12px/1.6 "Sora",sans-serif; }
+.totalpass-feature-benefits small { display:block;color:#8793a8;margin:4px 3px 0;font:500 10px/1.5 "Sora",sans-serif; }
 @media(max-width:700px) {
  .totalpass-feature { padding:38px 0 44px; }
  .totalpass-feature-inner { grid-template-columns:1fr;gap:24px; }
@@ -1434,7 +1434,7 @@ a { color: inherit; text-decoration: none; }
 }
 .wellhub-story-copy p {
   color: #53627c;
-  font: 500 14px/1.65 "Manrope",sans-serif;
+  font: 500 14px/1.65 "Sora",sans-serif;
   margin: 0;
 }
 @media (min-width: 901px) {
@@ -2029,7 +2029,7 @@ a { color: inherit; text-decoration: none; }
   margin: 0 0 7px !important;
 }
 .platform-choice-heading p {
-  font: 500 13px/1.55 "Manrope", sans-serif !important;
+  font: 500 13px/1.55 "Sora", sans-serif !important;
   color: #718096 !important;
   margin: 0 !important;
 }
@@ -2340,7 +2340,7 @@ a { color: inherit; text-decoration: none; }
 }
 .plans-top .section-heading .eyebrow {
   color: #0756d9;
-  font-family: "Manrope", sans-serif;
+  font-family: "Sora", sans-serif;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.8px;
@@ -2356,7 +2356,7 @@ a { color: inherit; text-decoration: none; }
 .plans-top .section-heading h2 span { color: #0756d9; }
 .plans-top > p {
   color: #64718a;
-  font-family: "Manrope", sans-serif;
+  font-family: "Sora", sans-serif;
   font-size: 13px;
   line-height: 1.75;
 }
@@ -2366,7 +2366,7 @@ a { color: inherit; text-decoration: none; }
   border: 1px solid #e4eaf3;
   border-radius: 18px;
   box-shadow: 0 10px 30px #071b490d;
-  font-family: "Manrope", sans-serif;
+  font-family: "Sora", sans-serif;
 }
 .plans-grid .price-card::before {
   background: #0756d9;
@@ -2386,7 +2386,7 @@ a { color: inherit; text-decoration: none; }
 }
 .plans-grid .price-people {
   color: #64718a;
-  font-family: "Manrope", sans-serif;
+  font-family: "Sora", sans-serif;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.1px;
@@ -2399,7 +2399,7 @@ a { color: inherit; text-decoration: none; }
 }
 .plans-grid .price-caption {
   color: #64718a;
-  font-family: "Manrope", sans-serif;
+  font-family: "Sora", sans-serif;
   font-size: 10px;
 }
 .plans-grid .price-per-person {
@@ -2407,7 +2407,7 @@ a { color: inherit; text-decoration: none; }
   color: #0756d9;
   border: 1px solid #e0eaff;
   border-radius: 8px;
-  font-family: "Manrope", sans-serif;
+  font-family: "Sora", sans-serif;
   font-size: 10px;
   font-weight: 800;
 }
@@ -2417,12 +2417,12 @@ a { color: inherit; text-decoration: none; }
 }
 .plans-grid .popular-tag {
   background: #0756d9;
-  font-family: "Manrope", sans-serif;
+  font-family: "Sora", sans-serif;
   letter-spacing: .8px;
 }
 .plans-grid .button-full {
   border-radius: 10px;
-  font-family: "Manrope", sans-serif;
+  font-family: "Sora", sans-serif;
   font-size: 12px;
   font-weight: 800;
 }
@@ -2442,7 +2442,7 @@ a { color: inherit; text-decoration: none; }
 .plans-carousel-dots button.is-active { background: #0756d9; }
 .plans-carousel-footer {
   color: #64718a;
-  font-family: "Manrope", sans-serif;
+  font-family: "Sora", sans-serif;
 }
 .billing-note {
   border-color: #e4eaf3;
@@ -2451,7 +2451,7 @@ a { color: inherit; text-decoration: none; }
 }
 .billing-note p {
   color: #64718a;
-  font-family: "Manrope", sans-serif;
+  font-family: "Sora", sans-serif;
 }
 .billing-note strong { color: #071b49; }
 @media (max-width: 640px) {
@@ -2845,7 +2845,7 @@ a { color: inherit; text-decoration: none; }
   transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease, opacity .22s ease;
 }
 .plan-mini-card span {
-  font-family: "Manrope", sans-serif;
+  font-family: "Sora", sans-serif;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: .02em;
@@ -2911,14 +2911,14 @@ a { color: inherit; text-decoration: none; }
 .plans-dynamic-description > p:not(.plans-description-people) {
   margin: 0 0 10px;
   color: #34445f;
-  font-family: "Manrope", sans-serif;
+  font-family: "Sora", sans-serif;
   font-size: 13px;
   line-height: 1.65;
 }
 .plans-dynamic-description small {
   display: block;
   color: #64718a;
-  font-family: "Manrope", sans-serif;
+  font-family: "Sora", sans-serif;
   font-size: 11px;
   line-height: 1.6;
 }
@@ -2929,7 +2929,7 @@ a { color: inherit; text-decoration: none; }
   border-radius: 999px;
   background: #eef5ff;
   color: #0756d9;
-  font-family: "Manrope", sans-serif;
+  font-family: "Sora", sans-serif;
   font-size: 10px;
   font-weight: 800;
 }
