@@ -255,7 +255,7 @@ a { color: inherit; text-decoration: none; }
 .billing-icon { color: var(--hp-blue); display: grid; place-items: center; }
 .billing-note p { color: #65728a; font-size: 11px; line-height: 1.7; margin: 0; }
 .billing-note strong { color: var(--hp-navy); }
-.payment-strip { background: linear-gradient(105deg, #0756d9, #0a3e9c); color: #fff; padding: 34px 0; }
+.payment-strip { background: #0242D7; color: #fff; padding: 34px 0; }
 .payment-inner { display: flex; align-items: center; justify-content: space-between; gap: 30px; }
 .payment-inner h2 { font-family: "Sora", sans-serif; font-size: 20px; margin: 8px 0 0; }
 .payment-method { display: flex; align-items: center; gap: 13px; padding: 13px 18px; border-left: 1px solid #ffffff35; min-width: 190px; }
