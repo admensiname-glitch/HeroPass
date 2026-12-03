@@ -43,34 +43,32 @@ export const Route = createFileRoute("/")({
 
 const faqs = [
   {
-    question: "O valor do plano é uma mensalidade?",
-    answer:
-      "Não. O valor apresentado é a adesão anual ao HeroPass, paga uma vez a cada ano. A mensalidade do Wellhub ou do TotalPass é tratada e paga separadamente, diretamente à plataforma escolhida.",
+    question: "O que muda entre Individual, Duplo, Triplo e Quarteto?",
+    answer: "A quantidade de pessoas incluídas: 1, 2, 3 ou 4 participantes.",
   },
   {
-    question: "Posso escolher entre Gympass e TotalPass?",
-    answer:
-      "Sim. Você escolhe a plataforma desejada antes de selecionar o plano de adesão.",
+    question: "Qual a diferença entre Wellhub e TotalPass?",
+    answer: "As academias, estúdios e benefícios disponíveis variam entre as plataformas, conforme o plano e a região. Consulte a rede disponível antes de escolher.",
   },
   {
-    question: "Como funciona um plano com mais de uma pessoa?",
-    answer:
-      "No Gympass, cada pessoa terá sua própria conta. No TotalPass, a estrutura é familiar, com um titular e seus dependentes, conforme as regras vigentes da plataforma.",
+    question: "Como funcionam as contas para mais pessoas?",
+    answer: "No Wellhub, cada participante usa sua própria conta. No TotalPass, há um titular e dependentes, conforme as regras da plataforma.",
   },
   {
-    question: "A ativação acontece automaticamente após o pagamento?",
-    answer:
-      "Não. Toda contratação passa pela validação da equipe HeroPass. Após a confirmação do pagamento, nossa equipe orienta as próximas etapas e acompanha o processo pelo WhatsApp.",
+    question: "A ativação é automática após o pagamento?",
+    answer: "Não. Após a confirmação do pagamento, o pedido passa pela validação interna da HeroPass e pelas etapas necessárias da plataforma.",
   },
   {
     question: "Quais são as formas de pagamento?",
-    answer:
-      "A adesão poderá ser paga por Pix ou cartão de crédito. As condições de parcelamento serão apresentadas no momento da contratação.",
+    answer: "Pix à vista, cartão de crédito em até 12x (juros por conta do cliente) ou boleto bancário.",
   },
   {
     question: "Qualquer pessoa pode ser aprovada?",
-    answer:
-      "A solicitação e a ativação dependem da análise e da aceitação pela plataforma escolhida, além do cumprimento das regras e critérios vigentes de cadastro.",
+    answer: "Sim. Após o pagamento, a solicitação segue para o processo de validação e aprovação da HeroPass.",
+  },
+  {
+    question: "O valor é uma mensalidade?",
+    answer: "Não. A adesão HeroPass é anual. A mensalidade do Wellhub ou TotalPass é paga separadamente à plataforma.",
   },
 ];
 
@@ -394,9 +392,7 @@ function HomePage() {
       <section className="faq-section section-pad" id="duvidas">
         <div className="container faq-layout">
           <div className="section-heading">
-            <span className="eyebrow">TIRE SUAS DÚVIDAS</span>
-            <h2>Informação clara.<br /><span>Escolha tranquila.</span></h2>
-            <p>Se ainda ficou alguma dúvida, nossa equipe poderá orientar você durante a contratação.</p>
+            <h2>Dúvidas frequentes.</h2>
           </div>
           <div className="faq-list">
             {faqs.map((faq, index) => (
