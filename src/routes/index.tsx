@@ -376,9 +376,10 @@ function HomePage() {
           <div className="payment-methods">
             <div className="payment-method">
               <div className="payment-method-icon payment-pix-icon">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/5/50/Pix_%28Brazil%29_logo.svg" alt="Marca oficial Pix" />
+                <img src="https://upload.wikimedia.org/wikipedia/commons/5/50/Pix_%28Brazil%29_logo.svg" alt="Símbolo oficial Pix" />
+                <strong>PIX</strong>
               </div>
-              <span><strong>Pix</strong><small>Pagamento à vista</small></span>
+              <span><small>Pagamento à vista</small></span>
             </div>
             <div className="payment-method">
               <div className="payment-method-icon"><CreditCard size={30} /></div>
