@@ -294,7 +294,7 @@ function HomePage() {
             </a>
           </div>
           <div className="vt-wellhub-card">
-            <img className="vt-wellhub-art" src="https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-banner.jpg" alt="Vantta Clube — Wellhub, descontos e economia" loading="lazy" />
+            <div className="vt-wellhub-highlight"><strong>wellhub</strong><span>Academias, estúdios e apps de bem-estar em um só lugar.</span></div>
             <div className="vt-wellhub-card-badges">
               <span>wellhub</span>
               <span>Vantta Saúde</span>
