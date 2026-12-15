@@ -63,8 +63,6 @@ function CheckoutPage() {
   const selectedPlan = selectedPlatform === "TotalPass" ? totalPassPlan : wellhubPlan;
   const [selectedPayment, setSelectedPayment] = useState("Pix");
   const [notice, setNotice] = useState(false);
-  const [receipt, setReceipt] = useState<File | null>(null);
-  const [receiptError, setReceiptError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [cep, setCep] = useState("");
   const [accepted, setAccepted] = useState(false);
@@ -119,7 +117,6 @@ function CheckoutPage() {
                 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email.trim())) problems.push([`p${i}-email`, `Informe um e-mail válido para o ${who.toLowerCase()}.`]);
               });
               if (digits(cep).length !== 8) problems.push(["cep", "Informe um CEP com 8 dígitos."]);
-              if (!receipt) problems.push(["comprovante", "Anexe o comprovante de pagamento para enviar sua solicitação."]);
               if (!accepted) problems.push(["aceite", "É preciso aceitar os Termos e a Política de Privacidade para continuar."]);
 
               // Clear previous custom validity, then set current ones.
@@ -132,11 +129,6 @@ function CheckoutPage() {
                 form.reportValidity();
                 return;
               }
-              if (receipt && receipt.size > 10 * 1024 * 1024) {
-                setReceiptError("O comprovante passa de 10 MB. Envie uma foto ou PDF menor, por favor.");
-                return;
-              }
-
               setSubmitting(true);
               setNotice(false);
               const opened = window.open("", "_blank");
@@ -156,28 +148,7 @@ function CheckoutPage() {
                 .map((p, i) => `${personLabel(i)}: ${p.nome.trim()} | CPF ${p.cpf} | Nasc. ${p.nascimento} | WhatsApp ${p.telefone} | ${p.email.trim()}`)
                 .join(" ; ");
 
-              let comprovantePath: string | null = null;
               const saveSignup = (async () => {
-                if (receipt) {
-                  const ext = (receipt.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
-                  const path = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
-                  try {
-                    const upload = await fetch(`${SUPABASE_URL}/storage/v1/object/comprovantes/${path}`, {
-                      method: "POST",
-                      headers: {
-                        apikey: SUPABASE_PUBLISHABLE_KEY,
-                        Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-                        "Content-Type": receipt.type || "application/octet-stream",
-                        "x-upsert": "false",
-                      },
-                      body: receipt,
-                    });
-                    if (upload.ok) comprovantePath = path;
-                    else console.error("Falha ao enviar comprovante:", upload.status);
-                  } catch (error) {
-                    console.error("Falha ao enviar comprovante:", error);
-                  }
-                }
                 try {
                   const response = await fetch(`${SUPABASE_URL}/rest/v1/heropass_cadastros`, {
                     method: "POST",
@@ -198,7 +169,6 @@ function CheckoutPage() {
                       email: titular.email.trim(),
                       telefone: titular.telefone,
                       cep,
-                      comprovante_path: comprovantePath,
                     }),
                     keepalive: true,
                   });
@@ -216,7 +186,6 @@ function CheckoutPage() {
                 `Plano escolhido: ${selectedPlan.name} (${selectedPlan.price}/ano)`,
                 `Plataforma: ${selectedPlatform}`,
                 `Forma de pagamento: ${selectedPayment}`,
-                ...(receipt ? ["Comprovante: anexado no formulário"] : []),
                 "",
                 ...visiblePeople.flatMap((p, i) => [
                   `${personLabel(i)}: ${p.nome.trim()}`,
@@ -359,35 +328,6 @@ function CheckoutPage() {
                 ))}
               </div>
               <p className="checkout-payment-note">*No cartão de crédito, os juros são por conta do cliente.</p>
-            </div>
-
-            <div className="checkout-choice-group">
-              <div className="checkout-choice-heading">
-                <span>04</span>
-                <div><strong>Anexe o comprovante de pagamento</strong><small>Obrigatório — foto ou PDF de até 10 MB. É assim que confirmamos seu pagamento e liberamos a adesão.</small></div>
-              </div>
-              <label className="checkout-field checkout-field-full">
-                <span>Comprovante de pagamento (foto ou PDF)</span>
-                <input
-                  name="comprovante"
-                  type="file"
-                  required
-                  accept="image/*,application/pdf"
-                  onChange={(event) => {
-                    const file = event.currentTarget.files?.[0] ?? null;
-                    if (file && file.size > 10 * 1024 * 1024) {
-                      setReceipt(null);
-                      setReceiptError("O comprovante passa de 10 MB. Envie uma foto ou PDF menor, por favor.");
-                      event.currentTarget.value = "";
-                      return;
-                    }
-                    setReceipt(file);
-                    setReceiptError("");
-                  }}
-                />
-              </label>
-              {receipt && <p className="checkout-receipt-name">Arquivo escolhido: {receipt.name}</p>}
-              {receiptError && <p className="checkout-receipt-error" role="alert">{receiptError}</p>}
             </div>
 
             <label className="checkout-terms">
