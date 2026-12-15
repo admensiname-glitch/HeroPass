@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus, Trash2 } from "lucide-react";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, WHATSAPP_URL } from "@/lib/site-config";
 
 export const Route = createFileRoute("/contratar")({
@@ -17,35 +17,69 @@ export const Route = createFileRoute("/contratar")({
 });
 
 const plans = [
-  { name: "Individual", price: "R$ 149,90" },
-  { name: "Duplo", price: "R$ 269,90" },
-  { name: "Triplo", price: "R$ 369,90" },
-  { name: "Quarteto", price: "R$ 469,90" },
+  { name: "Individual", price: "R$ 149,90", people: 1 },
+  { name: "Duplo", price: "R$ 269,90", people: 2 },
+  { name: "Triplo", price: "R$ 369,90", people: 3 },
+  { name: "Quarteto", price: "R$ 469,90", people: 4 },
 ];
-const totalPassPlan = { name: "TotalPass Família", price: "R$ 250,00" };
+const totalPassPlan = { name: "TotalPass Família", price: "R$ 250,00", people: 5 };
+
+type Person = { nome: string; cpf: string; nascimento: string; telefone: string; email: string };
+const emptyPerson = (): Person => ({ nome: "", cpf: "", nascimento: "", telefone: "", email: "" });
 
 function formatCpf(value: string) {
-  const digits = value.replace(/\D/g, "").slice(0, 11);
-  return digits
-    .replace(/(\d{3})(\d)/, "$1.$2")
-    .replace(/(\d{3})(\d)/, "$1.$2")
-    .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+  const d = value.replace(/\D/g, "").slice(0, 11);
+  return d.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
 }
+function formatPhone(value: string) {
+  const d = value.replace(/\D/g, "").slice(0, 11);
+  if (d.length <= 2) return d;
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+function formatDate(value: string) {
+  const d = value.replace(/\D/g, "").slice(0, 8);
+  return d.replace(/(\d{2})(\d)/, "$1/$2").replace(/(\d{2})(\d)/, "$1/$2");
+}
+function formatCep(value: string) {
+  const d = value.replace(/\D/g, "").slice(0, 8);
+  return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
+}
+function validBirthDate(value: string) {
+  const m = value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!m) return false;
+  const [, dd, mm, yyyy] = m;
+  const date = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+  const now = new Date();
+  return date.getDate() === Number(dd) && date.getMonth() === Number(mm) - 1 && date.getFullYear() === Number(yyyy) && date <= now && Number(yyyy) >= now.getFullYear() - 120;
+}
+const digits = (v: string) => v.replace(/\D/g, "");
 
 function CheckoutPage() {
   const { plano } = Route.useSearch();
-  const [wellhubPlan, setWellhubPlan] = useState(
-    () => plans.find((item) => item.name === plano) ?? plans[0],
-  );
-  const [selectedPlatform, setSelectedPlatform] = useState(
-    plano === "TotalPass" ? "TotalPass" : "Wellhub",
-  );
+  const [wellhubPlan, setWellhubPlan] = useState(() => plans.find((i) => i.name === plano) ?? plans[0]);
+  const [selectedPlatform, setSelectedPlatform] = useState(plano === "TotalPass" ? "TotalPass" : "Wellhub");
   const selectedPlan = selectedPlatform === "TotalPass" ? totalPassPlan : wellhubPlan;
   const [selectedPayment, setSelectedPayment] = useState("Pix");
   const [notice, setNotice] = useState(false);
   const [receipt, setReceipt] = useState<File | null>(null);
   const [receiptError, setReceiptError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [cep, setCep] = useState("");
+  const [accepted, setAccepted] = useState(false);
+  const [people, setPeople] = useState<Person[]>(() => Array.from({ length: 5 }, emptyPerson));
+  const [dependentCount, setDependentCount] = useState(0);
+
+  const visibleCount = selectedPlatform === "TotalPass" ? 1 + dependentCount : wellhubPlan.people;
+  const visiblePeople = people.slice(0, visibleCount);
+
+  const updatePerson = (index: number, key: keyof Person, value: string) => {
+    const formatted = key === "cpf" ? formatCpf(value) : key === "telefone" ? formatPhone(value) : key === "nascimento" ? formatDate(value) : value;
+    setPeople((prev) => prev.map((p, i) => (i === index ? { ...p, [key]: formatted } : p)));
+  };
+
+  const personLabel = (index: number) => (index === 0 ? "Titular" : selectedPlatform === "TotalPass" ? `Dependente ${index}` : `Participante ${index + 1}`);
 
   return (
     <main className="checkout-page">
@@ -64,34 +98,40 @@ function CheckoutPage() {
           <div className="checkout-heading">
             <span className="checkout-eyebrow">UM CLUBE, MUITAS VANTAGENS</span>
             <h1>Vamos preparar sua associação?</h1>
-            <p>Informe seus dados, escolha sua plataforma e indique como deseja pagar a associação anual. A mensalidade do app é separada e paga no aplicativo.</p>
+            <p>Confira o resumo da sua escolha, preencha os dados de cada participante e indique como deseja pagar a associação anual. A mensalidade do app é separada e paga no aplicativo.</p>
           </div>
 
           <form
             className="checkout-form"
+            noValidate
             onSubmit={async (event) => {
               event.preventDefault();
               if (submitting) return;
               const form = event.currentTarget;
-              const data = new FormData(form);
-              const field = (name: string) => String(data.get(name) ?? "").trim();
-              const digits = (name: string) => field(name).replace(/\D/g, "");
 
-              const validations: Array<[string, boolean, string]> = [
-                ["nome", field("nome").length >= 3, "Informe seu nome completo."],
-                ["cpf", digits("cpf").length === 11, "Informe um CPF com 11 dígitos."],
-                ["email", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field("email")), "Informe um e-mail válido."],
-                ["telefone", digits("telefone").length >= 10 && digits("telefone").length <= 11, "Informe um telefone/WhatsApp válido com DDD."],
-                ["cep", digits("cep").length === 8, "Informe um CEP com 8 dígitos."],
-              ];
+              // Friendly validation, person by person.
+              const problems: Array<[string, string]> = [];
+              visiblePeople.forEach((p, i) => {
+                const who = personLabel(i);
+                if (p.nome.trim().length < 3) problems.push([`p${i}-nome`, `Informe o nome completo do ${who.toLowerCase()}.`]);
+                if (digits(p.cpf).length !== 11) problems.push([`p${i}-cpf`, `Informe um CPF com 11 dígitos para o ${who.toLowerCase()}.`]);
+                if (!validBirthDate(p.nascimento)) problems.push([`p${i}-nascimento`, `Informe a data de nascimento do ${who.toLowerCase()} (DD/MM/AAAA).`]);
+                if (digits(p.telefone).length < 10 || digits(p.telefone).length > 11) problems.push([`p${i}-telefone`, `Informe um WhatsApp válido com DDD para o ${who.toLowerCase()}.`]);
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email.trim())) problems.push([`p${i}-email`, `Informe um e-mail válido para o ${who.toLowerCase()}.`]);
+              });
+              if (digits(cep).length !== 8) problems.push(["cep", "Informe um CEP com 8 dígitos."]);
+              if (!accepted) problems.push(["aceite", "É preciso aceitar os Termos e a Política de Privacidade para continuar."]);
 
-              for (const [name, valid, message] of validations) {
+              // Clear previous custom validity, then set current ones.
+              form.querySelectorAll("input").forEach((input) => input.setCustomValidity(""));
+              for (const [name, message] of problems) {
                 const input = form.elements.namedItem(name);
-                if (input instanceof HTMLInputElement) {
-                  input.setCustomValidity(valid ? "" : message);
-                }
+                if (input instanceof HTMLInputElement) input.setCustomValidity(message);
               }
-              if (!form.reportValidity()) return;
+              if (problems.length > 0) {
+                form.reportValidity();
+                return;
+              }
               if (receipt && receipt.size > 10 * 1024 * 1024) {
                 setReceiptError("O comprovante passa de 10 MB. Envie uma foto ou PDF menor, por favor.");
                 return;
@@ -99,32 +139,23 @@ function CheckoutPage() {
 
               setSubmitting(true);
               setNotice(false);
-
-              // Open the tab synchronously (still inside the click) so popup
-              // blockers don't stop it while we upload; navigate it afterwards.
-              // Note: window.open with "noopener" returns null even on success in
-              // some browsers, which triggered a false "blocked" notice. Open
-              // without it and sever the opener manually instead.
               const opened = window.open("", "_blank");
-              if (opened) {
-                opened.opener = null;
-              }
+              if (opened) opened.opener = null;
 
               const withTimeout = async (promise: Promise<unknown>, ms: number) => {
                 let timer: ReturnType<typeof setTimeout> | undefined;
                 try {
-                  await Promise.race([
-                    promise,
-                    new Promise((resolve) => { timer = setTimeout(resolve, ms); }),
-                  ]);
+                  await Promise.race([promise, new Promise((resolve) => { timer = setTimeout(resolve, ms); })]);
                 } finally {
                   if (timer) clearTimeout(timer);
                 }
               };
 
-              // Upload the payment receipt (optional) and save the signup in
-              // Supabase so the team can follow up in real time. Never block
-              // the customer: any failure still opens WhatsApp.
+              const titular = visiblePeople[0];
+              const participantsText = visiblePeople
+                .map((p, i) => `${personLabel(i)}: ${p.nome.trim()} | CPF ${p.cpf} | Nasc. ${p.nascimento} | WhatsApp ${p.telefone} | ${p.email.trim()}`)
+                .join(" ; ");
+
               let comprovantePath: string | null = null;
               const saveSignup = (async () => {
                 if (receipt) {
@@ -141,16 +172,12 @@ function CheckoutPage() {
                       },
                       body: receipt,
                     });
-                    if (upload.ok) {
-                      comprovantePath = path;
-                    } else {
-                      console.error("Falha ao enviar comprovante:", upload.status);
-                    }
+                    if (upload.ok) comprovantePath = path;
+                    else console.error("Falha ao enviar comprovante:", upload.status);
                   } catch (error) {
                     console.error("Falha ao enviar comprovante:", error);
                   }
                 }
-
                 try {
                   const response = await fetch(`${SUPABASE_URL}/rest/v1/heropass_cadastros`, {
                     method: "POST",
@@ -164,40 +191,40 @@ function CheckoutPage() {
                       plano: selectedPlan.name,
                       preco: selectedPlan.price,
                       plataforma: selectedPlatform,
-                      pagamento: selectedPayment,
-                      nome: field("nome"),
-                      cpf: field("cpf"),
-                      email: field("email"),
-                      telefone: field("telefone"),
-                      cep: field("cep"),
+                      // Participants ride along readably until a dedicated column exists.
+                      pagamento: `${selectedPayment} | Participantes (${visibleCount}): ${participantsText}`,
+                      nome: titular.nome.trim(),
+                      cpf: titular.cpf,
+                      email: titular.email.trim(),
+                      telefone: titular.telefone,
+                      cep,
                       comprovante_path: comprovantePath,
                     }),
                     keepalive: true,
                   });
-                  if (!response.ok) {
-                    console.error("Falha ao salvar cadastro no Supabase:", response.status);
-                  }
+                  if (!response.ok) console.error("Falha ao salvar cadastro no Supabase:", response.status);
                 } catch (error) {
                   console.error("Falha ao salvar cadastro no Supabase:", error);
                 }
               })();
 
-              // Wait for upload + insert, but never trap the customer.
               await withTimeout(saveSignup, 8000);
 
               const message = [
                 "Olá! Quero solicitar minha associação ao Vantta Clube.",
                 "",
-                `Plano escolhido: ${selectedPlan.name} (${selectedPlan.price})`,
+                `Plano escolhido: ${selectedPlan.name} (${selectedPlan.price}/ano)`,
                 `Plataforma: ${selectedPlatform}`,
                 `Forma de pagamento: ${selectedPayment}`,
                 ...(receipt ? ["Comprovante: anexado no formulário"] : []),
                 "",
-                `Nome completo: ${field("nome")}`,
-                `CPF: ${field("cpf")}`,
-                `E-mail: ${field("email")}`,
-                `Telefone / WhatsApp: ${field("telefone")}`,
-                `CEP: ${field("cep")}`,
+                ...visiblePeople.flatMap((p, i) => [
+                  `${personLabel(i)}: ${p.nome.trim()}`,
+                  `CPF: ${p.cpf} · Nascimento: ${p.nascimento}`,
+                  `WhatsApp: ${p.telefone} · E-mail: ${p.email.trim()}`,
+                  "",
+                ]),
+                `CEP do titular: ${cep}`,
               ].join("\n");
 
               const whatsappUrl = `${WHATSAPP_URL}?text=${encodeURIComponent(message)}`;
@@ -212,45 +239,22 @@ function CheckoutPage() {
           >
             <div className="checkout-plan-summary">
               <div>
-                <span>PLANO ESCOLHIDO</span>
-                <strong>{selectedPlan.name}</strong>
+                <span>RESUMO DA SUA ESCOLHA</span>
+                <strong>{selectedPlan.name} · {selectedPlatform}</strong>
+                <small className="checkout-summary-note">
+                  {selectedPlatform === "TotalPass"
+                    ? "1 titular + até 4 dependentes"
+                    : `${wellhubPlan.people} ${wellhubPlan.people === 1 ? "participante" : "participantes"}`}
+                  {" "}· associação anual · mensalidade do app separada
+                </small>
               </div>
-              <strong className="checkout-plan-price">{selectedPlan.price}</strong>
+              <div className="checkout-summary-total">
+                <span>TOTAL DA ASSOCIAÇÃO ANUAL</span>
+                <strong className="checkout-plan-price">{selectedPlan.price}<small>/ano</small></strong>
+              </div>
             </div>
 
-            <div className="checkout-fields">
-              <label className="checkout-field checkout-field-full">
-                <span>Nome completo</span>
-                <input name="nome" type="text" placeholder="Digite seu nome completo" autoComplete="name" required />
-              </label>
-              <label className="checkout-field">
-                <span>CPF</span>
-                <input
-                  name="cpf"
-                  type="text"
-                  inputMode="numeric"
-                  placeholder="000.000.000-00"
-                  autoComplete="off"
-                  maxLength={14}
-                  onChange={(event) => { event.currentTarget.value = formatCpf(event.currentTarget.value); }}
-                  required
-                />
-              </label>
-              <label className="checkout-field">
-                <span>E-mail</span>
-                <input name="email" type="email" placeholder="seu@email.com" autoComplete="email" required />
-              </label>
-              <label className="checkout-field">
-                <span>Telefone / WhatsApp</span>
-                <input name="telefone" type="tel" placeholder="(00) 00000-0000" autoComplete="tel" required />
-              </label>
-              <label className="checkout-field">
-                <span>CEP</span>
-                <input name="cep" type="text" inputMode="numeric" placeholder="00000-000" autoComplete="postal-code" maxLength={9} required />
-              </label>
-            </div>
-
-            <div className="checkout-choice-group">
+            <div className="checkout-choice-group checkout-first-group">
               <div className="checkout-choice-heading">
                 <span>01</span>
                 <div><strong>Qual plataforma você deseja?</strong><small>Escolha uma opção para sua adesão.</small></div>
@@ -287,6 +291,79 @@ function CheckoutPage() {
             <div className="checkout-choice-group">
               <div className="checkout-choice-heading">
                 <span>02</span>
+                <div>
+                  <strong>{visibleCount === 1 ? "Dados do titular" : "Dados dos participantes"}</strong>
+                  <small>
+                    {selectedPlatform === "TotalPass"
+                      ? "Titular obrigatório. Dependentes são opcionais — adicione até 4."
+                      : `Preencha os dados de ${wellhubPlan.people === 1 ? "você" : `cada um dos ${wellhubPlan.people} participantes`}.`}
+                  </small>
+                </div>
+              </div>
+
+              {visiblePeople.map((person, index) => (
+                <fieldset className="checkout-person" key={index}>
+                  <legend>
+                    {personLabel(index)}
+                    {selectedPlatform === "TotalPass" && index > 0 && (
+                      <button
+                        type="button"
+                        className="checkout-person-remove"
+                        onClick={() => {
+                          setPeople((prev) => {
+                            const next = [...prev];
+                            next.splice(index, 1);
+                            next.push(emptyPerson());
+                            return next;
+                          });
+                          setDependentCount((c) => Math.max(0, c - 1));
+                        }}
+                      >
+                        <Trash2 size={14} /> Remover
+                      </button>
+                    )}
+                  </legend>
+                  <div className="checkout-fields">
+                    <label className="checkout-field checkout-field-full">
+                      <span>Nome completo</span>
+                      <input name={`p${index}-nome`} type="text" placeholder="Digite o nome completo" autoComplete={index === 0 ? "name" : "off"} value={person.nome} onChange={(e) => updatePerson(index, "nome", e.target.value)} required />
+                    </label>
+                    <label className="checkout-field">
+                      <span>CPF</span>
+                      <input name={`p${index}-cpf`} type="text" inputMode="numeric" placeholder="000.000.000-00" autoComplete="off" maxLength={14} value={person.cpf} onChange={(e) => updatePerson(index, "cpf", e.target.value)} required />
+                    </label>
+                    <label className="checkout-field">
+                      <span>Data de nascimento</span>
+                      <input name={`p${index}-nascimento`} type="text" inputMode="numeric" placeholder="DD/MM/AAAA" autoComplete={index === 0 ? "bday" : "off"} maxLength={10} value={person.nascimento} onChange={(e) => updatePerson(index, "nascimento", e.target.value)} required />
+                    </label>
+                    <label className="checkout-field">
+                      <span>WhatsApp</span>
+                      <input name={`p${index}-telefone`} type="tel" placeholder="(00) 00000-0000" autoComplete={index === 0 ? "tel" : "off"} maxLength={15} value={person.telefone} onChange={(e) => updatePerson(index, "telefone", e.target.value)} required />
+                    </label>
+                    <label className="checkout-field">
+                      <span>E-mail</span>
+                      <input name={`p${index}-email`} type="email" placeholder="seu@email.com" autoComplete={index === 0 ? "email" : "off"} value={person.email} onChange={(e) => updatePerson(index, "email", e.target.value)} required />
+                    </label>
+                    {index === 0 && (
+                      <label className="checkout-field">
+                        <span>CEP</span>
+                        <input name="cep" type="text" inputMode="numeric" placeholder="00000-000" autoComplete="postal-code" maxLength={9} value={cep} onChange={(e) => setCep(formatCep(e.target.value))} required />
+                      </label>
+                    )}
+                  </div>
+                </fieldset>
+              ))}
+
+              {selectedPlatform === "TotalPass" && dependentCount < 4 && (
+                <button type="button" className="checkout-add-dependent" onClick={() => setDependentCount((c) => Math.min(4, c + 1))}>
+                  <Plus size={16} /> Adicionar dependente ({dependentCount}/4)
+                </button>
+              )}
+            </div>
+
+            <div className="checkout-choice-group">
+              <div className="checkout-choice-heading">
+                <span>03</span>
                 <div><strong>Como prefere pagar?</strong><small>Selecione a forma de pagamento.</small></div>
               </div>
               <div className="checkout-payment-grid">
@@ -308,7 +385,7 @@ function CheckoutPage() {
 
             <div className="checkout-choice-group">
               <div className="checkout-choice-heading">
-                <span>03</span>
+                <span>04</span>
                 <div><strong>Já pagou? Anexe o comprovante</strong><small>Opcional — foto ou PDF de até 10 MB. Ajuda a liberar sua adesão mais rápido.</small></div>
               </div>
               <label className="checkout-field checkout-field-full">
@@ -333,6 +410,20 @@ function CheckoutPage() {
               {receipt && <p className="checkout-receipt-name">Arquivo escolhido: {receipt.name}</p>}
               {receiptError && <p className="checkout-receipt-error" role="alert">{receiptError}</p>}
             </div>
+
+            <label className="checkout-terms">
+              <input
+                name="aceite"
+                type="checkbox"
+                checked={accepted}
+                onChange={(e) => { setAccepted(e.target.checked); e.currentTarget.setCustomValidity(""); }}
+                required
+              />
+              <span>
+                Li e aceito os <a href="/termos" target="_blank" rel="noreferrer">Termos de Uso</a> e a{" "}
+                <a href="/privacidade" target="_blank" rel="noreferrer">Política de Privacidade</a> do Vantta Clube.
+              </span>
+            </label>
 
             <button className="checkout-submit" type="submit" disabled={submitting}>
               {submitting ? "Enviando..." : "Continuar"} <ArrowRight size={18} />

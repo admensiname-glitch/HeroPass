@@ -4461,3 +4461,23 @@ body { font-family: "Sora", ui-sans-serif, sans-serif; }
 .vt-compare-price small { font-size: 14px; font-weight: 600; color: var(--vt-muted); }
 .checkout-plan-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 12px; }
 .checkout-choice-card small { display: block; color: #7b879b; font-size: 11px; margin-top: 4px; }
+
+/* Formulário por participantes (estrutura de referência, identidade Vantta) */
+.checkout-first-group { margin-top: 0; }
+.checkout-summary-note { color: #71809a; font-size: 11px; font-weight: 600; }
+.checkout-summary-total { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.checkout-summary-total > span { color: #71809a; font-size: 9px; font-weight: 800; letter-spacing: 1.2px; }
+.checkout-plan-price small { font-size: 12px; font-weight: 700; }
+.checkout-person { border: 1px solid #e0e8f3; border-radius: 16px; padding: 20px; margin: 0 0 16px; background: #fbfcff; min-width: 0; }
+.checkout-person legend { display: flex; align-items: center; gap: 14px; padding: 0 8px; color: #073d46; font-size: 13px; font-weight: 800; }
+.checkout-person-remove { display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; color: #b3261e; font-size: 11px; font-weight: 700; cursor: pointer; padding: 4px 2px; }
+.checkout-add-dependent { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 1.5px dashed #0e9a8b; border-radius: 12px; background: #f2fbf8; color: #0a6e62; font-size: 13px; font-weight: 800; cursor: pointer; }
+.checkout-add-dependent:hover { background: #e6f7f1; }
+.checkout-terms { display: flex; align-items: flex-start; gap: 12px; margin-top: 30px; padding: 16px; border: 1px solid #e0e8f3; border-radius: 13px; background: #fbfcff; color: #263650; font-size: 12px; line-height: 1.65; cursor: pointer; }
+.checkout-terms input { width: 20px; height: 20px; margin-top: 1px; accent-color: #0e9a8b; flex: none; cursor: pointer; }
+.checkout-terms a { color: #0a6e62; font-weight: 800; text-decoration: underline; }
+@media (max-width: 720px) {
+  .checkout-person { padding: 16px 14px; }
+  .checkout-add-dependent { width: 100%; justify-content: center; }
+  .checkout-plan-summary { align-items: flex-start; }
+}
