@@ -211,6 +211,36 @@ const faqs = [
     answer:
       "Não. Após a confirmação do pagamento, sua solicitação passa pela validação da nossa equipe, que te acompanha nos próximos passos de ativação.",
   },
+  {
+    question: "Preciso ter empresa para entrar?",
+    answer:
+      "Não. O Vantta Clube foi feito para pessoa física: você se associa pelo site, sem precisar de CNPJ ou vínculo com empresa.",
+  },
+  {
+    question: "Por que pago a associação e ainda a mensalidade do app?",
+    answer:
+      "São coisas diferentes: a associação anual do Vantta te dá acesso ao clube e aos benefícios. A mensalidade do Wellhub ou do TotalPass é o plano que você usa dentro do aplicativo, pago direto no app, no nível que você escolher.",
+  },
+  {
+    question: "Posso colocar minha família?",
+    answer:
+      "Pode. No Wellhub, os planos Duplo, Triplo e Quarteto incluem 2, 3 ou 4 pessoas. No TotalPass Família, são 1 titular e até 4 dependentes no mesmo plano de R$ 250,00/ano.",
+  },
+  {
+    question: "E se eu já tiver academia?",
+    answer:
+      "Você pode trocar a mensalidade de uma academia só pelo acesso a várias academias e estúdios pelo app, além dos outros benefícios do clube, como saúde, odontologia, educação e lazer.",
+  },
+  {
+    question: "Meus dados estão seguros?",
+    answer:
+      "Sim. Pedimos só os dados necessários para sua associação e ativação, e tratamos suas informações conforme nossa Política de Privacidade. Nunca pedimos sua senha do aplicativo.",
+  },
+  {
+    question: "Ainda estou na dúvida. Com quem falo?",
+    answer:
+      "Fale com nossa equipe no WhatsApp antes de contratar. A gente te ajuda a escolher entre Wellhub e TotalPass e tira qualquer dúvida, sem compromisso.",
+  },
 ];
 
 function HomePage() {
@@ -536,7 +566,26 @@ function HomePage() {
               <a className="vt-button vt-button-primary vt-plan-cta" href="/contratar?plano=TotalPass">Quero TotalPass <ArrowRight size={17} /></a>
             </article>
           </div>
+          <div className="vt-compare-table" role="table" aria-label="Comparativo Wellhub e TotalPass">
+            <div className="vt-compare-row is-head" role="row"><span></span><span>Wellhub</span><span>TotalPass</span></div>
+            <div className="vt-compare-row" role="row"><span>Associação anual</span><span>A partir de R$ 149,90</span><span>R$ 250,00</span></div>
+            <div className="vt-compare-row" role="row"><span>Pessoas incluídas</span><span>1 a 4, conforme o plano</span><span>Titular + até 4 dependentes</span></div>
+            <div className="vt-compare-row" role="row"><span>Custo por pessoa/ano</span><span>A partir de R$ 117,48</span><span>R$ 50,00 com 5 pessoas</span></div>
+            <div className="vt-compare-row" role="row"><span>Mensalidade do app</span><span>Separada, paga no app</span><span>Separada, paga no app</span></div>
+            <div className="vt-compare-row" role="row"><span>Ideal para</span><span>Bem-estar completo</span><span>Família treinando junta</span></div>
+          </div>
           <p className="vt-note vt-compare-note">Na dúvida, fale com nossa equipe no WhatsApp — a gente te ajuda a escolher.</p>
+        </div>
+      </section>
+
+      <section className="vt-section vt-trust">
+        <div className="container">
+          <div className="vt-trust-grid">
+            <article><ShieldCheck size={26} /><h3>Sem precisar de empresa</h3><p>Associação para pessoa física, direto pelo site.</p></article>
+            <article><MessageCircle size={26} /><h3>Atendimento humano</h3><p>Equipe no WhatsApp antes, durante e depois da contratação.</p></article>
+            <article><Check size={26} /><h3>Preço claro</h3><p>Associação anual e mensalidade do app separadas, sem surpresa.</p></article>
+            <article><Users size={26} /><h3>Para toda a família</h3><p>Planos para 1 pessoa ou para a família inteira.</p></article>
+          </div>
         </div>
       </section>
 
