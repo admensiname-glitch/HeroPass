@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ShieldCheck } from "lucide-react";
-import { CAKTO_CHECKOUT, CAKTO_FEE, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, WHATSAPP_URL } from "@/lib/site-config";
+import { CAKTO_FEE, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, WHATSAPP_URL, caktoCheckoutUrl } from "@/lib/site-config";
 
 export const Route = createFileRoute("/contratar")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -115,14 +115,14 @@ function CheckoutPage() {
             <div className="checkout-form pay-panel">
               <span className="checkout-eyebrow">PAGAMENTO VIA PIX</span>
               <h2>Quase lá! Confira e pague</h2>
-              <p className="pay-sub">Seu cadastro foi recebido. Para concluir, pague a associação anual via Pix no botão abaixo.</p>
+              <p className="pay-sub">Seu cadastro foi recebido e seus dados já vão preenchidos para o pagamento. Para concluir, pague a associação anual via Pix no botão abaixo.</p>
               <div className="pay-lines">
                 <div><span>{selectedPlatform === "TotalPass" ? selectedPlan.name : `${selectedPlan.name} · Wellhub`} — associação anual</span><strong>{brl(selectedPlan.value)}</strong></div>
                 <div><span>Taxa de processamento</span><strong>{brl(CAKTO_FEE)}</strong></div>
                 <div className="pay-total"><span>Total no Pix</span><strong>{brl(selectedPlan.value + CAKTO_FEE)}</strong></div>
               </div>
               <p className="pay-note">Mensalidade do app é separada e paga no aplicativo. Após a confirmação do Pix, nossa equipe libera seu acesso e te chama no WhatsApp.</p>
-              <a className="checkout-submit pay-button" href={CAKTO_CHECKOUT[selectedPlan.name]}>Pagar {brl(selectedPlan.value + CAKTO_FEE)} no Pix <ArrowRight size={18} /></a>
+              <a className="checkout-submit pay-button" href={caktoCheckoutUrl(selectedPlan.name, people[0])}>Pagar {brl(selectedPlan.value + CAKTO_FEE)} no Pix <ArrowRight size={18} /></a>
               <p className="checkout-secure"><ShieldCheck size={16} /> Pagamento processado com segurança. Precisa de ajuda? <a href={WHATSAPP_URL} target="_blank" rel="noreferrer">Chamar no WhatsApp</a></p>
               <button type="button" className="pay-back" onClick={()=>setShowCheckout(false)}>Voltar e revisar dados</button>
             </div>

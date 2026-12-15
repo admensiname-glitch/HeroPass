@@ -32,3 +32,30 @@ export const CAKTO_CHECKOUT: Record<string,string> = {
   Quarteto: "https://pay.cakto.com.br/3emuvc4",
   "TotalPass Família": "https://pay.cakto.com.br/36w346h",
 };
+
+export type CaktoBuyer = { nome: string; email: string; cpf: string; telefone: string };
+
+/**
+ * Link do checkout Cakto já pré-preenchido com os dados do titular
+ * informados no formulário do site, para o cliente não digitar tudo de novo.
+ * Parâmetros oficiais da Cakto: name, email, confirmEmail, document, phone.
+ */
+export const caktoCheckoutUrl = (planName: string, buyer: CaktoBuyer) => {
+  const base = CAKTO_CHECKOUT[planName];
+  if (!base) return "#";
+  const params = new URLSearchParams();
+  const nome = buyer.nome.trim();
+  const email = buyer.email.trim();
+  const document = buyer.cpf.replace(/\D/g, "");
+  let phone = buyer.telefone.replace(/\D/g, "");
+  if (phone && !phone.startsWith("55")) phone = `55${phone}`;
+  if (nome) params.set("name", nome);
+  if (email) {
+    params.set("email", email);
+    params.set("confirmEmail", email);
+  }
+  if (document) params.set("document", document);
+  if (phone) params.set("phone", phone);
+  const query = params.toString();
+  return query ? `${base}?${query}` : base;
+};
