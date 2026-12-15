@@ -129,12 +129,17 @@ function CheckoutPage() {
                 `CEP: ${field("cep")}`,
               ].join("\n");
 
+              // Note: window.open with "noopener" returns null even on success in
+              // some browsers, which triggered a false "blocked" notice. Open
+              // without it and sever the opener manually instead.
               const opened = window.open(
                 `${WHATSAPP_URL}?text=${encodeURIComponent(message)}`,
                 "_blank",
-                "noopener,noreferrer",
               );
-              setNotice(!opened);
+              if (opened) {
+                opened.opener = null;
+              }
+              setNotice(!opened || opened.closed);
             }}
           >
             <div className="checkout-plan-summary">
