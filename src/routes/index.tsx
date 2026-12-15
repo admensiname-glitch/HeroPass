@@ -110,6 +110,8 @@ const plans = [
   {
     name: "Individual",
     price: "R$ 149,90",
+    perPerson: "R$ 149,90 por pessoa/ano",
+    savings: "",
     people: "Para 1 pessoa",
     highlight: false,
     features: [
@@ -124,6 +126,8 @@ const plans = [
   {
     name: "Duplo",
     price: "R$ 269,90",
+    perPerson: "R$ 134,95 por pessoa/ano",
+    savings: "Economize R$ 29,90 vs. 2 individuais",
     people: "Para 2 pessoas",
     highlight: true,
     features: [
@@ -136,6 +140,8 @@ const plans = [
   {
     name: "Triplo",
     price: "R$ 369,90",
+    perPerson: "R$ 123,30 por pessoa/ano",
+    savings: "Economize R$ 79,80 vs. 3 individuais",
     people: "Para 3 pessoas",
     highlight: false,
     features: [
@@ -148,6 +154,8 @@ const plans = [
   {
     name: "Quarteto",
     price: "R$ 469,90",
+    perPerson: "R$ 117,48 por pessoa/ano",
+    savings: "Economize R$ 129,70 vs. 4 individuais",
     people: "Para 4 pessoas",
     highlight: false,
     features: [
@@ -160,10 +168,9 @@ const plans = [
 ];
 
 const steps = [
-  { n: "01", title: "Conheça o Vantta", text: "Explore nosso universo de benefícios." },
-  { n: "02", title: "Fale com nossa equipe", text: "Tire suas dúvidas e descubra as melhores condições." },
-  { n: "03", title: "Escolha a associação ideal", text: "Encontre a modalidade perfeita para você." },
-  { n: "04", title: "Comece a aproveitar", text: "Aproveite todas as vantagens do seu clube." },
+  { n: "01", title: "Escolha seu plano", text: "Individual, Duplo, Triplo ou Quarteto — quanto mais pessoas, menor o custo por pessoa." },
+  { n: "02", title: "Faça sua associação", text: "Preencha o formulário e pague a adesão anual via Pix, cartão ou boleto." },
+  { n: "03", title: "Ative e aproveite", text: "Nossa equipe valida seu cadastro e te acompanha na ativação dos benefícios." },
 ];
 
 const faqs = [
@@ -304,6 +311,25 @@ function HomePage() {
         </div>
       </section>
 
+      <section className="vt-section" id="como-funciona">
+        <div className="container">
+          <div className="vt-section-heading">
+            <span className="vt-eyebrow vt-eyebrow-dark">COMO FUNCIONA</span>
+            <h2>Simples assim, em 3 passos.</h2>
+<p>Da escolha do plano à ativação, nossa equipe te acompanha em cada etapa.</p>
+          </div>
+          <div className="vt-steps-grid">
+            {steps.map((step) => (
+              <article className="vt-step-card" key={step.n}>
+                <span className="vt-step-index">{step.n}</span>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="vt-section" id="beneficios">
         <div className="container">
           <div className="vt-section-heading">
@@ -378,6 +404,8 @@ function HomePage() {
                   {plan.price}
                   <small> /ano</small>
                 </p>
+                <p className="vt-plan-per">{plan.perPerson}</p>
+                {plan.savings && <p className="vt-plan-savings">{plan.savings}</p>}
                 <p className="vt-plan-note">
                   Adesão anual ao Vantta Clube. Mensalidade do app (Wellhub ou
                   TotalPass) separada, paga no aplicativo.
@@ -424,25 +452,40 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="vt-section" id="como-funciona">
+
+      <section className="vt-section" id="comparacao">
         <div className="container">
           <div className="vt-section-heading">
-            <span className="vt-eyebrow vt-eyebrow-dark">COMO FUNCIONA</span>
-            <h2>Benefícios que vão além de você.</h2>
-            <p>
-              Saúde, bem-estar, lazer, educação, compras e muito mais para
-              tornar o dia a dia da sua família mais leve.
-            </p>
+            <span className="vt-eyebrow vt-eyebrow-dark">WELLHUB OU TOTALPASS?</span>
+            <h2>Qual combina mais com você?</h2>
+            <p>Os dois estão disponíveis para associados Vantta. A mensalidade do app é separada da associação anual e paga dentro do aplicativo.</p>
           </div>
-          <div className="vt-steps-grid">
-            {steps.map((step) => (
-              <article className="vt-step-card" key={step.n}>
-                <span className="vt-step-index">{step.n}</span>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </article>
-            ))}
+          <div className="vt-compare-grid">
+            <article className="vt-compare-card is-highlight">
+              <span className="vt-plan-badge">EM DESTAQUE</span>
+              <h3>Wellhub</h3>
+              <p className="vt-compare-for">Para quem quer bem-estar completo, além do treino.</p>
+              <ul className="vt-plan-features">
+                <li><Check size={17} /> Academias e estúdios</li>
+                <li><Check size={17} /> Apps de bem-estar, nutrição e sono</li>
+                <li><Check size={17} /> Aulas ao vivo e on-demand</li>
+                <li><Check size={17} /> Saúde mental e meditação</li>
+              </ul>
+              <a className="vt-button vt-button-primary vt-plan-cta" href="#planos">Quero Wellhub <ArrowRight size={17} /></a>
+            </article>
+            <article className="vt-compare-card">
+              <h3>TotalPass</h3>
+              <p className="vt-compare-for">Para quem quer treinar sem limites, com liberdade total.</p>
+              <ul className="vt-plan-features">
+                <li><Check size={17} /> Academias e estúdios</li>
+                <li><Check size={17} /> Diversas atividades em um só app</li>
+                <li><Check size={17} /> Flexibilidade de horários e locais</li>
+                <li><Check size={17} /> Seu treino, seu ritmo, suas escolhas</li>
+              </ul>
+              <a className="vt-button vt-button-ghost-dark vt-plan-cta" href="#planos">Quero TotalPass <ArrowRight size={17} /></a>
+            </article>
           </div>
+          <p className="vt-note vt-compare-note">Na dúvida, fale com nossa equipe no WhatsApp — a gente te ajuda a escolher.</p>
         </div>
       </section>
 
@@ -490,9 +533,14 @@ function HomePage() {
           <p className="vt-final-areas">
             Saúde • Bem-estar • Odontologia • Educação • Compras • Lazer • Apps
           </p>
-          <a className="vt-button vt-button-lime" href="#planos">
-            Quero fazer parte <ArrowRight size={18} />
-          </a>
+          <div className="vt-final-actions">
+            <a className="vt-button vt-button-lime" href="#planos">
+              Quero fazer parte <ArrowRight size={18} />
+            </a>
+            <a className="vt-button vt-button-ghost" href={WHATSAPP_URL}>
+              <MessageCircle size={18} /> Falar no WhatsApp
+            </a>
+          </div>
         </div>
       </section>
 

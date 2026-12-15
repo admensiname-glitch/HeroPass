@@ -4433,3 +4433,15 @@ body { font-family: "Sora", ui-sans-serif, sans-serif; }
   .vt-hero-art img { max-height: none; }
   .vt-wellhub-highlight { padding: 28px 24px; }
 }
+
+/* Estrutura inspirada em referência (2026-12-14) */
+.vt-plan-per { font-weight: 700; color: var(--vt-petrol); margin: 6px 0 0; font-size: 15px; }
+.vt-plan-savings { display: inline-block; margin: 8px 0 0; padding: 5px 12px; border-radius: 999px; background: #e7f7ee; color: #137a4a; font-size: 13px; font-weight: 700; }
+.vt-compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 920px; margin: 0 auto; }
+.vt-compare-card { position: relative; background: #fff; border: 1px solid var(--vt-line); border-radius: 28px; padding: 36px 32px; box-shadow: 0 18px 40px #073d4612; }
+.vt-compare-card.is-highlight { border-color: var(--vt-teal); box-shadow: 0 24px 50px #0e9a8b26; }
+.vt-compare-card h3 { font-size: 30px; font-weight: 800; letter-spacing: -1px; color: var(--vt-petrol); margin: 0 0 8px; }
+.vt-compare-for { color: var(--vt-muted); line-height: 1.7; margin: 0 0 20px; }
+.vt-compare-note { text-align: center; margin-top: 28px; }
+.vt-final-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+@media (max-width: 720px) { .vt-compare-grid { grid-template-columns: 1fr; } .vt-final-actions .vt-button { width: 100%; } }
