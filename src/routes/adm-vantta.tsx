@@ -18,6 +18,8 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Moon,
+  Sun,
   Trash2,
   Users,
   X,
@@ -82,15 +84,15 @@ const STATUS_LABEL: Record<string, string> = {
 };
 // Paleta oficial da logo Vantta: #063344 · #029078 · #0AA676 · #8AC038.
 const STATUS_STYLE: Record<string, string> = {
-  novo: "bg-amber-50 text-amber-700 ring-amber-200",
-  conversando: "bg-[#E6F4F1] text-[#029078] ring-[#BFE3DA]",
-  pagou: "bg-[#E7F6F0] text-[#0AA676] ring-[#BDE8D2]",
-  ativado: "bg-[#F0F7E2] text-[#5C8A1E] ring-[#DCEBC0]",
+  novo: "bg-[var(--adm-aviso-fundo)] text-[var(--adm-aviso-texto)] ring-amber-200",
+  conversando: "bg-[var(--adm-suave-verde)] text-[var(--adm-verde-texto)] ring-[var(--adm-borda)]",
+  pagou: "bg-[var(--adm-suave-verde)] text-[var(--adm-verde-texto)] ring-[var(--adm-borda)]",
+  ativado: "bg-[var(--adm-suave-verde)] text-[var(--adm-lima-texto)] ring-[var(--adm-borda)]",
 };
 const CONTATO_STATUS_STYLE: Record<string, string> = {
-  comprou: "bg-[#E7F6F0] text-[#0AA676] ring-[#BDE8D2]",
-  nao_comprou: "bg-red-50 text-red-700 ring-red-200",
-  sem_classificacao: "bg-[#EDF3F2] text-[#40636C] ring-[#DCE8E6]",
+  comprou: "bg-[var(--adm-suave-verde)] text-[var(--adm-verde-texto)] ring-[var(--adm-borda)]",
+  nao_comprou: "bg-[var(--adm-erro-fundo)] text-[var(--adm-erro-texto)] ring-red-200",
+  sem_classificacao: "bg-[var(--adm-suave)] text-[var(--adm-texto-2)] ring-[var(--adm-borda)]",
 };
 const PERIODS: Array<{ id: Period; label: string }> = [
   { id: "hoje", label: "Hoje" },
@@ -211,14 +213,14 @@ function formatDate(iso: string) {
 }
 
 const cardClass =
-  "rounded-3xl border border-[#E4EEEC] bg-white shadow-[0_10px_36px_rgba(6,51,68,0.06)]";
+  "rounded-3xl border border-[var(--adm-borda)] bg-[var(--adm-card)] shadow-[0_10px_36px_var(--adm-sombra)]";
 const inputClass =
-  "min-h-11 w-full rounded-2xl border border-[#DCE8E6] bg-white px-3.5 py-2.5 text-sm text-[#063344] outline-none placeholder:text-[#93A9AE] focus:border-[#0AA676] focus:ring-4 focus:ring-[#0AA676]/10";
-const labelClass = "block text-xs font-semibold uppercase tracking-[0.12em] text-[#6E8A90]";
+  "min-h-11 w-full rounded-2xl border border-[var(--adm-borda)] bg-[var(--adm-card)] px-3.5 py-2.5 text-sm text-[var(--adm-texto)] outline-none placeholder:text-[var(--adm-texto-4)] focus:border-[#0AA676] focus:ring-4 focus:ring-[#0AA676]/10";
+const labelClass = "block text-xs font-semibold uppercase tracking-[0.12em] text-[var(--adm-texto-3)]";
 const primaryBtn =
   "bg-gradient-to-r from-[#029078] to-[#0AA676] text-white shadow-[0_12px_28px_rgba(10,166,118,0.28)] transition hover:brightness-105 disabled:opacity-60";
 const chipIdle =
-  "border border-[#E0EBE9] bg-white text-[#40636C] transition hover:border-[#BFE3DA]";
+  "border border-[var(--adm-borda)] bg-[var(--adm-card)] text-[var(--adm-texto-2)] transition hover:border-[var(--adm-borda)]";
 
 // Logo oficial enviada por Gabriel (mesmo arquivo usado na home e no favicon).
 const VANTTA_LOGO_URL = `${SUPABASE_URL}/storage/v1/object/public/site-assets/vantta-logo.jpg`;
@@ -232,12 +234,51 @@ function VanttaLogo({ className = "h-11 w-11" }: { className?: string }) {
       height={56}
       loading="eager"
       decoding="async"
-      className={`${className} shrink-0 rounded-2xl bg-white object-contain ring-1 ring-[#E4EEEC]`}
+      className={`${className} shrink-0 rounded-2xl bg-[var(--adm-card)] object-contain ring-1 ring-[var(--adm-borda)]`}
     />
   );
 }
 
+type AdmTema = "claro" | "escuro";
+const TEMA_KEY = "vantta-adm-tema";
+
+function useAdmTema(): [AdmTema, () => void] {
+  const [tema, setTema] = useState<AdmTema>("claro");
+  useEffect(() => {
+    try {
+      const salvo = window.localStorage.getItem(TEMA_KEY);
+      if (salvo === "escuro" || salvo === "claro") setTema(salvo);
+      else if (window.matchMedia("(prefers-color-scheme: dark)").matches) setTema("escuro");
+    } catch { /* sem persistência, segue claro */ }
+  }, []);
+  const alternar = useCallback(() => {
+    setTema((atual) => {
+      const proximo: AdmTema = atual === "claro" ? "escuro" : "claro";
+      try { window.localStorage.setItem(TEMA_KEY, proximo); } catch { /* ignora */ }
+      return proximo;
+    });
+  }, []);
+  return [tema, alternar];
+}
+
+function TemaToggle({ tema, onToggle }: { tema: AdmTema; onToggle: () => void }) {
+  const escuro = tema === "escuro";
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={escuro ? "Usar modo claro" : "Usar modo escuro"}
+      aria-pressed={escuro}
+      title={escuro ? "Modo claro" : "Modo escuro"}
+      className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-[var(--adm-borda)] bg-[var(--adm-card)] text-[var(--adm-texto)] transition hover:border-[#0AA676]"
+    >
+      {escuro ? <Sun size={18} /> : <Moon size={18} />}
+    </button>
+  );
+}
+
 function Page() {
+  const [tema, alternarTema] = useAdmTema();
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [step, setStep] = useState<"email" | "code">("email");
@@ -923,26 +964,27 @@ function Page() {
 
   if (checking) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F7FAF9] px-4 text-[#063344]">
-        <p className="text-sm text-[#6E8A90]">Carregando painel…</p>
+      <main data-tema={tema} className="adm-tema flex min-h-screen items-center justify-center bg-[var(--adm-fundo)] px-4 text-[var(--adm-texto)]">
+        <p className="text-sm text-[var(--adm-texto-3)]">Carregando painel…</p>
       </main>
     );
   }
 
   if (!session) {
     return (
-      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F7FAF9] px-4 py-10 text-[#063344]">
+      <main data-tema={tema} className="adm-tema relative flex min-h-screen items-center justify-center overflow-hidden bg-[var(--adm-fundo)] px-4 py-10 text-[var(--adm-texto)]">
         <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#8AC038]/15 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-[#029078]/10 blur-3xl" />
+        <div className="absolute right-4 top-4"><TemaToggle tema={tema} onToggle={alternarTema} /></div>
         <form onSubmit={handleAuth} className={`relative w-full max-w-sm p-6 sm:p-7 ${cardClass}`}>
           <div className="flex items-center gap-3">
             <VanttaLogo className="h-16 w-16" />
             <div>
               <h1 className="text-xl font-bold leading-tight">Painel Vantta</h1>
-              <p className="text-xs uppercase tracking-[0.18em] text-[#029078]">Clube · ADM</p>
+              <p className="text-xs uppercase tracking-[0.18em] text-[var(--adm-verde-texto)]">Clube · ADM</p>
             </div>
           </div>
-          <p className="mt-5 text-sm leading-relaxed text-[#40636C]">
+          <p className="mt-5 text-sm leading-relaxed text-[var(--adm-texto-2)]">
             {step === "email"
               ? "Receba um código no e-mail para entrar. Sem link, sem senha."
               : "Digite o código que chegou no seu e-mail."}
@@ -978,8 +1020,8 @@ function Page() {
               />
             </>
           )}
-          {authError && <p className="mt-3 text-sm font-medium text-red-600">{authError}</p>}
-          {authNotice && <p className="mt-3 text-sm font-medium text-[#029078]">{authNotice}</p>}
+          {authError && <p className="mt-3 text-sm font-medium text-[var(--adm-erro-texto)]">{authError}</p>}
+          {authNotice && <p className="mt-3 text-sm font-medium text-[var(--adm-verde-texto)]">{authNotice}</p>}
           <button
             type="submit"
             disabled={busy}
@@ -996,7 +1038,7 @@ function Page() {
                 setAuthError("");
                 setAuthNotice("");
               }}
-              className="mt-3 min-h-11 w-full text-center text-sm font-semibold text-[#029078]"
+              className="mt-3 min-h-11 w-full text-center text-sm font-semibold text-[var(--adm-verde-texto)]"
             >
               Não chegou? Enviar código de novo
             </button>
@@ -1012,24 +1054,25 @@ function Page() {
   const activeGateway = gateways.find((g) => g.ativo && g.status === "online");
 
   return (
-    <main className="min-h-screen bg-[#F7FAF9] text-[#063344]">
-      <header className="sticky top-0 z-30 border-b border-[#E4EEEC] bg-white/90 backdrop-blur-xl">
+    <main data-tema={tema} className="adm-tema min-h-screen bg-[var(--adm-fundo)] text-[var(--adm-texto)]">
+      <header className="sticky top-0 z-30 border-b border-[var(--adm-borda)] bg-[var(--adm-header)] backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <VanttaLogo className="h-11 w-11" />
             <div className="min-w-0">
               <h1 className="truncate text-base font-bold leading-tight sm:text-lg">
-                Painel <span className="text-[#029078]">Vantta</span>
+                Painel <span className="text-[var(--adm-verde-texto)]">Vantta</span>
               </h1>
-              <p className="truncate text-xs text-[#6E8A90]">{session.email}</p>
+              <p className="truncate text-xs text-[var(--adm-texto-3)]">{session.email}</p>
             </div>
           </div>
           <div className="flex shrink-0 gap-2">
+            <TemaToggle tema={tema} onToggle={alternarTema} />
             <button
               type="button"
               aria-label="Atualizar"
               onClick={() => void loadRows(session.access_token)}
-              className="grid h-11 w-11 place-items-center rounded-2xl border border-[#E0EBE9] bg-white text-[#063344]"
+              className="grid h-11 w-11 place-items-center rounded-2xl border border-[var(--adm-borda)] bg-[var(--adm-card)] text-[var(--adm-texto)]"
             >
               <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
             </button>
@@ -1037,7 +1080,7 @@ function Page() {
               type="button"
               aria-label="Sair"
               onClick={logout}
-              className="grid h-11 w-11 place-items-center rounded-2xl bg-[#063344] text-white"
+              className="grid h-11 w-11 place-items-center rounded-2xl bg-[var(--adm-forte)] text-white"
             >
               <LogOut size={18} />
             </button>
@@ -1047,12 +1090,12 @@ function Page() {
 
       <div className="mx-auto w-full max-w-5xl px-4 pb-32 pt-5 sm:px-6 sm:pt-7">
         {loadError && (
-          <p className="mb-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <p className="mb-4 rounded-2xl border border-[var(--adm-erro-borda)] bg-[var(--adm-erro-fundo)] p-4 text-sm text-[var(--adm-erro-texto)]">
             {loadError}
           </p>
         )}
         {loading && rows.length === 0 && (
-          <p className="mb-4 text-sm text-[#6E8A90]">Carregando dados…</p>
+          <p className="mb-4 text-sm text-[var(--adm-texto-3)]">Carregando dados…</p>
         )}
 
         {tab === "resumo" && (
@@ -1064,7 +1107,7 @@ function Page() {
                   type="button"
                   onClick={() => setPeriod(p.id)}
                   className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-bold ${
-                    period === p.id ? "bg-[#063344] text-white" : chipIdle
+                    period === p.id ? "bg-[var(--adm-forte)] text-white" : chipIdle
                   }`}
                 >
                   {p.label}
@@ -1085,7 +1128,7 @@ function Page() {
                 ticket médio {brl(metrics.ticketMedio)}
               </p>
               {metrics.vendas === 0 && (
-                <p className="relative mt-4 rounded-2xl bg-white/10 p-3 text-sm text-white/90">
+                <p className="relative mt-4 rounded-2xl bg-[var(--adm-card)]/10 p-3 text-sm text-white/90">
                   Sem venda confirmada no período.
                 </p>
               )}
@@ -1105,13 +1148,13 @@ function Page() {
               <div className="flex items-end justify-between gap-3">
                 <div>
                   <h2 className="font-bold">Wellhub × TotalPass</h2>
-                  <p className="text-xs text-[#6E8A90]">Vendas confirmadas</p>
+                  <p className="text-xs text-[var(--adm-texto-3)]">Vendas confirmadas</p>
                 </div>
                 <p className="text-sm font-bold tabular-nums">{platformTotal} vendas</p>
               </div>
-              <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-[#EDF3F2]">
+              <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-[var(--adm-suave)]">
                 <div
-                  className="bg-[#063344]"
+                  className="bg-[var(--adm-forte)]"
                   style={{
                     width: platformTotal
                       ? `${((wellhub?.total ?? 0) / platformTotal) * 100}%`
@@ -1122,7 +1165,7 @@ function Page() {
               </div>
               <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
                 <p>
-                  <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-[#063344]" />
+                  <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-[var(--adm-forte)]" />
                   Wellhub
                   <strong className="block tabular-nums">
                     {wellhub?.total ?? 0} vendas
@@ -1159,7 +1202,7 @@ function Page() {
             <div className="flex items-end justify-between gap-3">
               <div>
                 <h2 className="text-2xl font-black">Cadastros</h2>
-                <p className="text-sm text-[#6E8A90]">Novo → conversando → pagou → ativado</p>
+                <p className="text-sm text-[var(--adm-texto-3)]">Novo → conversando → pagou → ativado</p>
               </div>
               <button
                 type="button"
@@ -1173,7 +1216,7 @@ function Page() {
             <div className="relative mt-4">
               <Search
                 size={18}
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#93A9AE]"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--adm-texto-4)]"
               />
               <input
                 type="search"
@@ -1191,7 +1234,7 @@ function Page() {
                   type="button"
                   onClick={() => setFilter(s)}
                   className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-bold ${
-                    filter === s ? "bg-[#063344] text-white" : chipIdle
+                    filter === s ? "bg-[var(--adm-forte)] text-white" : chipIdle
                   }`}
                 >
                   {s === "todos" ? "Todos" : STATUS_LABEL[s]} · {counts[s] ?? 0}
@@ -1199,12 +1242,12 @@ function Page() {
               ))}
             </div>
 
-            <p className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
+            <p className="mt-3 rounded-2xl border border-[var(--adm-aviso-borda)] bg-[var(--adm-aviso-fundo)] p-3 text-xs leading-relaxed text-[var(--adm-aviso-texto)]">
               Pagou só com confirmação da gateway ou sua. Conta primeiro somente TotalPass.
             </p>
 
             {!loading && rows.length === 0 && (
-              <p className={`${cardClass} mt-4 p-5 text-sm text-[#40636C]`}>
+              <p className={`${cardClass} mt-4 p-5 text-sm text-[var(--adm-texto-2)]`}>
                 Nenhum cadastro visível ainda.
               </p>
             )}
@@ -1223,42 +1266,42 @@ function Page() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h3 className="truncate font-bold">{r.nome || "Sem nome"}</h3>
-                        <p className="mt-1 text-xs text-[#6E8A90]">
+                        <p className="mt-1 text-xs text-[var(--adm-texto-3)]">
                           {formatDate(r.created_at)}
                           {uf ? ` · ${uf}` : ""}
                           {region ? ` · ${region}` : ""}
                         </p>
                       </div>
                       <span
-                        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-black ring-1 ${STATUS_STYLE[status] ?? "bg-[#EDF3F2] text-[#063344] ring-[#DCE8E6]"}`}
+                        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-black ring-1 ${STATUS_STYLE[status] ?? "bg-[var(--adm-suave)] text-[var(--adm-texto)] ring-[var(--adm-borda)]"}`}
                       >
                         {STATUS_LABEL[status] ?? status}
                       </span>
                     </div>
 
                     <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
-                      <span className="rounded-full bg-[#EDF3F2] px-2.5 py-1 text-[#40636C]">
+                      <span className="rounded-full bg-[var(--adm-suave)] px-2.5 py-1 text-[var(--adm-texto-2)]">
                         {r.plataforma || "—"}
                       </span>
-                      <span className="rounded-full bg-[#EDF3F2] px-2.5 py-1 text-[#40636C]">
+                      <span className="rounded-full bg-[var(--adm-suave)] px-2.5 py-1 text-[var(--adm-texto-2)]">
                         {r.plano || "—"}
                       </span>
-                      <span className="rounded-full bg-[#E7F6F0] px-2.5 py-1 text-[#029078]">
+                      <span className="rounded-full bg-[var(--adm-suave-verde)] px-2.5 py-1 text-[var(--adm-verde-texto)]">
                         {brl(parsePreco(r.preco))}
                       </span>
                       {r.gateway && (
-                        <span className="rounded-full bg-[#EDF3F2] px-2.5 py-1 text-[#40636C]">
+                        <span className="rounded-full bg-[var(--adm-suave)] px-2.5 py-1 text-[var(--adm-texto-2)]">
                           {r.gateway}
                         </span>
                       )}
                     </div>
 
-                    <p className="mt-3 break-all text-sm text-[#40636C]">
+                    <p className="mt-3 break-all text-sm text-[var(--adm-texto-2)]">
                       {r.email || "Sem e-mail"}
                       {r.telefone ? ` · ${r.telefone}` : ""}
                     </p>
-                    <details className="mt-3 rounded-2xl bg-[#F7FAF9] p-3 text-sm text-[#40636C]">
-                      <summary className="min-h-8 cursor-pointer text-xs font-bold uppercase tracking-wide text-[#6E8A90]">
+                    <details className="mt-3 rounded-2xl bg-[var(--adm-fundo)] p-3 text-sm text-[var(--adm-texto-2)]">
+                      <summary className="min-h-8 cursor-pointer text-xs font-bold uppercase tracking-wide text-[var(--adm-texto-3)]">
                         Dados do cadastro
                       </summary>
                       <div className="mt-2 grid gap-2">
@@ -1267,7 +1310,7 @@ function Page() {
                         {r.cpf && (
                           <button
                             type="button"
-                            className="ml-1 inline-flex min-h-8 items-center gap-1 font-bold text-[#029078]"
+                            className="ml-1 inline-flex min-h-8 items-center gap-1 font-bold text-[var(--adm-verde-texto)]"
                             onClick={() => setRevealed((p) => ({ ...p, [r.id]: !p[r.id] }))}
                           >
                             {revealed[r.id] ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -1293,7 +1336,7 @@ function Page() {
                         value={status}
                         disabled={updating === r.id}
                         onChange={(e) => void changeStatus(r, e.target.value as Status)}
-                        className="min-h-11 w-full rounded-2xl border border-[#DCE8E6] bg-white px-3 text-sm font-bold text-[#063344] outline-none focus:border-[#0AA676]"
+                        className="min-h-11 w-full rounded-2xl border border-[var(--adm-borda)] bg-[var(--adm-card)] px-3 text-sm font-bold text-[var(--adm-texto)] outline-none focus:border-[#0AA676]"
                       >
                         {STATUSES.map((s) => (
                           <option key={s} value={s}>
@@ -1318,7 +1361,7 @@ function Page() {
                         <a
                           href={`mailto:${r.email}`}
                           aria-label="Enviar e-mail"
-                          className="grid h-11 w-11 place-items-center rounded-2xl border border-[#E0EBE9] bg-white text-[#063344]"
+                          className="grid h-11 w-11 place-items-center rounded-2xl border border-[var(--adm-borda)] bg-[var(--adm-card)] text-[var(--adm-texto)]"
                         >
                           <Mail size={19} />
                         </a>
@@ -1327,7 +1370,7 @@ function Page() {
                       )}
                     </div>
                     {updating === r.id && (
-                      <p className="mt-2 text-xs text-[#6E8A90]">Salvando status…</p>
+                      <p className="mt-2 text-xs text-[var(--adm-texto-3)]">Salvando status…</p>
                     )}
                   </article>
                 );
@@ -1335,7 +1378,7 @@ function Page() {
             </div>
 
             {!loading && rows.length > 0 && visible.length === 0 && (
-              <p className="mt-5 text-sm text-[#6E8A90]">Nada encontrado nesse filtro/busca.</p>
+              <p className="mt-5 text-sm text-[var(--adm-texto-3)]">Nada encontrado nesse filtro/busca.</p>
             )}
           </section>
         )}
@@ -1345,7 +1388,7 @@ function Page() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-2xl font-black">Contatos</h2>
-                <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#6E8A90]">
+                <p className="mt-1 max-w-xl text-sm leading-relaxed text-[var(--adm-texto-3)]">
                   Quem comprou, quem não comprou e de onde vem cada número.
                 </p>
               </div>
@@ -1359,19 +1402,19 @@ function Page() {
             </div>
 
             {contatosSetupNeeded && (
-              <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-800">
+              <p className="mt-4 rounded-2xl border border-[var(--adm-aviso-borda)] bg-[var(--adm-aviso-fundo)] p-4 text-sm leading-relaxed text-[var(--adm-aviso-texto)]">
                 Tabela de contatos ainda não criada no banco. Rode o SQL{" "}
                 <code className="font-bold">supabase/painel-adm-contatos.sql</code> no Supabase
                 para liberar esta aba.
               </p>
             )}
             {contatoError && (
-              <p className="mt-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+              <p className="mt-3 rounded-2xl border border-[var(--adm-erro-borda)] bg-[var(--adm-erro-fundo)] p-4 text-sm text-[var(--adm-erro-texto)]">
                 {contatoError}
               </p>
             )}
             {contatoNotice && (
-              <p className="mt-3 rounded-2xl border border-[#BDE8D2] bg-[#E7F6F0] p-4 text-sm text-[#029078]">
+              <p className="mt-3 rounded-2xl border border-[var(--adm-borda)] bg-[var(--adm-suave-verde)] p-4 text-sm text-[var(--adm-verde-texto)]">
                 {contatoNotice}
               </p>
             )}
@@ -1379,7 +1422,7 @@ function Page() {
             <div className="relative mt-4">
               <Search
                 size={18}
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#93A9AE]"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--adm-texto-4)]"
               />
               <input
                 type="search"
@@ -1397,7 +1440,7 @@ function Page() {
                   type="button"
                   onClick={() => setContatoFilter(s)}
                   className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-bold ${
-                    contatoFilter === s ? "bg-[#063344] text-white" : chipIdle
+                    contatoFilter === s ? "bg-[var(--adm-forte)] text-white" : chipIdle
                   }`}
                 >
                   {s === "todos" ? "Todos" : CONTATO_STATUS_LABEL[s as ContatoStatus]} ·{" "}
@@ -1427,13 +1470,13 @@ function Page() {
               <details className={`${cardClass} mt-4 p-5`}>
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-bold">
                   Região pelo DDD
-                  <span className="text-sm font-semibold text-[#029078]">
+                  <span className="text-sm font-semibold text-[var(--adm-verde-texto)]">
                     {regionRanking[0]
                       ? `${regionRanking[0].label} · ${regionRanking[0].pct}%`
                       : ""}
                   </span>
                 </summary>
-                <p className="text-xs text-[#6E8A90]">
+                <p className="text-xs text-[var(--adm-texto-3)]">
                   Base para mirar tráfego pago onde já existe demanda.
                 </p>
                 <div className="mt-4 grid gap-4">
@@ -1448,12 +1491,12 @@ function Page() {
                     >
                       <span className="flex items-baseline justify-between gap-3 text-sm">
                         <span className="min-w-0 truncate font-semibold">{item.label}</span>
-                        <span className="shrink-0 tabular-nums text-[#40636C]">
+                        <span className="shrink-0 tabular-nums text-[var(--adm-texto-2)]">
                           {item.total} contatos · {item.pct}% · {item.comprou} compraram (
                           {item.conversao}%)
                         </span>
                       </span>
-                      <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-[#EDF3F2]">
+                      <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-[var(--adm-suave)]">
                         <span
                           className="block h-full rounded-full bg-gradient-to-r from-[#029078] via-[#0AA676] to-[#8AC038]"
                           style={{
@@ -1471,7 +1514,7 @@ function Page() {
                         key={d.ddd}
                         type="button"
                         onClick={() => setContatoSearch(`ddd ${d.ddd}`)}
-                        className="min-h-9 rounded-full bg-[#EDF3F2] px-3 text-xs font-bold text-[#40636C]"
+                        className="min-h-9 rounded-full bg-[var(--adm-suave)] px-3 text-xs font-bold text-[var(--adm-texto-2)]"
                       >
                         DDD {d.ddd} · {d.uf} · {d.total}
                         {d.comprou > 0 ? ` · ${d.comprou} compraram` : ""}
@@ -1492,7 +1535,7 @@ function Page() {
                     type="button"
                     aria-label="Fechar formulário"
                     onClick={() => setContatoForm(null)}
-                    className="grid h-11 w-11 place-items-center rounded-2xl border border-[#E0EBE9] bg-white text-[#063344]"
+                    className="grid h-11 w-11 place-items-center rounded-2xl border border-[var(--adm-borda)] bg-[var(--adm-card)] text-[var(--adm-texto)]"
                   >
                     <X size={18} />
                   </button>
@@ -1572,7 +1615,7 @@ function Page() {
             )}
 
             {!contatosSetupNeeded && contatos.length === 0 && !contatoForm && (
-              <p className={`${cardClass} mt-4 p-5 text-sm text-[#40636C]`}>
+              <p className={`${cardClass} mt-4 p-5 text-sm text-[var(--adm-texto-2)]`}>
                 Nenhum contato salvo ainda. Toque em Novo para adicionar o primeiro.
               </p>
             )}
@@ -1589,7 +1632,7 @@ function Page() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h3 className="truncate font-bold">{c.nome || "Sem nome"}</h3>
-                        <p className="mt-1 text-sm tabular-nums text-[#40636C]">
+                        <p className="mt-1 text-sm tabular-nums text-[var(--adm-texto-2)]">
                           {formatPhone(c.telefone)}
                         </p>
                       </div>
@@ -1601,7 +1644,7 @@ function Page() {
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
                       {ddd && (
-                        <span className="rounded-full bg-[#EDF3F2] px-2.5 py-1 text-[#40636C]">
+                        <span className="rounded-full bg-[var(--adm-suave)] px-2.5 py-1 text-[var(--adm-texto-2)]">
                           DDD {ddd}
                           {uf ? ` · ${uf}` : ""}
                           {region ? ` · ${region}` : ""}
@@ -1609,7 +1652,7 @@ function Page() {
                       )}
                     </div>
                     {c.observacao && (
-                      <p className="mt-3 text-sm leading-relaxed text-[#40636C]">{c.observacao}</p>
+                      <p className="mt-3 text-sm leading-relaxed text-[var(--adm-texto-2)]">{c.observacao}</p>
                     )}
                     <div className="mt-4 grid grid-cols-[1fr_auto_auto_auto] items-center gap-2">
                       <label className="sr-only" htmlFor={`contato-status-${c.id}`}>
@@ -1622,7 +1665,7 @@ function Page() {
                         onChange={(e) =>
                           void changeContatoStatus(c, e.target.value as ContatoStatus)
                         }
-                        className="min-h-11 w-full rounded-2xl border border-[#DCE8E6] bg-white px-3 text-sm font-bold text-[#063344] outline-none focus:border-[#0AA676]"
+                        className="min-h-11 w-full rounded-2xl border border-[var(--adm-borda)] bg-[var(--adm-card)] px-3 text-sm font-bold text-[var(--adm-texto)] outline-none focus:border-[#0AA676]"
                       >
                         {CONTATO_STATUSES.map((s) => (
                           <option key={s} value={s}>
@@ -1652,7 +1695,7 @@ function Page() {
                             observacao: c.observacao ?? "",
                           })
                         }
-                        className="grid h-11 w-11 place-items-center rounded-2xl border border-[#E0EBE9] bg-white text-[#063344]"
+                        className="grid h-11 w-11 place-items-center rounded-2xl border border-[var(--adm-borda)] bg-[var(--adm-card)] text-[var(--adm-texto)]"
                       >
                         <Pencil size={17} />
                       </button>
@@ -1661,13 +1704,13 @@ function Page() {
                         aria-label="Excluir contato"
                         disabled={contatoBusy}
                         onClick={() => void deleteContato(c)}
-                        className="grid h-11 w-11 place-items-center rounded-2xl border border-red-200 bg-red-50 text-red-700 disabled:opacity-50"
+                        className="grid h-11 w-11 place-items-center rounded-2xl border border-[var(--adm-erro-borda)] bg-[var(--adm-erro-fundo)] text-[var(--adm-erro-texto)] disabled:opacity-50"
                       >
                         <Trash2 size={17} />
                       </button>
                     </div>
                     {updatingContato === c.id && (
-                      <p className="mt-2 text-xs text-[#6E8A90]">Salvando status…</p>
+                      <p className="mt-2 text-xs text-[var(--adm-texto-3)]">Salvando status…</p>
                     )}
                   </article>
                 );
@@ -1675,7 +1718,7 @@ function Page() {
             </div>
 
             {contatos.length > 0 && visibleContatos.length === 0 && (
-              <p className="mt-5 text-sm text-[#6E8A90]">Nada encontrado nesse filtro/busca.</p>
+              <p className="mt-5 text-sm text-[var(--adm-texto-3)]">Nada encontrado nesse filtro/busca.</p>
             )}
           </section>
         )}
@@ -1685,7 +1728,7 @@ function Page() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-2xl font-black">Gateways</h2>
-                <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#6E8A90]">
+                <p className="mt-1 max-w-xl text-sm leading-relaxed text-[var(--adm-texto-3)]">
                   A primeira ativa e online recebe o checkout. Caiu? Marque offline e a próxima
                   assume.
                 </p>
@@ -1701,27 +1744,27 @@ function Page() {
               </button>
             </div>
 
-            <div className={`${cardClass} mt-4 p-4 text-sm leading-relaxed text-[#40636C]`}>
+            <div className={`${cardClass} mt-4 p-4 text-sm leading-relaxed text-[var(--adm-texto-2)]`}>
               Em uso agora:{" "}
-              <strong className="text-[#063344]">
+              <strong className="text-[var(--adm-texto)]">
                 {activeGateway ? activeGateway.nome : "fallback Cakto fixo do site"}
               </strong>
               . Chave secreta de gateway não entra aqui — só link público de checkout.
             </div>
 
             {gatewaySetupNeeded && (
-              <p className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-800">
+              <p className="mt-3 rounded-2xl border border-[var(--adm-aviso-borda)] bg-[var(--adm-aviso-fundo)] p-4 text-sm leading-relaxed text-[var(--adm-aviso-texto)]">
                 Tabela de gateways ainda não criada no banco. O checkout segue no fallback Cakto até
                 o SQL do painel v2 ser aplicado.
               </p>
             )}
             {gatewayError && (
-              <p className="mt-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+              <p className="mt-3 rounded-2xl border border-[var(--adm-erro-borda)] bg-[var(--adm-erro-fundo)] p-4 text-sm text-[var(--adm-erro-texto)]">
                 {gatewayError}
               </p>
             )}
             {gatewayNotice && (
-              <p className="mt-3 rounded-2xl border border-[#BDE8D2] bg-[#E7F6F0] p-4 text-sm text-[#029078]">
+              <p className="mt-3 rounded-2xl border border-[var(--adm-borda)] bg-[var(--adm-suave-verde)] p-4 text-sm text-[var(--adm-verde-texto)]">
                 {gatewayNotice}
               </p>
             )}
@@ -1736,7 +1779,7 @@ function Page() {
                     type="button"
                     aria-label="Fechar formulário"
                     onClick={() => setGatewayForm(null)}
-                    className="grid h-11 w-11 place-items-center rounded-2xl border border-[#E0EBE9] bg-white text-[#063344]"
+                    className="grid h-11 w-11 place-items-center rounded-2xl border border-[var(--adm-borda)] bg-[var(--adm-card)] text-[var(--adm-texto)]"
                   >
                     <X size={18} />
                   </button>
@@ -1825,7 +1868,7 @@ function Page() {
                     </Field>
                   </div>
                 )}
-                <label className="mt-4 flex min-h-11 items-center justify-between rounded-2xl bg-[#F7FAF9] px-4 text-sm font-bold">
+                <label className="mt-4 flex min-h-11 items-center justify-between rounded-2xl bg-[var(--adm-fundo)] px-4 text-sm font-bold">
                   Gateway ativa
                   <input
                     type="checkbox"
@@ -1839,7 +1882,7 @@ function Page() {
                   {PLAN_NAMES.map((plan) => (
                     <div key={plan} className="grid grid-cols-[1fr_auto] gap-2">
                       <label className="min-w-0">
-                        <span className="mb-1 block text-xs font-semibold text-[#6E8A90]">
+                        <span className="mb-1 block text-xs font-semibold text-[var(--adm-texto-3)]">
                           {plan}
                         </span>
                         <input
@@ -1862,7 +1905,7 @@ function Page() {
                           target="_blank"
                           rel="noreferrer"
                           aria-label={`Testar link ${plan}`}
-                          className="mt-5 grid h-11 w-11 place-items-center rounded-2xl border border-[#E0EBE9] bg-white text-[#063344]"
+                          className="mt-5 grid h-11 w-11 place-items-center rounded-2xl border border-[var(--adm-borda)] bg-[var(--adm-card)] text-[var(--adm-texto)]"
                         >
                           <ExternalLink size={17} />
                         </a>
@@ -1901,8 +1944,8 @@ function Page() {
                   gw.ativo && gw.status === "online"
                     ? "bg-[#0AA676]"
                     : gw.status === "manutencao"
-                      ? "bg-amber-500"
-                      : "bg-red-500";
+                      ? "bg-[var(--adm-aviso-fundo)]0"
+                      : "bg-[var(--adm-erro-fundo)]0";
                 return (
                   <article key={gw.id} className={`${cardClass} p-4 sm:p-5`}>
                     <div className="flex items-start justify-between gap-3">
@@ -1916,14 +1959,14 @@ function Page() {
                             </span>
                           )}
                         </div>
-                        <p className="mt-1 text-xs text-[#6E8A90]">
+                        <p className="mt-1 text-xs text-[var(--adm-texto-3)]">
                           Prioridade {gw.prioridade} · {gw.provedor} · taxa{" "}
                           {brl(Number(gw.taxa) || 0)} · {gw.ativo ? gw.status : "desativada"}
                         </p>
                         {gw.observacao && (
-                          <p className="mt-2 text-sm text-[#40636C]">{gw.observacao}</p>
+                          <p className="mt-2 text-sm text-[var(--adm-texto-2)]">{gw.observacao}</p>
                         )}
-                        <p className="mt-2 text-xs text-[#93A9AE]">
+                        <p className="mt-2 text-xs text-[var(--adm-texto-4)]">
                           Links: {PLAN_NAMES.filter((p) => gw.links?.[p]).join(", ") || "nenhum"}
                         </p>
                       </div>
@@ -1933,7 +1976,7 @@ function Page() {
                           aria-label="Subir prioridade"
                           disabled={index === 0 || gatewayBusy}
                           onClick={() => void moveGateway(index, -1)}
-                          className="grid h-10 w-10 place-items-center rounded-xl border border-[#E0EBE9] bg-white text-[#063344] disabled:opacity-30"
+                          className="grid h-10 w-10 place-items-center rounded-xl border border-[var(--adm-borda)] bg-[var(--adm-card)] text-[var(--adm-texto)] disabled:opacity-30"
                         >
                           <ChevronUp size={17} />
                         </button>
@@ -1942,7 +1985,7 @@ function Page() {
                           aria-label="Descer prioridade"
                           disabled={index === gateways.length - 1 || gatewayBusy}
                           onClick={() => void moveGateway(index, 1)}
-                          className="grid h-10 w-10 place-items-center rounded-xl border border-[#E0EBE9] bg-white text-[#063344] disabled:opacity-30"
+                          className="grid h-10 w-10 place-items-center rounded-xl border border-[var(--adm-borda)] bg-[var(--adm-card)] text-[var(--adm-texto)] disabled:opacity-30"
                         >
                           <ChevronDown size={17} />
                         </button>
@@ -1961,7 +2004,7 @@ function Page() {
                               : undefined,
                           )
                         }
-                        className="min-h-11 rounded-2xl border border-[#E0EBE9] bg-white px-2 text-sm font-bold text-[#063344] disabled:opacity-50"
+                        className="min-h-11 rounded-2xl border border-[var(--adm-borda)] bg-[var(--adm-card)] px-2 text-sm font-bold text-[var(--adm-texto)] disabled:opacity-50"
                       >
                         {gw.ativo ? "Desativar" : "Ativar"}
                       </button>
@@ -1988,7 +2031,7 @@ function Page() {
                             ),
                           })
                         }
-                        className="flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-[#E0EBE9] bg-white px-2 text-sm font-bold text-[#063344]"
+                        className="flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-[var(--adm-borda)] bg-[var(--adm-card)] px-2 text-sm font-bold text-[var(--adm-texto)]"
                       >
                         <Pencil size={15} /> Editar
                       </button>
@@ -1996,7 +2039,7 @@ function Page() {
                         type="button"
                         disabled={gatewayBusy}
                         onClick={() => void deleteGateway(gw)}
-                        className="flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-red-200 bg-red-50 px-2 text-sm font-bold text-red-700 disabled:opacity-50"
+                        className="flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-[var(--adm-erro-borda)] bg-[var(--adm-erro-fundo)] px-2 text-sm font-bold text-[var(--adm-erro-texto)] disabled:opacity-50"
                       >
                         <Trash2 size={15} /> Excluir
                       </button>
@@ -2005,7 +2048,7 @@ function Page() {
                 );
               })}
               {!gatewaySetupNeeded && gateways.length === 0 && (
-                <p className={`${cardClass} p-5 text-sm text-[#40636C]`}>
+                <p className={`${cardClass} p-5 text-sm text-[var(--adm-texto-2)]`}>
                   Nenhuma gateway cadastrada. O checkout usa o fallback Cakto fixo.
                 </p>
               )}
@@ -2018,15 +2061,15 @@ function Page() {
             <div className="flex items-end justify-between gap-3">
               <div>
                 <h2 className="text-2xl font-black">Jarvis</h2>
-                <p className="text-sm text-[#6E8A90]">Pede aqui. Ele executa e responde aqui.</p>
+                <p className="text-sm text-[var(--adm-texto-3)]">Pede aqui. Ele executa e responde aqui.</p>
               </div>
-              <span className="rounded-full bg-[#E7F6F0] px-3 py-1.5 text-xs font-black text-[#029078]">
+              <span className="rounded-full bg-[var(--adm-suave-verde)] px-3 py-1.5 text-xs font-black text-[var(--adm-verde-texto)]">
                 {jarvisMensagens.filter((m) => m.status !== "pronto").length} na fila
               </span>
             </div>
 
             {jarvisSetupNeeded && (
-              <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+              <p className="mt-4 rounded-2xl border border-[var(--adm-aviso-borda)] bg-[var(--adm-aviso-fundo)] p-4 text-sm text-[var(--adm-aviso-texto)]">
                 Tabela do Jarvis ainda não criada no banco. Roda o SQL do Jarvis para ativar.
               </p>
             )}
@@ -2034,26 +2077,26 @@ function Page() {
             <div className="mt-4 grid gap-3">
               {jarvisMensagens.length === 0 && !jarvisSetupNeeded && (
                 <div className={`${cardClass} p-5 text-center`}>
-                  <Sparkles className="mx-auto text-[#029078]" size={28} />
+                  <Sparkles className="mx-auto text-[var(--adm-verde-texto)]" size={28} />
                   <p className="mt-3 font-bold">Nenhum pedido ainda</p>
-                  <p className="mt-1 text-sm text-[#6E8A90]">Ex.: “confere o checkout” ou “corrige essa falha”.</p>
+                  <p className="mt-1 text-sm text-[var(--adm-texto-3)]">Ex.: “confere o checkout” ou “corrige essa falha”.</p>
                 </div>
               )}
               {jarvisMensagens.map((m) => (
                 <article key={m.id} className={`${cardClass} p-4 sm:p-5`}>
                   <div className="flex items-start justify-between gap-3">
-                    <p className="text-xs font-bold uppercase tracking-wide text-[#6E8A90]">
+                    <p className="text-xs font-bold uppercase tracking-wide text-[var(--adm-texto-3)]">
                       {formatDate(m.created_at)}{m.prioridade === "alta" ? " · alta" : ""}
                     </p>
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-black ring-1 ${m.status === "pronto" ? "bg-[#E7F6F0] text-[#0AA676] ring-[#BDE8D2]" : m.status === "trabalhando" ? "bg-[#E6F4F1] text-[#029078] ring-[#BFE3DA]" : "bg-amber-50 text-amber-700 ring-amber-200"}`}>
+                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-black ring-1 ${m.status === "pronto" ? "bg-[var(--adm-suave-verde)] text-[var(--adm-verde-texto)] ring-[var(--adm-borda)]" : m.status === "trabalhando" ? "bg-[var(--adm-suave-verde)] text-[var(--adm-verde-texto)] ring-[var(--adm-borda)]" : "bg-[var(--adm-aviso-fundo)] text-[var(--adm-aviso-texto)] ring-amber-200"}`}>
                       {JARVIS_STATUS_LABEL[m.status]}
                     </span>
                   </div>
                   <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed">{m.mensagem}</p>
                   {m.resposta && (
-                    <div className="mt-4 rounded-2xl bg-[#F0F7E2] p-4">
-                      <p className="text-xs font-black uppercase tracking-wide text-[#5C8A1E]">Jarvis</p>
-                      <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#063344]">{m.resposta}</p>
+                    <div className="mt-4 rounded-2xl bg-[var(--adm-suave-verde)] p-4">
+                      <p className="text-xs font-black uppercase tracking-wide text-[var(--adm-lima-texto)]">Jarvis</p>
+                      <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--adm-texto)]">{m.resposta}</p>
                     </div>
                   )}
                 </article>
@@ -2075,7 +2118,7 @@ function Page() {
                 <button
                   type="button"
                   onClick={() => setJarvisPrioridade((v) => (v === "alta" ? "normal" : "alta"))}
-                  className={`min-h-11 rounded-full px-4 text-sm font-bold ${jarvisPrioridade === "alta" ? "bg-[#063344] text-white" : chipIdle}`}
+                  className={`min-h-11 rounded-full px-4 text-sm font-bold ${jarvisPrioridade === "alta" ? "bg-[var(--adm-forte)] text-white" : chipIdle}`}
                 >
                   Prioridade alta
                 </button>
@@ -2083,9 +2126,9 @@ function Page() {
                   <Send size={16} /> {jarvisBusy ? "Enviando…" : "Enviar"}
                 </button>
               </div>
-              <p className="mt-3 text-xs text-[#93A9AE]">Nunca manda senha ou código por aqui.</p>
-              {jarvisError && <p className="mt-2 text-sm font-medium text-red-600">{jarvisError}</p>}
-              {jarvisNotice && <p className="mt-2 text-sm font-medium text-[#029078]">{jarvisNotice}</p>}
+              <p className="mt-3 text-xs text-[var(--adm-texto-4)]">Nunca manda senha ou código por aqui.</p>
+              {jarvisError && <p className="mt-2 text-sm font-medium text-[var(--adm-erro-texto)]">{jarvisError}</p>}
+              {jarvisNotice && <p className="mt-2 text-sm font-medium text-[var(--adm-verde-texto)]">{jarvisNotice}</p>}
             </form>
           </section>
         )}
@@ -2093,7 +2136,7 @@ function Page() {
 
       <nav
         aria-label="Navegação do painel"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E4EEEC] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--adm-borda)] bg-[var(--adm-card)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
       >
         <div className="mx-auto grid w-full max-w-xl grid-cols-5 px-3 py-2">
           <NavButton
@@ -2144,10 +2187,10 @@ function Kpi({
   highlight?: boolean;
 }) {
   return (
-    <div className={`${cardClass} p-4 ${highlight ? "border-amber-200 bg-amber-50" : ""}`}>
-      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#6E8A90]">{label}</p>
+    <div className={`${cardClass} p-4 ${highlight ? "border-[var(--adm-aviso-borda)] bg-[var(--adm-aviso-fundo)]" : ""}`}>
+      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--adm-texto-3)]">{label}</p>
       <p className="mt-2 text-3xl font-black tabular-nums">{value}</p>
-      <p className="mt-1 text-xs text-[#93A9AE]">{hint}</p>
+      <p className="mt-1 text-xs text-[var(--adm-texto-4)]">{hint}</p>
     </div>
   );
 }
@@ -2158,18 +2201,18 @@ function RankCard({ title, items, empty }: { title: string; items: RankItem[]; e
     <div className={`${cardClass} p-5`}>
       <h2 className="font-bold">{title}</h2>
       {items.length === 0 ? (
-        <p className="mt-3 text-sm text-[#6E8A90]">{empty}</p>
+        <p className="mt-3 text-sm text-[var(--adm-texto-3)]">{empty}</p>
       ) : (
         <div className="mt-4 grid gap-4">
           {items.map((item) => (
             <div key={item.label}>
               <div className="flex items-baseline justify-between gap-3 text-sm">
                 <span className="min-w-0 truncate font-semibold">{item.label}</span>
-                <span className="shrink-0 tabular-nums text-[#40636C]">
+                <span className="shrink-0 tabular-nums text-[var(--adm-texto-2)]">
                   {item.total} · {item.pct}%
                 </span>
               </div>
-              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#EDF3F2]">
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[var(--adm-suave)]">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-[#029078] via-[#0AA676] to-[#8AC038]"
                   style={{ width: `${Math.max(6, (item.total / max) * 100)}%` }}
@@ -2209,7 +2252,7 @@ function NavButton({
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-black ${
-        active ? "bg-[#E7F6F0] text-[#029078]" : "text-[#6E8A90]"
+        active ? "bg-[var(--adm-suave-verde)] text-[var(--adm-verde-texto)]" : "text-[var(--adm-texto-3)]"
       }`}
     >
       {icon}

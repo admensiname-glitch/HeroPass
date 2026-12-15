@@ -5077,3 +5077,56 @@ body { font-family: "Sora", ui-sans-serif, sans-serif; }
 .vt-wellhub-logo{width:132px;max-width:62%;height:auto;margin:0 auto;display:block}
 .vt-wellhub-card-text{color:#3d5a63;margin:18px auto 0;font-size:15px;line-height:1.6;max-width:280px}
 @media(max-width:640px){.vt-wellhub-logo-box{padding:28px 24px 24px}.vt-wellhub-logo{width:118px}}
+
+/* Painel ADM Vantta: tema claro suave / escuro nas cores da logo.
+   Claro sem branco puro (não cansa a vista); escuro em petróleo profundo. */
+.adm-tema {
+  color-scheme: light;
+  --adm-fundo: #e9f0ed;
+  --adm-card: #f7faf8;
+  --adm-suave: #e1ece8;
+  --adm-suave-verde: #dcefe4;
+  --adm-texto: #063344;
+  --adm-texto-2: #3d5f68;
+  --adm-texto-3: #5f7f87;
+  --adm-texto-4: #87a1a6;
+  --adm-borda: #d2e0dc;
+  --adm-forte: #063344;
+  --adm-header: rgba(247, 250, 248, 0.92);
+  --adm-verde-texto: #027a65;
+  --adm-lima-texto: #4e7a16;
+  --adm-erro-fundo: #fbe9e7;
+  --adm-erro-texto: #b42318;
+  --adm-erro-borda: #f2c4c0;
+  --adm-aviso-fundo: #fdf1d7;
+  --adm-aviso-texto: #855c00;
+  --adm-aviso-borda: #ecd29e;
+  --adm-sombra: rgba(6, 51, 68, 0.07);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.adm-tema[data-tema="escuro"] {
+  color-scheme: dark;
+  --adm-fundo: #05202c;
+  --adm-card: #0a2f3f;
+  --adm-suave: #0d3a4b;
+  --adm-suave-verde: #0a3b34;
+  --adm-texto: #e9f4f0;
+  --adm-texto-2: #b7d1cb;
+  --adm-texto-3: #8dafa8;
+  --adm-texto-4: #6b8f8a;
+  --adm-borda: #164657;
+  --adm-forte: #0e4a5e;
+  --adm-header: rgba(5, 32, 44, 0.92);
+  --adm-verde-texto: #35c9a7;
+  --adm-lima-texto: #a8d45e;
+  --adm-erro-fundo: #3b1c21;
+  --adm-erro-texto: #f2a9a4;
+  --adm-erro-borda: #5e2b31;
+  --adm-aviso-fundo: #382e15;
+  --adm-aviso-texto: #f0ce8a;
+  --adm-aviso-borda: #5c4a22;
+  --adm-sombra: rgba(0, 0, 0, 0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  .adm-tema { transition: none; }
+}
