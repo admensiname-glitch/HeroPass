@@ -60,6 +60,7 @@ export function VanttaBrand({ href = "#inicio" }: { href?: string }) {
         src="https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-logo.jpg"
         alt="Vantta Clube"
         loading="eager"
+        decoding="async"
       />
     </a>
   );
@@ -309,6 +310,7 @@ function HomePage() {
               alt="Vantta Clube — Wellhub em destaque"
               loading="eager"
               fetchPriority="high"
+              decoding="async"
             />
           </div>
         </div>
@@ -343,6 +345,7 @@ function HomePage() {
               src="https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/wellhub-logo.svg"
               alt="Wellhub"
               loading="lazy"
+              decoding="async"
             />
             <p className="vt-wellhub-card-text">Academias, estúdios e apps de bem-estar em um só lugar.</p>
             <div className="vt-wellhub-card-badges">
@@ -533,7 +536,7 @@ function HomePage() {
           </div>
           <div className="vt-compare-grid">
             <article className="vt-compare-card">
-              <h3 className="vt-compare-logo"><img src="https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/wellhub-logo.svg" alt="Wellhub" loading="lazy" /></h3>
+              <h3 className="vt-compare-logo"><img src="https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/wellhub-logo.svg" alt="Wellhub" loading="lazy" decoding="async" /></h3>
               <p className="vt-compare-for">Para quem quer bem-estar completo, além do treino.</p>
               <ul className="vt-plan-features">
                 <li><Check size={17} /> Academias e estúdios</li>
