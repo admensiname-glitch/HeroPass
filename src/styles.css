@@ -4453,3 +4453,11 @@ body { font-family: "Sora", ui-sans-serif, sans-serif; }
 .vt-wellhub-card-badges span { background: #fff; border-color: #f3c3d0; color: #b02a47; }
 .vt-compare-logo { margin: 0 0 6px; }
 .vt-compare-logo img { width: 170px; max-width: 70%; height: auto; display: block; }
+
+/* TotalPass Família */
+.vt-plans-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.vt-plan-card.is-totalpass, .vt-compare-card.is-totalpass { border-color: var(--vt-teal); box-shadow: 0 24px 50px #0e9a8b26; }
+.vt-compare-price { font-size: 30px; font-weight: 800; color: var(--vt-petrol); margin: 18px 0; }
+.vt-compare-price small { font-size: 14px; font-weight: 600; color: var(--vt-muted); }
+.checkout-plan-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 12px; }
+.checkout-choice-card small { display: block; color: #7b879b; font-size: 11px; margin-top: 4px; }

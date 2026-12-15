@@ -116,7 +116,7 @@ const plans = [
     people: "Para 1 pessoa",
     highlight: false,
     features: [
-      "Wellhub ou TotalPass",
+      "Acesso ao Wellhub",
       "Telemedicina e Saúde",
       "Clube de Descontos exclusivo",
       "Plano Odontológico",
@@ -134,7 +134,7 @@ const plans = [
     features: [
       "Tudo do Individual, para duas pessoas",
       "Economia em relação a duas adesões separadas",
-      "Wellhub ou TotalPass",
+      "Acesso ao Wellhub",
       "Saúde, odonto, educação e lazer",
     ],
   },
@@ -148,7 +148,7 @@ const plans = [
     features: [
       "Tudo do Individual, para três pessoas",
       "Mais economia por pessoa",
-      "Wellhub ou TotalPass",
+      "Acesso ao Wellhub",
       "Saúde, odonto, educação e lazer",
     ],
   },
@@ -162,14 +162,14 @@ const plans = [
     features: [
       "Tudo do Individual, para quatro pessoas",
       "A maior economia por pessoa",
-      "Wellhub ou TotalPass",
+      "Acesso ao Wellhub",
       "Saúde, odonto, educação e lazer",
     ],
   },
 ];
 
 const steps = [
-  { n: "01", title: "Escolha seu plano", text: "Individual, Duplo, Triplo ou Quarteto — quanto mais pessoas, menor o custo por pessoa." },
+  { n: "01", title: "Escolha seu plano", text: "Wellhub Individual, Duplo, Triplo ou Quarteto — ou TotalPass Família, titular + 4 dependentes por R$ 250,00/ano." },
   { n: "02", title: "Faça sua associação", text: "Preencha o formulário e pague a adesão anual via Pix, cartão ou boleto." },
   { n: "03", title: "Ative e aproveite", text: "Nossa equipe valida seu cadastro e te acompanha na ativação dos benefícios." },
 ];
@@ -194,6 +194,11 @@ const faqs = [
     question: "Como funciona o Wellhub no Vantta?",
     answer:
       "O Wellhub é um dos benefícios disponíveis para associados Vantta: uma plataforma completa de bem-estar com opções de academias, estúdios e aplicativos. Você escolhe o plano dentro do app e paga a mensalidade por lá.",
+  },
+  {
+    question: "Como funciona o TotalPass no Vantta?",
+    answer:
+      "O TotalPass tem um plano só, de R$ 250,00/ano: 1 titular e mais até 4 dependentes (5 pessoas no total), sem precisar escolher tamanho de plano. A mensalidade do aplicativo é separada e paga no app.",
   },
   {
     question: "Quais são as formas de pagamento da associação?",
@@ -395,7 +400,7 @@ function HomePage() {
             <p>
               Planos flexíveis com o melhor custo-benefício do mercado para
               elevar sua qualidade de vida. Associação anual ao clube; a
-              mensalidade do Wellhub ou TotalPass é separada e paga no app.
+              mensalidade do app é separada e paga no aplicativo. No TotalPass, um plano só (R$ 250,00/ano) cobre titular + 4 dependentes.
             </p>
           </div>
           <div className="vt-plans-grid">
@@ -414,8 +419,8 @@ function HomePage() {
                 <p className="vt-plan-per">{plan.perPerson}</p>
                 {plan.savings && <p className="vt-plan-savings">{plan.savings}</p>}
                 <p className="vt-plan-note">
-                  Adesão anual ao Vantta Clube. Mensalidade do app (Wellhub ou
-                  TotalPass) separada, paga no aplicativo.
+                  Adesão anual ao Vantta Clube com Wellhub. Mensalidade do
+                  app separada, paga no aplicativo.
                 </p>
                 <ul className="vt-plan-features">
                   {plan.features.map((feature) => (
@@ -433,6 +438,27 @@ function HomePage() {
                 </a>
               </article>
             ))}
+            <article className="vt-plan-card is-totalpass">
+              <span className="vt-plan-badge">TITULAR + 4 DEPENDENTES</span>
+              <h3>TotalPass Família</h3>
+              <p className="vt-plan-people">Para até 5 pessoas</p>
+              <p className="vt-plan-price">R$ 250,00<small> /ano</small></p>
+              <p className="vt-plan-per">R$ 50,00 por pessoa/ano</p>
+              <p className="vt-plan-savings">Um plano só, anual — sem escolher tamanho</p>
+              <p className="vt-plan-note">
+                Adesão anual ao Vantta Clube com TotalPass: 1 titular e mais
+                até 4 dependentes. Mensalidade do app separada, paga no aplicativo.
+              </p>
+              <ul className="vt-plan-features">
+                <li><Check size={17} /> 1 titular + até 4 dependentes</li>
+                <li><Check size={17} /> Academias, estúdios e diversas atividades</li>
+                <li><Check size={17} /> Saúde, odonto, educação e lazer</li>
+                <li><Check size={17} /> O menor custo por pessoa do clube</li>
+              </ul>
+              <a className="vt-button vt-button-primary vt-plan-cta" href="/contratar?plano=TotalPass" aria-label="Contratar TotalPass Família">
+                Contratar <ArrowRight size={17} />
+              </a>
+            </article>
           </div>
 
           <div className="vt-payment">
@@ -464,8 +490,7 @@ function HomePage() {
             <p>Os dois estão disponíveis para associados Vantta. A mensalidade do app é separada da associação anual e paga dentro do aplicativo.</p>
           </div>
           <div className="vt-compare-grid">
-            <article className="vt-compare-card is-highlight">
-              <span className="vt-plan-badge">EM DESTAQUE</span>
+            <article className="vt-compare-card">
               <h3 className="vt-compare-logo"><img src="https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/wellhub-logo.svg" alt="Wellhub" loading="lazy" /></h3>
               <p className="vt-compare-for">Para quem quer bem-estar completo, além do treino.</p>
               <ul className="vt-plan-features">
@@ -476,7 +501,8 @@ function HomePage() {
               </ul>
               <a className="vt-button vt-button-primary vt-plan-cta" href="#planos">Quero Wellhub <ArrowRight size={17} /></a>
             </article>
-            <article className="vt-compare-card">
+            <article className="vt-compare-card is-totalpass">
+              <span className="vt-plan-badge">TITULAR + 4 DEPENDENTES</span>
               <h3>TotalPass</h3>
               <p className="vt-compare-for">Para quem quer treinar sem limites, com liberdade total.</p>
               <ul className="vt-plan-features">
@@ -484,8 +510,10 @@ function HomePage() {
                 <li><Check size={17} /> Diversas atividades em um só app</li>
                 <li><Check size={17} /> Flexibilidade de horários e locais</li>
                 <li><Check size={17} /> Seu treino, seu ritmo, suas escolhas</li>
+                <li><Check size={17} /> <strong>Um plano só: R$ 250,00/ano para titular + até 4 dependentes</strong></li>
               </ul>
-              <a className="vt-button vt-button-ghost-dark vt-plan-cta" href="#planos">Quero TotalPass <ArrowRight size={17} /></a>
+              <p className="vt-compare-price">R$ 250,00<small>/ano · até 5 pessoas</small></p>
+              <a className="vt-button vt-button-primary vt-plan-cta" href="/contratar?plano=TotalPass">Quero TotalPass <ArrowRight size={17} /></a>
             </article>
           </div>
           <p className="vt-note vt-compare-note">Na dúvida, fale com nossa equipe no WhatsApp — a gente te ajuda a escolher.</p>

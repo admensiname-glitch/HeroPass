@@ -22,6 +22,7 @@ const plans = [
   { name: "Triplo", price: "R$ 369,90" },
   { name: "Quarteto", price: "R$ 469,90" },
 ];
+const totalPassPlan = { name: "TotalPass Família", price: "R$ 250,00" };
 
 function formatCpf(value: string) {
   const digits = value.replace(/\D/g, "").slice(0, 11);
@@ -33,8 +34,13 @@ function formatCpf(value: string) {
 
 function CheckoutPage() {
   const { plano } = Route.useSearch();
-  const selectedPlan = plans.find((item) => item.name === plano) ?? plans[0];
-  const [selectedPlatform, setSelectedPlatform] = useState("Wellhub");
+  const [wellhubPlan, setWellhubPlan] = useState(
+    () => plans.find((item) => item.name === plano) ?? plans[0],
+  );
+  const [selectedPlatform, setSelectedPlatform] = useState(
+    plano === "TotalPass" ? "TotalPass" : "Wellhub",
+  );
+  const selectedPlan = selectedPlatform === "TotalPass" ? totalPassPlan : wellhubPlan;
   const [selectedPayment, setSelectedPayment] = useState("Pix");
   const [notice, setNotice] = useState(false);
   const [receipt, setReceipt] = useState<File | null>(null);
@@ -259,8 +265,23 @@ function CheckoutPage() {
                   <input type="radio" name="plataforma" value="TotalPass" checked={selectedPlatform === "TotalPass"} onChange={() => setSelectedPlatform("TotalPass")} />
                   <span className="checkout-choice-radio" />
                   <strong className="checkout-totalpass-word"><span>Total</span><span>Pass</span></strong>
+                  <small>R$ 250,00/ano · titular + 4 dependentes</small>
                 </label>
               </div>
+              {selectedPlatform === "TotalPass" ? (
+                <p className="checkout-payment-note">TotalPass Família: R$ 250,00/ano para 1 titular e até 4 dependentes. Mensalidade do app separada.</p>
+              ) : (
+                <div className="checkout-plan-options" role="radiogroup" aria-label="Tamanho do plano Wellhub">
+                  {plans.map((item) => (
+                    <label className={`checkout-payment-option ${wellhubPlan.name === item.name ? "is-selected" : ""}`} key={item.name}>
+                      <input type="radio" name="plano-wellhub" value={item.name} checked={wellhubPlan.name === item.name} onChange={() => setWellhubPlan(item)} />
+                      <span className="checkout-choice-radio" />
+                      <strong>{item.name}</strong>
+                      <small>{item.price}/ano</small>
+                    </label>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="checkout-choice-group">

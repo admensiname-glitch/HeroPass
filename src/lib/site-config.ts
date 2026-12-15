@@ -11,6 +11,9 @@ export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ASLxUAKFIAdC3E65Noy1vA_7
 export const contactHref = WHATSAPP_URL;
 export const contactIsExternal = true;
 
+/** TotalPass: plano único anual — 1 titular + até 4 dependentes. */
+export const TOTALPASS_PLAN = { name: "TotalPass Família", people: 5, price: "250,00" } as const;
+
 export const PLANS = [
   { name: "Individual", people: 1, price: "149,90" },
   { name: "Duplo", people: 2, price: "269,90" },
