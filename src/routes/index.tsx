@@ -13,7 +13,6 @@ import {
   HeartPulse,
   Instagram,
   MessageCircle,
-  QrCode,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -345,13 +344,6 @@ function HomePage() {
             </a>
           </div>
           <div className="vt-wellhub-card">
-            <img
-              className="vt-wellhub-photo"
-              src="https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-hero.jpg"
-              alt="Benefícios que cabem no bolso de todos, com Wellhub em destaque"
-              loading="lazy"
-              decoding="async"
-            />
             <div className="vt-wellhub-logo-box">
             <img
               className="vt-wellhub-logo"
@@ -361,12 +353,7 @@ function HomePage() {
               decoding="async"
             />
             <p className="vt-wellhub-card-text">Academias, estúdios e apps de bem-estar em um só lugar.</p>
-            <div className="vt-wellhub-card-badges">
-              <span>Academias</span>
-              <span>Estúdios</span>
-              <span>Apps de bem-estar</span>
-            </div>
-            </div>
+                        </div>
           </div>
         </div>
       </section>
@@ -514,16 +501,6 @@ function HomePage() {
               </a>
             </div>
           </article>
-
-          <div className="vt-payment">
-            <h3>Você escolhe como pagar</h3>
-            <div className="vt-payment-grid">
-              <div className="vt-payment-method">
-                <QrCode size={30} />
-                <span><strong>Pix</strong><small>Pagamento à vista · taxa de R$ 0,99</small></span>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 

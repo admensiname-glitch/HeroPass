@@ -14,7 +14,7 @@ function Page() {
         <h2 className="mt-8 text-xl font-bold text-foreground">2. Planos e valores</h2>
         <p className="mt-2 text-muted-foreground">Wellhub: Individual R$ 149,90/ano, Duplo R$ 269,90/ano, Triplo R$ 369,90/ano e Quarteto R$ 469,90/ano. TotalPass Família: R$ 250,00/ano para titular e até 4 dependentes. A mensalidade do aplicativo é separada e paga diretamente no app.</p>
         <h2 className="mt-8 text-xl font-bold text-foreground">3. Pagamento</h2>
-        <p className="mt-2 text-muted-foreground">Pix, cartão de crédito em até 12x (juros por conta do cliente) ou boleto, conforme disponibilidade no fechamento.</p>
+        <p className="mt-2 text-muted-foreground">Pagamento somente via Pix à vista, com taxa de processamento de R$ 0,99 somada ao total da associação anual.</p>
         <h2 className="mt-8 text-xl font-bold text-foreground">4. Ativação</h2>
         <p className="mt-2 text-muted-foreground">A ativação segue as regras e prazos de cada plataforma parceira após a confirmação do pagamento e dos dados.</p>
         <h2 className="mt-8 text-xl font-bold text-foreground">5. Cancelamento</h2>
