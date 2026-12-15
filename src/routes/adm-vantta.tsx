@@ -14,7 +14,7 @@ import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/site-config";
  * - Sessão guardada em sessionStorage (some ao fechar a aba).
  */
 
-const ADMIN_EMAIL = "adm.ensiname@gmail.com";
+const ADMIN_EMAIL = "gabrieldejesuskk@gmail.com";
 const SESSION_KEY = "vantta-adm-session";
 
 const STATUSES = ["novo", "conversando", "pagou", "ativado"] as const;
