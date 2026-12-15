@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ShieldCheck } from "lucide-react";
-import { CAKTO_FEE, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, WHATSAPP_URL, caktoCheckoutUrl } from "@/lib/site-config";
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, WHATSAPP_URL } from "@/lib/site-config";
+import { resolveCheckout, type ResolvedCheckout } from "@/lib/gateways";
 
 export const Route = createFileRoute("/contratar")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -69,6 +70,7 @@ function CheckoutPage() {
   const [cep, setCep] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [people, setPeople] = useState<Person[]>(() => Array.from({ length: 5 }, emptyPerson));
+  const [resolvedCheckout, setResolvedCheckout] = useState<ResolvedCheckout | null>(null);
 
   useEffect(() => {
     const valid = plano === "TotalPass" || plans.some((i) => i.name === plano);
@@ -118,11 +120,11 @@ function CheckoutPage() {
               <p className="pay-sub">Seu cadastro foi recebido e seus dados já vão preenchidos para o pagamento. Para concluir, pague a associação anual via Pix no botão abaixo.</p>
               <div className="pay-lines">
                 <div><span>{selectedPlatform === "TotalPass" ? selectedPlan.name : `${selectedPlan.name} · Wellhub`} — associação anual</span><strong>{brl(selectedPlan.value)}</strong></div>
-                <div><span>Taxa de processamento</span><strong>{brl(CAKTO_FEE)}</strong></div>
-                <div className="pay-total"><span>Total no Pix</span><strong>{brl(selectedPlan.value + CAKTO_FEE)}</strong></div>
+                <div><span>Taxa de processamento</span><strong>{brl(resolvedCheckout?.taxa ?? 0.99)}</strong></div>
+                <div className="pay-total"><span>Total no Pix</span><strong>{brl(selectedPlan.value + (resolvedCheckout?.taxa ?? 0.99))}</strong></div>
               </div>
               <p className="pay-note">Mensalidade do app é separada e paga no aplicativo. Após a confirmação do Pix, nossa equipe libera seu acesso e te chama no WhatsApp.</p>
-              <a className="checkout-submit pay-button" href={caktoCheckoutUrl(selectedPlan.name, people[0])}>Pagar {brl(selectedPlan.value + CAKTO_FEE)} no Pix <ArrowRight size={18} /></a>
+              <a className="checkout-submit pay-button" href={resolvedCheckout?.url ?? "#"}>Pagar {brl(selectedPlan.value + (resolvedCheckout?.taxa ?? 0.99))} no Pix <ArrowRight size={18} /></a>
               <p className="checkout-secure"><ShieldCheck size={16} /> Pagamento processado com segurança. Precisa de ajuda? <a href={WHATSAPP_URL} target="_blank" rel="noreferrer">Chamar no WhatsApp</a></p>
               <button type="button" className="pay-back" onClick={()=>setShowCheckout(false)}>Voltar e revisar dados</button>
             </div>
@@ -175,30 +177,47 @@ function CheckoutPage() {
                 .map((p, i) => `${personLabel(i)}: ${p.nome.trim()} | CPF ${p.cpf} | Nasc. ${p.nascimento} | WhatsApp ${p.telefone} | ${p.email.trim()}`)
                 .join(" ; ");
 
+              // Gateway ativa/online por prioridade; qualquer falha cai no Cakto fixo.
+              const checkout = await resolveCheckout(selectedPlan.name, titular);
+              setResolvedCheckout(checkout);
+
+              const basePayload = {
+                plano: selectedPlan.name,
+                preco: selectedPlan.price,
+                plataforma: selectedPlatform,
+                // Participants ride along readably until a dedicated column exists.
+                pagamento: `${selectedPayment} | Participantes (${visibleCount}): ${participantsText}`,
+                nome: titular.nome.trim(),
+                cpf: titular.cpf,
+                email: titular.email.trim(),
+                telefone: titular.telefone,
+                cep,
+              };
+              const postSignup = (payload: Record<string, unknown>) =>
+                fetch(`${SUPABASE_URL}/rest/v1/heropass_cadastros`, {
+                  method: "POST",
+                  headers: {
+                    apikey: SUPABASE_PUBLISHABLE_KEY,
+                    Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+                    "Content-Type": "application/json",
+                    Prefer: "return=minimal",
+                  },
+                  body: JSON.stringify(payload),
+                  keepalive: true,
+                });
+
               const saveSignup = (async () => {
                 try {
-                  const response = await fetch(`${SUPABASE_URL}/rest/v1/heropass_cadastros`, {
-                    method: "POST",
-                    headers: {
-                      apikey: SUPABASE_PUBLISHABLE_KEY,
-                      Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-                      "Content-Type": "application/json",
-                      Prefer: "return=minimal",
-                    },
-                    body: JSON.stringify({
-                      plano: selectedPlan.name,
-                      preco: selectedPlan.price,
-                      plataforma: selectedPlatform,
-                      // Participants ride along readably until a dedicated column exists.
-                      pagamento: `${selectedPayment} | Participantes (${visibleCount}): ${participantsText}`,
-                      nome: titular.nome.trim(),
-                      cpf: titular.cpf,
-                      email: titular.email.trim(),
-                      telefone: titular.telefone,
-                      cep,
-                    }),
-                    keepalive: true,
+                  let response = await postSignup({
+                    ...basePayload,
+                    gateway: checkout.gatewayNome,
+                    taxa: checkout.taxa,
+                    valor_total: selectedPlan.value + checkout.taxa,
                   });
+                  if (!response.ok) {
+                    // Antes do SQL v2 as colunas novas não existem: grava o cadastro base.
+                    response = await postSignup(basePayload);
+                  }
                   if (!response.ok) console.error("Falha ao salvar cadastro no Supabase:", response.status);
                 } catch (error) {
                   console.error("Falha ao salvar cadastro no Supabase:", error);
@@ -334,7 +353,7 @@ function CheckoutPage() {
                   </label>
                 ))}
               </div>
-              <p className="checkout-payment-note">Pagamento somente via Pix. Taxa de processamento de R$ 0,99 somada ao total.</p>
+              <p className="checkout-payment-note">Pagamento somente via Pix. A taxa de processamento da gateway é somada ao total e aparece no resumo antes de pagar.</p>
             </div>
 
             <label className="checkout-terms">
