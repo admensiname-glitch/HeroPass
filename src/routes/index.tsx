@@ -295,11 +295,11 @@ function HomePage() {
               educação, compras, lazer, aplicativos e muito mais.
             </p>
             <div className="vt-hero-actions">
-              <a className="vt-button vt-button-primary" href="#beneficios">
-                Ver benefícios <ArrowRight size={18} />
+              <a className="vt-button vt-button-primary" href="#planos">
+                Ver planos <ArrowRight size={18} />
               </a>
-              <a className="vt-button vt-button-ghost" href="#planos">
-                Ver planos
+              <a className="vt-button vt-button-ghost" href="#beneficios">
+                Ver benefícios
               </a>
             </div>
             <ul className="vt-hero-tags">
