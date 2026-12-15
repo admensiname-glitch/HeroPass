@@ -4,6 +4,10 @@
 export const WHATSAPP_NUMBER = "5511966274674";
 export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
 
+/** Supabase project that stores HeroPass signups (publishable key is public by design; RLS allows anon INSERT only). */
+export const SUPABASE_URL = "https://wiulegwshqyqssnkmlbf.supabase.co";
+export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ASLxUAKFIAdC3E65Noy1vA_7pWMhKmQ";
+
 export const contactHref = WHATSAPP_URL;
 export const contactIsExternal = true;
 

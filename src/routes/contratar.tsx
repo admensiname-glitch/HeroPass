@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { WHATSAPP_URL } from "@/lib/site-config";
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, WHATSAPP_URL } from "@/lib/site-config";
 
 export const Route = createFileRoute("/contratar")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -82,6 +82,38 @@ function CheckoutPage() {
                 }
               }
               if (!form.reportValidity()) return;
+
+              // Save the signup in Supabase so the team can follow up in real time.
+              // Never block the customer: if the insert fails, still open WhatsApp.
+              fetch(`${SUPABASE_URL}/rest/v1/heropass_cadastros`, {
+                method: "POST",
+                headers: {
+                  apikey: SUPABASE_PUBLISHABLE_KEY,
+                  Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+                  "Content-Type": "application/json",
+                  Prefer: "return=minimal",
+                },
+                body: JSON.stringify({
+                  plano: selectedPlan.name,
+                  preco: selectedPlan.price,
+                  plataforma: selectedPlatform,
+                  pagamento: selectedPayment,
+                  nome: field("nome"),
+                  cpf: field("cpf"),
+                  email: field("email"),
+                  telefone: field("telefone"),
+                  cep: field("cep"),
+                }),
+                keepalive: true,
+              })
+                .then((response) => {
+                  if (!response.ok) {
+                    console.error("Falha ao salvar cadastro no Supabase:", response.status);
+                  }
+                })
+                .catch((error) => {
+                  console.error("Falha ao salvar cadastro no Supabase:", error);
+                });
 
               const message = [
                 "Olá! Quero solicitar minha adesão ao HeroPass.",
