@@ -152,6 +152,23 @@ const inputClass =
   "min-h-11 w-full rounded-2xl border border-white/10 bg-black/20 px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-[#8fb0b7] focus:border-lime-300/60 focus:ring-2 focus:ring-lime-300/20";
 const labelClass = "block text-xs font-semibold uppercase tracking-[0.12em] text-[#9fc0c7]";
 
+// Logo oficial enviada por Gabriel (mesmo arquivo usado na home e no favicon).
+const VANTTA_LOGO_URL = `${SUPABASE_URL}/storage/v1/object/public/site-assets/vantta-logo.jpg`;
+
+function VanttaLogo({ className = "h-11 w-11" }: { className?: string }) {
+  return (
+    <img
+      src={VANTTA_LOGO_URL}
+      alt="Logo oficial Vantta Clube"
+      width={56}
+      height={56}
+      loading="eager"
+      decoding="async"
+      className={`${className} shrink-0 rounded-2xl bg-white object-contain p-0.5 shadow-[0_10px_28px_rgba(0,0,0,0.24)] ring-1 ring-white/25`}
+    />
+  );
+}
+
 function Page() {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
@@ -572,9 +589,7 @@ function Page() {
         <div className="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-lime-300/10 blur-3xl" />
         <form onSubmit={handleAuth} className={`relative w-full max-w-sm p-6 sm:p-7 ${cardClass}`}>
           <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lime-300 text-xl font-black text-[#073D46]">
-              V
-            </span>
+            <VanttaLogo className="h-14 w-14" />
             <div>
               <h1 className="text-xl font-bold leading-tight">Painel Vantta</h1>
               <p className="text-xs uppercase tracking-[0.18em] text-[#9fc0c7]">Clube · ADM</p>
@@ -653,9 +668,7 @@ function Page() {
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#05252d]/90 backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-lime-300 text-lg font-black text-[#073D46]">
-              V
-            </span>
+            <VanttaLogo className="h-11 w-11" />
             <div className="min-w-0">
               <h1 className="truncate text-base font-bold leading-tight sm:text-lg">
                 vantta <span className="tracking-[0.22em] text-lime-200">CLUBE</span>
