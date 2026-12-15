@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, WHATSAPP_URL } from "@/lib/site-config";
 
@@ -67,6 +67,16 @@ function CheckoutPage() {
   const [cep, setCep] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [people, setPeople] = useState<Person[]>(() => Array.from({ length: 5 }, emptyPerson));
+
+  useEffect(() => {
+    const valid = plano === "TotalPass" || plans.some((i) => i.name === plano);
+    const current = selectedPlatform === "TotalPass" ? "TotalPass" : wellhubPlan.name;
+    if (!valid || plano !== current) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("plano", current);
+      window.history.replaceState(null, "", url);
+    }
+  }, [plano, selectedPlatform, wellhubPlan]);
 
   const visibleCount = selectedPlatform === "TotalPass" ? 1 : wellhubPlan.people;
   const visiblePeople = people.slice(0, visibleCount);
@@ -238,12 +248,13 @@ function CheckoutPage() {
                 <label className={`checkout-choice-card ${selectedPlatform === "Wellhub" ? "is-selected" : ""}`}>
                   <input type="radio" name="plataforma" value="Wellhub" checked={selectedPlatform === "Wellhub"} onChange={() => setSelectedPlatform("Wellhub")} />
                   <span className="checkout-choice-radio" />
-                  <strong className="checkout-wellhub-word">wellhub</strong>
+                  <strong className="checkout-wellhub-word">Wellhub</strong>
+                  <small>a partir de R$ 149,90/ano</small>
                 </label>
                 <label className={`checkout-choice-card ${selectedPlatform === "TotalPass" ? "is-selected" : ""}`}>
                   <input type="radio" name="plataforma" value="TotalPass" checked={selectedPlatform === "TotalPass"} onChange={() => setSelectedPlatform("TotalPass")} />
                   <span className="checkout-choice-radio" />
-                  <strong className="checkout-totalpass-word"><span>Total</span><span>Pass</span></strong>
+                  <strong className="checkout-totalpass-word">TotalPass</strong>
                   <small>R$ 250,00/ano · titular + 4 dependentes</small>
                 </label>
               </div>
@@ -342,7 +353,6 @@ function CheckoutPage() {
                 type="checkbox"
                 checked={accepted}
                 onChange={(e) => { setAccepted(e.target.checked); e.currentTarget.setCustomValidity(""); }}
-                required
               />
               <span>
                 Li e aceito os <a href="/termos" target="_blank" rel="noreferrer">Termos de Uso</a> e a{" "}

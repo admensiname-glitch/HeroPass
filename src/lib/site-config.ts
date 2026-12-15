@@ -9,6 +9,7 @@ export const INSTAGRAM_URL = "https://instagram.com/vantta_clube";
 export const SUPABASE_URL = "https://wiulegwshqyqssnkmlbf.supabase.co";
 export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ASLxUAKFIAdC3E65Noy1vA_7pWMhKmQ";
 
+export const whatsappUrl = (msg: string) => `${WHATSAPP_URL}?text=${encodeURIComponent(msg)}`;
 export const contactHref = WHATSAPP_URL;
 export const contactIsExternal = true;
 

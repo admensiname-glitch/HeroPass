@@ -22,7 +22,7 @@ import {
   Ticket,
   Users,
 } from "lucide-react";
-import { INSTAGRAM_URL, WHATSAPP_URL } from "@/lib/site-config";
+import { INSTAGRAM_URL, WHATSAPP_URL, whatsappUrl } from "@/lib/site-config";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -239,7 +239,7 @@ function HomePage() {
             <a href="#planos" onClick={closeMenu}>Planos</a>
             <a href="#como-funciona" onClick={closeMenu}>Como funciona</a>
             <a href="#duvidas" onClick={closeMenu}>Ajuda</a>
-            <a className="vt-nav-cta" href={WHATSAPP_URL} onClick={closeMenu}>
+            <a className="vt-nav-cta" href={whatsappUrl("Olá! Quero saber mais sobre o Vantta Clube.")} onClick={closeMenu}>
               Falar com a equipe <ArrowUpRight size={16} />
             </a>
           </nav>
@@ -411,7 +411,7 @@ function HomePage() {
                 key={plan.name}
               >
                 {plan.highlight && <span className="vt-plan-badge">MELHOR ESCOLHA</span>}
-                <h3>Associação {plan.name}</h3>
+                <h3>Associação{" "}{plan.name}</h3>
                 <p className="vt-plan-people">{plan.people}</p>
                 <p className="vt-plan-price">
                   {plan.price}
@@ -546,7 +546,7 @@ function HomePage() {
             <span className="vt-eyebrow vt-eyebrow-dark">AJUDA</span>
             <h2>Dúvidas Frequentes</h2>
             <p>Tudo o que você precisa saber sobre o clube.</p>
-            <a className="vt-button vt-button-ghost-dark" href={WHATSAPP_URL}>
+            <a className="vt-button vt-button-ghost-dark" href={whatsappUrl("Olá! Tenho uma dúvida sobre o Vantta Clube.")}>
               <MessageCircle size={18} /> Falar com a equipe
             </a>
           </div>
@@ -582,7 +582,7 @@ function HomePage() {
             <a className="vt-button vt-button-lime" href="#planos">
               Quero fazer parte <ArrowRight size={18} />
             </a>
-            <a className="vt-button vt-button-ghost" href={WHATSAPP_URL} target="_blank" rel="noreferrer">
+            <a className="vt-button vt-button-ghost" href={whatsappUrl("Olá! Quero fazer parte do Vantta Clube.")} target="_blank" rel="noreferrer">
               <MessageCircle size={18} /> Falar no WhatsApp
             </a>
             <a className="vt-button vt-button-ghost" href={INSTAGRAM_URL} target="_blank" rel="noreferrer">
@@ -606,12 +606,13 @@ function HomePage() {
             <a href="#duvidas">Dúvidas</a>
             <a href="/termos">Termos de uso</a>
             <a href="/privacidade">Privacidade</a>
+            <a href={whatsappUrl("Olá! Quero saber mais sobre o Vantta Clube.")} target="_blank" rel="noreferrer">WhatsApp</a>
             <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">Instagram</a>
           </nav>
           <a className="vt-footer-top" href="#inicio">Voltar ao topo ↑</a>
         </div>
         <div className="container vt-footer-bottom">
-          <span>© {new Date().getFullYear()} Vantta Clube. Todos os direitos reservados.</span>
+          <span>©{" "}{new Date().getFullYear()}{" "}Vantta Clube. Todos os direitos reservados.</span>
           <span>Wellhub e TotalPass são marcas de seus respectivos titulares.</span>
         </div>
       </footer>

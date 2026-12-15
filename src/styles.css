@@ -4862,3 +4862,20 @@ body { font-family: "Sora", ui-sans-serif, sans-serif; }
   .checkout-payment-option{min-height:64px}
   .checkout-payment-option small{padding-left:0}
 }
+
+/* Auditoria 2026-12-15: alinhamento, contraste e mobile */
+.vt-plan-card h3{min-height:52px;display:flex;align-items:flex-start;justify-content:center}
+.vt-plan-price{white-space:nowrap}
+.vt-plan-price small{white-space:nowrap}
+.checkout-totalpass-word{white-space:nowrap}
+@media(max-width:640px){
+ .vt-plan-card h3{min-height:0}
+ .vt-plans-grid,.vt-compare-grid{grid-template-columns:1fr!important}
+ .vt-plan-price{font-size:32px}
+ .vt-footer-main,.vt-footer-bottom{flex-direction:column;align-items:center;text-align:center;gap:16px}
+ .vt-footer-links{flex-wrap:wrap;justify-content:center}
+ .vt-final-actions{flex-direction:column;align-items:stretch}
+ .vt-final-actions .vt-button{width:100%;justify-content:center}
+ .checkout-choice-grid,.checkout-payment-grid{grid-template-columns:1fr!important}
+ .checkout-fields{grid-template-columns:1fr!important}
+}
