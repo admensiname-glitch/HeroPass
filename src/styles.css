@@ -4949,3 +4949,9 @@ body { font-family: "Sora", ui-sans-serif, sans-serif; }
 .vt-testimonial-card blockquote p{margin:0;color:#23454d;font-size:16px;line-height:1.75}
 .vt-testimonial-card figcaption{margin-top:22px;color:#5b7a80;font-size:13px}
 @media(max-width:560px){.vt-testimonial-card{padding:24px 20px}.vt-testimonial-time{display:none}.vt-testimonial-card blockquote p{font-size:15px;line-height:1.7}}
+
+/* Depoimentos: dois cards alinhados */
+.vt-testimonial-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:1080px;margin:0 auto;align-items:stretch}
+.vt-testimonial-grid .vt-testimonial-card{max-width:none;margin:0;display:flex;flex-direction:column;height:100%}
+.vt-testimonial-grid .vt-testimonial-card figcaption{margin-top:auto;padding-top:22px}
+@media(max-width:820px){.vt-testimonial-grid{grid-template-columns:1fr;max-width:760px}}

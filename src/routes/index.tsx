@@ -576,10 +576,11 @@ function HomePage() {
       <section className="vt-section vt-testimonial" id="depoimentos">
         <div className="container">
           <div className="vt-section-heading">
-            <span className="vt-eyebrow vt-eyebrow-dark">DEPOIMENTO REAL</span>
+            <span className="vt-eyebrow vt-eyebrow-dark">DEPOIMENTOS REAIS</span>
             <h2>Quem já é Vantta, recomenda</h2>
-            <p>Mensagem enviada por uma associada pelo WhatsApp, do jeitinho que ela escreveu.</p>
+            <p>Mensagens enviadas por associados pelo WhatsApp, do jeitinho que eles escreveram.</p>
           </div>
+          <div className="vt-testimonial-grid">
           <figure className="vt-testimonial-card">
             <div className="vt-testimonial-head">
               <span className="vt-testimonial-avatar" aria-hidden="true">R</span>
@@ -596,6 +597,21 @@ function HomePage() {
             </blockquote>
             <figcaption>Depoimento enviado pelo WhatsApp em 15/12/2026, às 08:43.</figcaption>
           </figure>
+          <figure className="vt-testimonial-card">
+            <div className="vt-testimonial-head">
+              <span className="vt-testimonial-avatar" aria-hidden="true">D</span>
+              <div>
+                <strong>Diego Santos</strong>
+                <span>Associado Vantta · Wellhub</span>
+              </div>
+              <span className="vt-testimonial-time">15/12 · 13:10</span>
+            </div>
+            <blockquote>
+              <p>Boa tarde, tudo bem? Gratidão! Usar o Gympass/Wellhub pelo Vantta Clube tem sido uma experiência formidável, bem prático de usar. Consigo manter minha rotina de treino de boa, super indico. Pra quem tá pensando em começar, eu recomendo demais. Valeu!</p>
+            </blockquote>
+            <figcaption>Depoimento enviado pelo WhatsApp em 15/12/2026, às 13:10.</figcaption>
+          </figure>
+          </div>
         </div>
       </section>
 
