@@ -11,6 +11,8 @@ import {
   LogOut,
   Mail,
   MessageCircle,
+  Send,
+  Sparkles,
   Pencil,
   Phone,
   Plus,
@@ -48,6 +50,12 @@ import {
   type Contato,
   type ContatoStatus,
 } from "@/lib/contatos";
+import {
+  JARVIS_POLL_MS,
+  JARVIS_STATUS_LABEL,
+  jarvisPayload,
+  type JarvisMensagem,
+} from "@/lib/jarvis-mensagens";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/site-config";
 
 /**
@@ -64,7 +72,7 @@ const SESSION_KEY = "vantta-adm-session";
 const PLAN_NAMES = ["Individual", "Duplo", "Triplo", "Quarteto", "TotalPass Família"] as const;
 const STATUSES = ["novo", "conversando", "pagou", "ativado"] as const;
 type Status = (typeof STATUSES)[number];
-type Tab = "resumo" | "cadastros" | "contatos" | "gateways";
+type Tab = "resumo" | "cadastros" | "contatos" | "gateways" | "jarvis";
 
 const STATUS_LABEL: Record<string, string> = {
   novo: "Novo",
@@ -265,6 +273,13 @@ function Page() {
   const [contatoError, setContatoError] = useState("");
   const [contatoNotice, setContatoNotice] = useState("");
   const [updatingContato, setUpdatingContato] = useState("");
+  const [jarvisMensagens, setJarvisMensagens] = useState<JarvisMensagem[]>([]);
+  const [jarvisSetupNeeded, setJarvisSetupNeeded] = useState(false);
+  const [jarvisTexto, setJarvisTexto] = useState("");
+  const [jarvisPrioridade, setJarvisPrioridade] = useState<"normal" | "alta">("normal");
+  const [jarvisBusy, setJarvisBusy] = useState(false);
+  const [jarvisError, setJarvisError] = useState("");
+  const [jarvisNotice, setJarvisNotice] = useState("");
 
   const logout = useCallback(() => {
     const raw = sessionStorage.getItem(SESSION_KEY);
@@ -285,6 +300,8 @@ function Page() {
     setRows([]);
     setGateways([]);
     setContatos([]);
+    setJarvisMensagens([]);
+    setJarvisTexto("");
     setRevealed({});
     setSearch("");
     setContatoSearch("");
@@ -341,6 +358,8 @@ function Page() {
         if (!res.ok) {
           // Antes do SQL de contatos a tabela não existe: aba mostra o aviso.
           setContatos([]);
+    setJarvisMensagens([]);
+    setJarvisTexto("");
           setContatosSetupNeeded(true);
           return;
         }
@@ -353,7 +372,27 @@ function Page() {
       setContatosSetupNeeded(false);
     } catch {
       setContatos([]);
+    setJarvisMensagens([]);
+    setJarvisTexto("");
       setContatosSetupNeeded(true);
+    }
+  }, []);
+
+  const loadJarvis = useCallback(async (token: string) => {
+    try {
+      const res = await authFetch(
+        "/rest/v1/vantta_jarvis_mensagens?select=id,parent_id,autor_tipo,autor_email,mensagem,status,prioridade,contexto,resposta,tentativas,iniciado_em,concluido_em,created_at,updated_at&order=created_at.asc&limit=200",
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (!res.ok) {
+        setJarvisMensagens([]);
+        setJarvisSetupNeeded(true);
+        return;
+      }
+      setJarvisMensagens((await res.json()) as JarvisMensagem[]);
+      setJarvisSetupNeeded(false);
+    } catch {
+      setJarvisSetupNeeded(true);
     }
   }, []);
 
@@ -397,13 +436,14 @@ function Page() {
         setRows(all);
         void loadGateways(token);
         void loadContatos(token);
+        void loadJarvis(token);
       } catch {
         setLoadError("Não consegui carregar os dados. Tenta atualizar.");
       } finally {
         setLoading(false);
       }
     },
-    [loadContatos, loadGateways, logout],
+    [loadContatos, loadGateways, loadJarvis, logout],
   );
 
   useEffect(() => {
@@ -437,6 +477,44 @@ function Page() {
       }
     })();
   }, [loadRows]);
+
+  useEffect(() => {
+    if (!session || tab !== "jarvis") return;
+    void loadJarvis(session.access_token);
+    const timer = window.setInterval(() => void loadJarvis(session.access_token), JARVIS_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [loadJarvis, session, tab]);
+
+  async function sendJarvis(e: FormEvent) {
+    e.preventDefault();
+    if (!session || jarvisBusy) return;
+    setJarvisError("");
+    setJarvisNotice("");
+    let payload;
+    try {
+      payload = { ...jarvisPayload(jarvisTexto, { aba: "jarvis" }), prioridade: jarvisPrioridade };
+    } catch {
+      setJarvisError("Escreve o pedido antes de enviar.");
+      return;
+    }
+    setJarvisBusy(true);
+    try {
+      const res = await authFetch("/rest/v1/vantta_jarvis_mensagens", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${session.access_token}`, Prefer: "return=representation" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setJarvisTexto("");
+      setJarvisPrioridade("normal");
+      setJarvisNotice("Pedido na fila. O Jarvis pega na próxima rodada e responde aqui.");
+      await loadJarvis(session.access_token);
+    } catch {
+      setJarvisError("Não consegui enviar. Confere se a tabela do Jarvis já foi criada.");
+    } finally {
+      setJarvisBusy(false);
+    }
+  }
 
   async function handleAuth(e: FormEvent) {
     e.preventDefault();
@@ -1934,13 +2012,90 @@ function Page() {
             </div>
           </section>
         )}
+
+        {tab === "jarvis" && (
+          <section aria-label="Jarvis">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <h2 className="text-2xl font-black">Jarvis</h2>
+                <p className="text-sm text-[#6E8A90]">Pede aqui. Ele executa e responde aqui.</p>
+              </div>
+              <span className="rounded-full bg-[#E7F6F0] px-3 py-1.5 text-xs font-black text-[#029078]">
+                {jarvisMensagens.filter((m) => m.status !== "pronto").length} na fila
+              </span>
+            </div>
+
+            {jarvisSetupNeeded && (
+              <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                Tabela do Jarvis ainda não criada no banco. Roda o SQL do Jarvis para ativar.
+              </p>
+            )}
+
+            <div className="mt-4 grid gap-3">
+              {jarvisMensagens.length === 0 && !jarvisSetupNeeded && (
+                <div className={`${cardClass} p-5 text-center`}>
+                  <Sparkles className="mx-auto text-[#029078]" size={28} />
+                  <p className="mt-3 font-bold">Nenhum pedido ainda</p>
+                  <p className="mt-1 text-sm text-[#6E8A90]">Ex.: “confere o checkout” ou “corrige essa falha”.</p>
+                </div>
+              )}
+              {jarvisMensagens.map((m) => (
+                <article key={m.id} className={`${cardClass} p-4 sm:p-5`}>
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="text-xs font-bold uppercase tracking-wide text-[#6E8A90]">
+                      {formatDate(m.created_at)}{m.prioridade === "alta" ? " · alta" : ""}
+                    </p>
+                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-black ring-1 ${m.status === "pronto" ? "bg-[#E7F6F0] text-[#0AA676] ring-[#BDE8D2]" : m.status === "trabalhando" ? "bg-[#E6F4F1] text-[#029078] ring-[#BFE3DA]" : "bg-amber-50 text-amber-700 ring-amber-200"}`}>
+                      {JARVIS_STATUS_LABEL[m.status]}
+                    </span>
+                  </div>
+                  <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed">{m.mensagem}</p>
+                  {m.resposta && (
+                    <div className="mt-4 rounded-2xl bg-[#F0F7E2] p-4">
+                      <p className="text-xs font-black uppercase tracking-wide text-[#5C8A1E]">Jarvis</p>
+                      <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#063344]">{m.resposta}</p>
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+
+            <form onSubmit={sendJarvis} className={`${cardClass} sticky bottom-24 mt-4 p-4`}>
+              <label className={labelClass} htmlFor="jarvis-pedido">Pedido para o Jarvis</label>
+              <textarea
+                id="jarvis-pedido"
+                value={jarvisTexto}
+                onChange={(e) => setJarvisTexto(e.target.value)}
+                maxLength={4000}
+                rows={3}
+                placeholder="O que você quer que eu faça?"
+                className={`${inputClass} mt-2 resize-none`}
+              />
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => setJarvisPrioridade((v) => (v === "alta" ? "normal" : "alta"))}
+                  className={`min-h-11 rounded-full px-4 text-sm font-bold ${jarvisPrioridade === "alta" ? "bg-[#063344] text-white" : chipIdle}`}
+                >
+                  Prioridade alta
+                </button>
+                <button type="submit" disabled={jarvisBusy || !jarvisTexto.trim()} className={`flex min-h-11 items-center gap-2 rounded-2xl px-5 text-sm font-black ${primaryBtn}`}>
+                  <Send size={16} /> {jarvisBusy ? "Enviando…" : "Enviar"}
+                </button>
+              </div>
+              <p className="mt-3 text-xs text-[#93A9AE]">Nunca manda senha ou código por aqui.</p>
+              {jarvisError && <p className="mt-2 text-sm font-medium text-red-600">{jarvisError}</p>}
+              {jarvisNotice && <p className="mt-2 text-sm font-medium text-[#029078]">{jarvisNotice}</p>}
+            </form>
+          </section>
+        )}
       </div>
 
       <nav
         aria-label="Navegação do painel"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E4EEEC] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
       >
-        <div className="mx-auto grid w-full max-w-md grid-cols-4 px-3 py-2">
+        <div className="mx-auto grid w-full max-w-xl grid-cols-5 px-3 py-2">
           <NavButton
             active={tab === "resumo"}
             label="Resumo"
@@ -1958,6 +2113,12 @@ function Page() {
             label="Contatos"
             onClick={() => setTab("contatos")}
             icon={<Phone size={20} />}
+          />
+          <NavButton
+            active={tab === "jarvis"}
+            label="Jarvis"
+            onClick={() => setTab("jarvis")}
+            icon={<Sparkles size={20} />}
           />
           <NavButton
             active={tab === "gateways"}
