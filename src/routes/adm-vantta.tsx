@@ -12,6 +12,7 @@ import {
   Mail,
   MessageCircle,
   Pencil,
+  Phone,
   Plus,
   RefreshCw,
   Search,
@@ -30,6 +31,23 @@ import {
   type RankItem,
 } from "@/lib/adm-metrics";
 import type { Gateway } from "@/lib/gateways";
+import {
+  CONTATO_ORIGEM_LABEL,
+  CONTATO_ORIGENS,
+  CONTATO_STATUS_LABEL,
+  CONTATO_STATUSES,
+  REGIONS,
+  contactDddRanking,
+  contactRegionRanking,
+  dddFromPhone,
+  formatPhone,
+  isValidPhone,
+  normalizePhoneDigits,
+  regionFromPhone,
+  ufFromPhone,
+  type Contato,
+  type ContatoStatus,
+} from "@/lib/contatos";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/site-config";
 
 /**
@@ -46,7 +64,7 @@ const SESSION_KEY = "vantta-adm-session";
 const PLAN_NAMES = ["Individual", "Duplo", "Triplo", "Quarteto", "TotalPass Família"] as const;
 const STATUSES = ["novo", "conversando", "pagou", "ativado"] as const;
 type Status = (typeof STATUSES)[number];
-type Tab = "resumo" | "cadastros" | "gateways";
+type Tab = "resumo" | "cadastros" | "contatos" | "gateways";
 
 const STATUS_LABEL: Record<string, string> = {
   novo: "Novo",
@@ -60,6 +78,11 @@ const STATUS_STYLE: Record<string, string> = {
   conversando: "bg-[#E6F4F1] text-[#029078] ring-[#BFE3DA]",
   pagou: "bg-[#E7F6F0] text-[#0AA676] ring-[#BDE8D2]",
   ativado: "bg-[#F0F7E2] text-[#5C8A1E] ring-[#DCEBC0]",
+};
+const CONTATO_STATUS_STYLE: Record<string, string> = {
+  comprou: "bg-[#E7F6F0] text-[#0AA676] ring-[#BDE8D2]",
+  nao_comprou: "bg-red-50 text-red-700 ring-red-200",
+  sem_classificacao: "bg-[#EDF3F2] text-[#40636C] ring-[#DCE8E6]",
 };
 const PERIODS: Array<{ id: Period; label: string }> = [
   { id: "hoje", label: "Hoje" },
@@ -102,6 +125,23 @@ type GatewayForm = {
   observacao: string;
   links: Record<string, string>;
 };
+
+type ContatoForm = {
+  id?: string;
+  nome: string;
+  telefone: string;
+  status: ContatoStatus;
+  origem: string;
+  observacao: string;
+};
+
+const emptyContatoForm = (): ContatoForm => ({
+  nome: "",
+  telefone: "",
+  status: "sem_classificacao",
+  origem: "whatsapp",
+  observacao: "",
+});
 
 const emptyGatewayForm = (prioridade = 100): GatewayForm => ({
   nome: "",
@@ -203,12 +243,23 @@ function Page() {
   const [gatewayBusy, setGatewayBusy] = useState(false);
   const [gatewayError, setGatewayError] = useState("");
   const [gatewayNotice, setGatewayNotice] = useState("");
+  const [contatos, setContatos] = useState<Contato[]>([]);
+  const [contatosSetupNeeded, setContatosSetupNeeded] = useState(false);
+  const [contatoSearch, setContatoSearch] = useState("");
+  const [contatoFilter, setContatoFilter] = useState<string>("todos");
+  const [contatoRegion, setContatoRegion] = useState<string>("todas");
+  const [contatoForm, setContatoForm] = useState<ContatoForm | null>(null);
+  const [contatoBusy, setContatoBusy] = useState(false);
+  const [contatoError, setContatoError] = useState("");
+  const [contatoNotice, setContatoNotice] = useState("");
+  const [updatingContato, setUpdatingContato] = useState("");
 
   const logout = useCallback(() => {
     sessionStorage.removeItem(SESSION_KEY);
     setSession(null);
     setRows([]);
     setGateways([]);
+    setContatos([]);
   }, []);
 
   const loadGateways = useCallback(async (token: string) => {
@@ -228,6 +279,34 @@ function Page() {
     } catch {
       setGateways([]);
       setGatewaySetupNeeded(true);
+    }
+  }, []);
+
+  const loadContatos = useCallback(async (token: string) => {
+    try {
+      const all: Contato[] = [];
+      let offset = 0;
+      for (;;) {
+        const res = await authFetch(
+          `/rest/v1/vantta_contatos?select=id,nome,telefone,status,origem,observacao,created_at,updated_at&order=nome.asc,created_at.desc&limit=1000&offset=${offset}`,
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+        if (!res.ok) {
+          // Antes do SQL de contatos a tabela não existe: aba mostra o aviso.
+          setContatos([]);
+          setContatosSetupNeeded(true);
+          return;
+        }
+        const page = (await res.json()) as Contato[];
+        all.push(...page);
+        if (page.length < 1000) break;
+        offset += page.length;
+      }
+      setContatos(all);
+      setContatosSetupNeeded(false);
+    } catch {
+      setContatos([]);
+      setContatosSetupNeeded(true);
     }
   }, []);
 
@@ -270,13 +349,14 @@ function Page() {
         }
         setRows(all);
         void loadGateways(token);
+        void loadContatos(token);
       } catch {
         setLoadError("Não consegui carregar os dados. Tenta atualizar.");
       } finally {
         setLoading(false);
       }
     },
-    [loadGateways, logout],
+    [loadContatos, loadGateways, logout],
   );
 
   useEffect(() => {
@@ -560,6 +640,97 @@ function Page() {
     }
   }
 
+  async function saveContato(e: FormEvent) {
+    e.preventDefault();
+    if (!contatoForm || !session) return;
+    setContatoError("");
+    setContatoNotice("");
+    const nome = contatoForm.nome.trim();
+    if (!isValidPhone(contatoForm.telefone)) {
+      return setContatoError("Telefone inválido: informe DDD + número.");
+    }
+    const telefone = normalizePhoneDigits(contatoForm.telefone);
+    const duplicate = contatos.find(
+      (c) => normalizePhoneDigits(c.telefone) === telefone && c.id !== contatoForm.id,
+    );
+    if (duplicate) {
+      return setContatoError(`Esse número já está salvo${duplicate.nome ? ` como ${duplicate.nome}` : ""}.`);
+    }
+    const payload = {
+      nome,
+      telefone,
+      status: contatoForm.status,
+      origem: contatoForm.origem,
+      observacao: contatoForm.observacao.trim() || null,
+      updated_at: new Date().toISOString(),
+    };
+    setContatoBusy(true);
+    try {
+      if (contatoForm.id) {
+        await gatewayRequest(`/rest/v1/vantta_contatos?id=eq.${encodeURIComponent(contatoForm.id)}`, {
+          method: "PATCH",
+          body: JSON.stringify(payload),
+        });
+      } else {
+        await gatewayRequest("/rest/v1/vantta_contatos", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+      }
+      setContatoForm(null);
+      setContatoNotice("Contato salvo.");
+      await loadContatos(session.access_token);
+    } catch (err) {
+      setContatoError(
+        contatosSetupNeeded
+          ? "Tabela de contatos ainda não criada no banco (SQL pendente)."
+          : `Não consegui salvar: ${err instanceof Error ? err.message : "erro"}`,
+      );
+    } finally {
+      setContatoBusy(false);
+    }
+  }
+
+  async function changeContatoStatus(contato: Contato, status: ContatoStatus) {
+    if (!session) return;
+    setUpdatingContato(contato.id);
+    setContatoError("");
+    try {
+      const res = await gatewayRequest(
+        `/rest/v1/vantta_contatos?id=eq.${encodeURIComponent(contato.id)}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ status, updated_at: new Date().toISOString() }),
+        },
+      );
+      const updated = (await res.json()) as Contato[];
+      setContatos((prev) =>
+        prev.map((c) => (c.id === contato.id ? { ...c, ...(updated[0] ?? {}), status } : c)),
+      );
+    } catch (err) {
+      setContatoError(`Não consegui mudar o status: ${err instanceof Error ? err.message : "erro"}`);
+    } finally {
+      setUpdatingContato("");
+    }
+  }
+
+  async function deleteContato(contato: Contato) {
+    if (!session) return;
+    if (!window.confirm(`Excluir o contato ${contato.nome || formatPhone(contato.telefone)}?`)) return;
+    setContatoBusy(true);
+    setContatoError("");
+    try {
+      await gatewayRequest(`/rest/v1/vantta_contatos?id=eq.${encodeURIComponent(contato.id)}`, {
+        method: "DELETE",
+      });
+      await loadContatos(session.access_token);
+    } catch (err) {
+      setContatoError(`Não consegui excluir: ${err instanceof Error ? err.message : "erro"}`);
+    } finally {
+      setContatoBusy(false);
+    }
+  }
+
   const metrics = useMemo(
     () => computeMetrics(rows, period, { hideTests }),
     [rows, period, hideTests],
@@ -581,6 +752,40 @@ function Page() {
         .some((v) => (v as string).toLowerCase().includes(q));
     });
   }, [rows, search, filter, hideTests]);
+
+  const contatoCounts = useMemo(() => {
+    const c: Record<string, number> = { todos: contatos.length };
+    for (const s of CONTATO_STATUSES) {
+      c[s] = contatos.filter((x) => (x.status ?? "sem_classificacao") === s).length;
+    }
+    return c;
+  }, [contatos]);
+  const regionRanking = useMemo(() => contactRegionRanking(contatos), [contatos]);
+  const dddRanking = useMemo(() => contactDddRanking(contatos), [contatos]);
+  const visibleContatos = useMemo(() => {
+    const q = contatoSearch.trim().toLowerCase();
+    const qDigits = q.replace(/\D/g, "");
+    return contatos.filter((c) => {
+      if (contatoFilter !== "todos" && (c.status ?? "sem_classificacao") !== contatoFilter) {
+        return false;
+      }
+      if (contatoRegion !== "todas" && (regionFromPhone(c.telefone) ?? "Sem DDD") !== contatoRegion) {
+        return false;
+      }
+      if (!q) return true;
+      const haystack = [
+        c.nome,
+        c.origem ? CONTATO_ORIGEM_LABEL[c.origem] ?? c.origem : "",
+        c.observacao,
+        ufFromPhone(c.telefone),
+        regionFromPhone(c.telefone),
+        dddFromPhone(c.telefone) ? `ddd ${dddFromPhone(c.telefone)}` : "",
+      ]
+        .filter(Boolean)
+        .some((v) => (v as string).toLowerCase().includes(q));
+      return haystack || (!!qDigits && normalizePhoneDigits(c.telefone).includes(qDigits));
+    });
+  }, [contatos, contatoSearch, contatoFilter, contatoRegion]);
 
   if (checking) {
     return (
@@ -998,6 +1203,346 @@ function Page() {
           </section>
         )}
 
+        {tab === "contatos" && (
+          <section aria-label="Contatos">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-2xl font-black">Contatos</h2>
+                <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#6E8A90]">
+                  Quem comprou, quem não comprou e de onde vem cada número.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setContatoForm(emptyContatoForm())}
+                className={`flex min-h-11 shrink-0 items-center gap-2 rounded-2xl px-3 text-sm font-black ${primaryBtn}`}
+              >
+                <Plus size={17} /> Novo
+              </button>
+            </div>
+
+            {contatosSetupNeeded && (
+              <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-800">
+                Tabela de contatos ainda não criada no banco. Rode o SQL{" "}
+                <code className="font-bold">supabase/painel-adm-contatos.sql</code> no Supabase
+                para liberar esta aba.
+              </p>
+            )}
+            {contatoError && (
+              <p className="mt-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                {contatoError}
+              </p>
+            )}
+            {contatoNotice && (
+              <p className="mt-3 rounded-2xl border border-[#BDE8D2] bg-[#E7F6F0] p-4 text-sm text-[#029078]">
+                {contatoNotice}
+              </p>
+            )}
+
+            <div className="relative mt-4">
+              <Search
+                size={18}
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#93A9AE]"
+              />
+              <input
+                type="search"
+                value={contatoSearch}
+                onChange={(e) => setContatoSearch(e.target.value)}
+                placeholder="Buscar nome, número, DDD ou região"
+                className={`${inputClass} pl-11`}
+              />
+            </div>
+
+            <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+              {["todos", ...CONTATO_STATUSES].map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setContatoFilter(s)}
+                  className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-bold ${
+                    contatoFilter === s ? "bg-[#063344] text-white" : chipIdle
+                  }`}
+                >
+                  {s === "todos" ? "Todos" : CONTATO_STATUS_LABEL[s as ContatoStatus]} ·{" "}
+                  {contatoCounts[s] ?? 0}
+                </button>
+              ))}
+            </div>
+
+            <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+              {["todas", ...REGIONS, "Sem DDD"].map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setContatoRegion(r)}
+                  className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-bold ${
+                    contatoRegion === r
+                      ? "bg-gradient-to-r from-[#029078] to-[#0AA676] text-white"
+                      : chipIdle
+                  }`}
+                >
+                  {r === "todas" ? "Todas as regiões" : r}
+                </button>
+              ))}
+            </div>
+
+            {contatos.length > 0 && (
+              <details className={`${cardClass} mt-4 p-5`}>
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-bold">
+                  Região pelo DDD
+                  <span className="text-sm font-semibold text-[#029078]">
+                    {regionRanking[0]
+                      ? `${regionRanking[0].label} · ${regionRanking[0].pct}%`
+                      : ""}
+                  </span>
+                </summary>
+                <p className="text-xs text-[#6E8A90]">
+                  Base para mirar tráfego pago onde já existe demanda.
+                </p>
+                <div className="mt-4 grid gap-4">
+                  {regionRanking.map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() =>
+                        setContatoRegion(contatoRegion === item.label ? "todas" : item.label)
+                      }
+                      className="block w-full text-left"
+                    >
+                      <span className="flex items-baseline justify-between gap-3 text-sm">
+                        <span className="min-w-0 truncate font-semibold">{item.label}</span>
+                        <span className="shrink-0 tabular-nums text-[#40636C]">
+                          {item.total} contatos · {item.pct}% · {item.comprou} compraram (
+                          {item.conversao}%)
+                        </span>
+                      </span>
+                      <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-[#EDF3F2]">
+                        <span
+                          className="block h-full rounded-full bg-gradient-to-r from-[#029078] via-[#0AA676] to-[#8AC038]"
+                          style={{
+                            width: `${Math.max(6, (item.total / Math.max(1, regionRanking[0]?.total ?? 1)) * 100)}%`,
+                          }}
+                        />
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                {dddRanking.length > 0 && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {dddRanking.map((d) => (
+                      <button
+                        key={d.ddd}
+                        type="button"
+                        onClick={() => setContatoSearch(`ddd ${d.ddd}`)}
+                        className="min-h-9 rounded-full bg-[#EDF3F2] px-3 text-xs font-bold text-[#40636C]"
+                      >
+                        DDD {d.ddd} · {d.uf} · {d.total}
+                        {d.comprou > 0 ? ` · ${d.comprou} compraram` : ""}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </details>
+            )}
+
+            {contatoForm && (
+              <form onSubmit={saveContato} className={`${cardClass} mt-4 p-4 sm:p-5`}>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-black">
+                    {contatoForm.id ? "Editar contato" : "Novo contato"}
+                  </h3>
+                  <button
+                    type="button"
+                    aria-label="Fechar formulário"
+                    onClick={() => setContatoForm(null)}
+                    className="grid h-11 w-11 place-items-center rounded-2xl border border-[#E0EBE9] bg-white text-[#063344]"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <Field label="Nome">
+                    <input
+                      className={inputClass}
+                      value={contatoForm.nome}
+                      onChange={(e) => setContatoForm({ ...contatoForm, nome: e.target.value })}
+                      placeholder="Nome do contato"
+                    />
+                  </Field>
+                  <Field label="Telefone (DDD + número)">
+                    <input
+                      className={inputClass}
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      value={contatoForm.telefone}
+                      onChange={(e) =>
+                        setContatoForm({ ...contatoForm, telefone: e.target.value })
+                      }
+                      placeholder="(24) 99999-9999"
+                      required
+                    />
+                  </Field>
+                  <Field label="Status">
+                    <select
+                      className={inputClass}
+                      value={contatoForm.status}
+                      onChange={(e) =>
+                        setContatoForm({ ...contatoForm, status: e.target.value as ContatoStatus })
+                      }
+                    >
+                      {CONTATO_STATUSES.map((s) => (
+                        <option key={s} value={s}>
+                          {CONTATO_STATUS_LABEL[s]}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Origem">
+                    <select
+                      className={inputClass}
+                      value={contatoForm.origem}
+                      onChange={(e) => setContatoForm({ ...contatoForm, origem: e.target.value })}
+                    >
+                      {CONTATO_ORIGENS.map((o) => (
+                        <option key={o} value={o}>
+                          {CONTATO_ORIGEM_LABEL[o]}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+                <div className="mt-4">
+                  <Field label="Observação">
+                    <input
+                      className={inputClass}
+                      value={contatoForm.observacao}
+                      onChange={(e) =>
+                        setContatoForm({ ...contatoForm, observacao: e.target.value })
+                      }
+                      placeholder="Opcional"
+                    />
+                  </Field>
+                </div>
+                <button
+                  type="submit"
+                  disabled={contatoBusy}
+                  className={`mt-5 min-h-12 w-full rounded-2xl px-4 text-sm font-black ${primaryBtn}`}
+                >
+                  {contatoBusy ? "Salvando…" : "Salvar contato"}
+                </button>
+              </form>
+            )}
+
+            {!contatosSetupNeeded && contatos.length === 0 && !contatoForm && (
+              <p className={`${cardClass} mt-4 p-5 text-sm text-[#40636C]`}>
+                Nenhum contato salvo ainda. Toque em Novo para adicionar o primeiro.
+              </p>
+            )}
+
+            <div className="mt-4 grid gap-3">
+              {visibleContatos.map((c) => {
+                const status = (c.status ?? "sem_classificacao") as ContatoStatus;
+                const ddd = dddFromPhone(c.telefone);
+                const uf = ufFromPhone(c.telefone);
+                const region = regionFromPhone(c.telefone);
+                const wa = `https://wa.me/${normalizePhoneDigits(c.telefone)}`;
+                return (
+                  <article key={c.id} className={`${cardClass} p-4 sm:p-5`}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="truncate font-bold">{c.nome || "Sem nome"}</h3>
+                        <p className="mt-1 text-sm tabular-nums text-[#40636C]">
+                          {formatPhone(c.telefone)}
+                        </p>
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-black ring-1 ${CONTATO_STATUS_STYLE[status] ?? CONTATO_STATUS_STYLE.sem_classificacao}`}
+                      >
+                        {CONTATO_STATUS_LABEL[status] ?? status}
+                      </span>
+                    </div>
+                    <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
+                      {ddd && (
+                        <span className="rounded-full bg-[#EDF3F2] px-2.5 py-1 text-[#40636C]">
+                          DDD {ddd}
+                          {uf ? ` · ${uf}` : ""}
+                          {region ? ` · ${region}` : ""}
+                        </span>
+                      )}
+                    </div>
+                    {c.observacao && (
+                      <p className="mt-3 text-sm leading-relaxed text-[#40636C]">{c.observacao}</p>
+                    )}
+                    <div className="mt-4 grid grid-cols-[1fr_auto_auto_auto] items-center gap-2">
+                      <label className="sr-only" htmlFor={`contato-status-${c.id}`}>
+                        Status do contato
+                      </label>
+                      <select
+                        id={`contato-status-${c.id}`}
+                        value={status}
+                        disabled={updatingContato === c.id}
+                        onChange={(e) =>
+                          void changeContatoStatus(c, e.target.value as ContatoStatus)
+                        }
+                        className="min-h-11 w-full rounded-2xl border border-[#DCE8E6] bg-white px-3 text-sm font-bold text-[#063344] outline-none focus:border-[#0AA676]"
+                      >
+                        {CONTATO_STATUSES.map((s) => (
+                          <option key={s} value={s}>
+                            {CONTATO_STATUS_LABEL[s]}
+                          </option>
+                        ))}
+                      </select>
+                      <a
+                        href={wa}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label="Chamar no WhatsApp"
+                        className="grid h-11 w-11 place-items-center rounded-2xl bg-[#0AA676] text-white"
+                      >
+                        <MessageCircle size={19} />
+                      </a>
+                      <button
+                        type="button"
+                        aria-label="Editar contato"
+                        onClick={() =>
+                          setContatoForm({
+                            id: c.id,
+                            nome: c.nome ?? "",
+                            telefone: formatPhone(c.telefone),
+                            status,
+                            origem: c.origem ?? "manual",
+                            observacao: c.observacao ?? "",
+                          })
+                        }
+                        className="grid h-11 w-11 place-items-center rounded-2xl border border-[#E0EBE9] bg-white text-[#063344]"
+                      >
+                        <Pencil size={17} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Excluir contato"
+                        disabled={contatoBusy}
+                        onClick={() => void deleteContato(c)}
+                        className="grid h-11 w-11 place-items-center rounded-2xl border border-red-200 bg-red-50 text-red-700 disabled:opacity-50"
+                      >
+                        <Trash2 size={17} />
+                      </button>
+                    </div>
+                    {updatingContato === c.id && (
+                      <p className="mt-2 text-xs text-[#6E8A90]">Salvando status…</p>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+
+            {contatos.length > 0 && visibleContatos.length === 0 && (
+              <p className="mt-5 text-sm text-[#6E8A90]">Nada encontrado nesse filtro/busca.</p>
+            )}
+          </section>
+        )}
+
         {tab === "gateways" && (
           <section aria-label="Gateways">
             <div className="flex items-start justify-between gap-3">
@@ -1336,7 +1881,7 @@ function Page() {
         aria-label="Navegação do painel"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E4EEEC] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
       >
-        <div className="mx-auto grid w-full max-w-md grid-cols-3 px-3 py-2">
+        <div className="mx-auto grid w-full max-w-md grid-cols-4 px-3 py-2">
           <NavButton
             active={tab === "resumo"}
             label="Resumo"
@@ -1348,6 +1893,12 @@ function Page() {
             label="Cadastros"
             onClick={() => setTab("cadastros")}
             icon={<Users size={20} />}
+          />
+          <NavButton
+            active={tab === "contatos"}
+            label="Contatos"
+            onClick={() => setTab("contatos")}
+            icon={<Phone size={20} />}
           />
           <NavButton
             active={tab === "gateways"}
