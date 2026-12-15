@@ -26,9 +26,9 @@ export const PLANS = [
 /** Checkout Cakto por plano (Pix). Taxa de R$ 0,99 somada ao comprador. */
 export const CAKTO_FEE = 0.99;
 export const CAKTO_CHECKOUT: Record<string,string> = {
-  Individual: "https://pay.cakto.com.br/ryh7yi9_1471216",
-  Duplo: "https://pay.cakto.com.br/3anmebx",
-  Triplo: "https://pay.cakto.com.br/bqn9euf",
-  Quarteto: "https://pay.cakto.com.br/7fjzeqv",
-  "TotalPass Família": "https://pay.cakto.com.br/t2jcqkn",
+  Individual: "https://pay.cakto.com.br/cw2gfga_1472076",
+  Duplo: "https://pay.cakto.com.br/ia9ghri",
+  Triplo: "https://pay.cakto.com.br/327o55g",
+  Quarteto: "https://pay.cakto.com.br/3emuvc4",
+  "TotalPass Família": "https://pay.cakto.com.br/36w346h",
 };
