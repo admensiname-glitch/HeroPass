@@ -1944,8 +1944,8 @@ function Page() {
                   gw.ativo && gw.status === "online"
                     ? "bg-[#0AA676]"
                     : gw.status === "manutencao"
-                      ? "bg-[var(--adm-aviso-fundo)]0"
-                      : "bg-[var(--adm-erro-fundo)]0";
+                      ? "bg-[var(--adm-aviso-texto)]"
+                      : "bg-[var(--adm-erro-texto)]";
                 return (
                   <article key={gw.id} className={`${cardClass} p-4 sm:p-5`}>
                     <div className="flex items-start justify-between gap-3">
