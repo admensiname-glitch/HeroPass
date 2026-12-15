@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, WHATSAPP_URL } from "@/lib/site-config";
 
 export const Route = createFileRoute("/contratar")({
@@ -69,9 +69,8 @@ function CheckoutPage() {
   const [cep, setCep] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [people, setPeople] = useState<Person[]>(() => Array.from({ length: 5 }, emptyPerson));
-  const [dependentCount, setDependentCount] = useState(0);
 
-  const visibleCount = selectedPlatform === "TotalPass" ? 1 + dependentCount : wellhubPlan.people;
+  const visibleCount = selectedPlatform === "TotalPass" ? 1 : wellhubPlan.people;
   const visiblePeople = people.slice(0, visibleCount);
 
   const updatePerson = (index: number, key: keyof Person, value: string) => {
@@ -79,7 +78,7 @@ function CheckoutPage() {
     setPeople((prev) => prev.map((p, i) => (i === index ? { ...p, [key]: formatted } : p)));
   };
 
-  const personLabel = (index: number) => (index === 0 ? "Titular" : selectedPlatform === "TotalPass" ? `Dependente ${index}` : `Participante ${index + 1}`);
+  const personLabel = (index: number) => (index === 0 ? "Titular" : `Participante ${index + 1}`);
 
   return (
     <main className="checkout-page">
@@ -120,6 +119,7 @@ function CheckoutPage() {
                 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email.trim())) problems.push([`p${i}-email`, `Informe um e-mail válido para o ${who.toLowerCase()}.`]);
               });
               if (digits(cep).length !== 8) problems.push(["cep", "Informe um CEP com 8 dígitos."]);
+              if (!receipt) problems.push(["comprovante", "Anexe o comprovante de pagamento para enviar sua solicitação."]);
               if (!accepted) problems.push(["aceite", "É preciso aceitar os Termos e a Política de Privacidade para continuar."]);
 
               // Clear previous custom validity, then set current ones.
@@ -295,7 +295,7 @@ function CheckoutPage() {
                   <strong>{visibleCount === 1 ? "Dados do titular" : "Dados dos participantes"}</strong>
                   <small>
                     {selectedPlatform === "TotalPass"
-                      ? "Titular obrigatório. Dependentes são opcionais — adicione até 4."
+                      ? "Só os dados do titular. Os dependentes a gente cadastra com você depois."
                       : `Preencha os dados de ${wellhubPlan.people === 1 ? "você" : `cada um dos ${wellhubPlan.people} participantes`}.`}
                   </small>
                 </div>
@@ -305,24 +305,7 @@ function CheckoutPage() {
                 <fieldset className="checkout-person" key={index}>
                   <legend>
                     {personLabel(index)}
-                    {selectedPlatform === "TotalPass" && index > 0 && (
-                      <button
-                        type="button"
-                        className="checkout-person-remove"
-                        onClick={() => {
-                          setPeople((prev) => {
-                            const next = [...prev];
-                            next.splice(index, 1);
-                            next.push(emptyPerson());
-                            return next;
-                          });
-                          setDependentCount((c) => Math.max(0, c - 1));
-                        }}
-                      >
-                        <Trash2 size={14} /> Remover
-                      </button>
-                    )}
-                  </legend>
+                                      </legend>
                   <div className="checkout-fields">
                     <label className="checkout-field checkout-field-full">
                       <span>Nome completo</span>
@@ -354,12 +337,7 @@ function CheckoutPage() {
                 </fieldset>
               ))}
 
-              {selectedPlatform === "TotalPass" && dependentCount < 4 && (
-                <button type="button" className="checkout-add-dependent" onClick={() => setDependentCount((c) => Math.min(4, c + 1))}>
-                  <Plus size={16} /> Adicionar dependente ({dependentCount}/4)
-                </button>
-              )}
-            </div>
+                          </div>
 
             <div className="checkout-choice-group">
               <div className="checkout-choice-heading">
@@ -386,13 +364,14 @@ function CheckoutPage() {
             <div className="checkout-choice-group">
               <div className="checkout-choice-heading">
                 <span>04</span>
-                <div><strong>Já pagou? Anexe o comprovante</strong><small>Opcional — foto ou PDF de até 10 MB. Ajuda a liberar sua adesão mais rápido.</small></div>
+                <div><strong>Anexe o comprovante de pagamento</strong><small>Obrigatório — foto ou PDF de até 10 MB. É assim que confirmamos seu pagamento e liberamos a adesão.</small></div>
               </div>
               <label className="checkout-field checkout-field-full">
                 <span>Comprovante de pagamento (foto ou PDF)</span>
                 <input
                   name="comprovante"
                   type="file"
+                  required
                   accept="image/*,application/pdf"
                   onChange={(event) => {
                     const file = event.currentTarget.files?.[0] ?? null;

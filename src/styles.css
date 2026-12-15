@@ -4481,3 +4481,26 @@ body { font-family: "Sora", ui-sans-serif, sans-serif; }
   .checkout-add-dependent { width: 100%; justify-content: center; }
   .checkout-plan-summary { align-items: flex-start; }
 }
+
+/* Premium sóbrio 2026-12-14: seriedade, respiro, menos ruído (inspiração estrutural, identidade Vantta) */
+.vt-page, .checkout-page { font-family: "Sora", sans-serif; }
+.vt-hero-tags { display: none; }
+.vt-note { font-size: 13.5px !important; color: #5f7a80 !important; line-height: 1.7; }
+.vt-section, .vt-wellhub { padding: 120px 0; }
+.vt-section-heading { max-width: 720px; margin-bottom: 56px; }
+.vt-section-heading h2, .vt-wellhub-copy h2 { letter-spacing: -1.6px; }
+.vt-benefit-card, .vt-plan-card, .vt-compare-card, .vt-step-card { border-radius: 24px; box-shadow: 0 10px 30px #073d460d; }
+.vt-benefit-card:hover, .vt-plan-card:hover { box-shadow: 0 20px 44px #073d4618; }
+.vt-discover { border-radius: 28px; }
+.vt-plan-badge { letter-spacing: 1.4px; }
+.checkout-form { border-radius: 28px; box-shadow: 0 24px 60px #073d4614; }
+.checkout-person { background: #fff; border-color: #e3ebf2; border-radius: 20px; padding: 26px; }
+.checkout-terms { background: #fff; border-radius: 16px; padding: 18px; font-size: 13px; }
+.checkout-payment-note { font-size: 12.5px; color: #6b7a8d; line-height: 1.6; }
+.checkout-field input { border-radius: 14px; }
+.checkout-submit { border-radius: 16px; letter-spacing: .2px; }
+@media (max-width: 720px) {
+  .vt-section, .vt-wellhub { padding: 76px 0; }
+  .vt-section-heading { margin-bottom: 38px; }
+  .checkout-person { padding: 20px 16px; }
+}
