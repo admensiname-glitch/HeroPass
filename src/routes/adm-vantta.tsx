@@ -39,6 +39,9 @@ import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/site-config";
  */
 
 const ADMIN_EMAIL = "gabrieldejesuskk@gmail.com";
+const ADMIN_EMAILS = [ADMIN_EMAIL, "alemoreira2236@gmail.com"] as const;
+const isAdminEmail = (value?: string | null) =>
+  !!value && (ADMIN_EMAILS as readonly string[]).includes(value.trim().toLowerCase());
 const SESSION_KEY = "vantta-adm-session";
 const PLAN_NAMES = ["Individual", "Duplo", "Triplo", "Quarteto", "TotalPass Família"] as const;
 const STATUSES = ["novo", "conversando", "pagou", "ativado"] as const;
@@ -290,7 +293,7 @@ function Page() {
           return;
         }
         const user = (await res.json()) as { email?: string };
-        if (user.email !== ADMIN_EMAIL) {
+        if (!isAdminEmail(user.email)) {
           sessionStorage.removeItem(SESSION_KEY);
           return;
         }
@@ -309,7 +312,7 @@ function Page() {
     setAuthError("");
     setAuthNotice("");
     const mail = email.trim().toLowerCase();
-    if (mail !== ADMIN_EMAIL) {
+    if (!isAdminEmail(mail)) {
       setAuthError("Esse e-mail não tem acesso ao painel.");
       return;
     }
