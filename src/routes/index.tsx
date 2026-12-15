@@ -37,14 +37,14 @@ export const Route = createFileRoute("/")({
         content:
           "Mais benefícios para sua vida. Menos preocupações no seu dia a dia.",
       },
-      { property: "og:image", content: "https://www.vanttaclube.shop/__l5e/assets-v1/07da6ef5-1466-4e9c-a527-091407dc24e8/vantta-hero-preview.jpeg" },
+      { property: "og:image", content: "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-banner.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Vantta Clube | Um clube, muitas vantagens" },
       {
         name: "twitter:description",
         content: "Mais benefícios para sua vida. Menos preocupações no seu dia a dia.",
       },
-      { name: "twitter:image", content: "https://www.vanttaclube.shop/__l5e/assets-v1/07da6ef5-1466-4e9c-a527-091407dc24e8/vantta-hero-preview.jpeg" },
+      { name: "twitter:image", content: "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-banner.jpg" },
     ],
   }),
   component: HomePage,
@@ -53,21 +53,12 @@ export const Route = createFileRoute("/")({
 export function VanttaBrand({ href = "#inicio" }: { href?: string }) {
   return (
     <a className="vt-brand" href={href} aria-label="Vantta Clube - início">
-      <span className="vt-brand-symbol" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
-          <path
-            d="M4 4l8 16L20 4h-4.2L12 12.4 8.2 4H4z"
-            fill="currentColor"
-          />
-          <path
-            d="M17.5 3.5c1.8.2 3 1.4 3.2 3.2-1.8-.2-3-1.4-3.2-3.2z"
-            fill="#b8e62e"
-          />
-        </svg>
-      </span>
-      <span className="vt-brand-word">
-        vantta<small>CLUBE</small>
-      </span>
+      <img
+        className="vt-brand-logo"
+        src="https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-logo.jpg"
+        alt="Vantta Clube"
+        loading="eager"
+      />
     </a>
   );
 }
@@ -270,8 +261,8 @@ function HomePage() {
           </div>
           <div className="vt-hero-art">
             <img
-              src="https://www.vanttaclube.shop/__l5e/assets-v1/07da6ef5-1466-4e9c-a527-091407dc24e8/vantta-hero-preview.jpeg"
-              alt="Vida Vantta Clube"
+              src="https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-hero.jpg"
+              alt="Vantta Clube — Wellhub em destaque"
               loading="eager"
               fetchPriority="high"
             />
@@ -303,7 +294,7 @@ function HomePage() {
             </a>
           </div>
           <div className="vt-wellhub-card">
-            <img src="https://www.vanttaclube.shop/__l5e/assets-v1/076d7621-36c1-4d65-a66b-e50a87ea51c8/wellhub-logo.png" alt="Wellhub" loading="lazy" />
+            <img className="vt-wellhub-art" src="https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-banner.jpg" alt="Vantta Clube — Wellhub, descontos e economia" loading="lazy" />
             <div className="vt-wellhub-card-badges">
               <span>wellhub</span>
               <span>Vantta Saúde</span>
@@ -485,6 +476,12 @@ function HomePage() {
 
       <section className="vt-final">
         <div className="container vt-final-inner">
+          <img
+            className="vt-final-art"
+            src="https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-cta.jpg"
+            alt="Associada Vantta Clube com o celular na mão"
+            loading="lazy"
+          />
           <h2>Mais benefícios para sua vida. Menos preocupações no seu dia a dia.</h2>
           <p>
             Faça parte do Vantta Clube e tenha acesso a um universo de
