@@ -24,7 +24,7 @@ export type Gateway = {
   prioridade: number; // menor = tenta primeiro
   ativo: boolean;
   status: "online" | "offline" | "manutencao";
-  taxa: number; // somada ao cliente, ex.: 0.99
+  taxa: number; // custo interno da gateway, nunca somado ao cliente
   links: Record<string, string>; // plano -> URL de checkout
   // No banco atual `prefill` é boolean (true = repassar nome/e-mail/telefone/CPF).
   // Aceita também o formato texto antigo ("cakto" | "template" | "nenhum").
@@ -105,7 +105,7 @@ export async function resolveCheckout(
   if (chosen) {
     return {
       gatewayNome: chosen.nome,
-      taxa: Number(chosen.taxa) || 0,
+      taxa: 0, // cliente paga só o valor do plano, mesmo se a tabela tiver taxa interna
       url: applyPrefill(chosen, chosen.links[planName], buyer),
       fonte: "tabela",
     };

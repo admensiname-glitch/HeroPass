@@ -120,11 +120,10 @@ function CheckoutPage() {
               <p className="pay-sub">Seu cadastro foi recebido e seus dados já vão preenchidos para o pagamento. Para concluir, pague a associação anual via Pix no botão abaixo.</p>
               <div className="pay-lines">
                 <div><span>{selectedPlatform === "TotalPass" ? selectedPlan.name : `${selectedPlan.name} · Wellhub`} — associação anual</span><strong>{brl(selectedPlan.value)}</strong></div>
-                <div><span>Taxa de processamento</span><strong>{brl(resolvedCheckout?.taxa ?? 0.99)}</strong></div>
-                <div className="pay-total"><span>Total no Pix</span><strong>{brl(selectedPlan.value + (resolvedCheckout?.taxa ?? 0.99))}</strong></div>
+                <div className="pay-total"><span>Total no Pix</span><strong>{brl(selectedPlan.value)}</strong></div>
               </div>
               <p className="pay-note">Mensalidade do app é separada e paga no aplicativo. Após a confirmação do Pix, nossa equipe libera seu acesso e te chama no WhatsApp.</p>
-              <a className="checkout-submit pay-button" href={resolvedCheckout?.url ?? "#"}>Pagar {brl(selectedPlan.value + (resolvedCheckout?.taxa ?? 0.99))} no Pix <ArrowRight size={18} /></a>
+              <a className="checkout-submit pay-button" href={resolvedCheckout?.url ?? "#"}>Pagar {brl(selectedPlan.value)} no Pix <ArrowRight size={18} /></a>
               <p className="checkout-secure"><ShieldCheck size={16} /> Pagamento processado com segurança. Precisa de ajuda? <a href={WHATSAPP_URL} target="_blank" rel="noreferrer">Chamar no WhatsApp</a></p>
               <button type="button" className="pay-back" onClick={()=>setShowCheckout(false)}>Voltar e revisar dados</button>
             </div>
@@ -211,8 +210,8 @@ function CheckoutPage() {
                   let response = await postSignup({
                     ...basePayload,
                     gateway: checkout.gatewayNome,
-                    taxa: checkout.taxa,
-                    valor_total: selectedPlan.value + checkout.taxa,
+                    taxa: 0,
+                    valor_total: selectedPlan.value,
                   });
                   if (!response.ok) {
                     // Antes do SQL v2 as colunas novas não existem: grava o cadastro base.
@@ -353,7 +352,7 @@ function CheckoutPage() {
                   </label>
                 ))}
               </div>
-              <p className="checkout-payment-note">Pagamento somente via Pix. A taxa de processamento da gateway é somada ao total e aparece no resumo antes de pagar.</p>
+              <p className="checkout-payment-note">Pagamento somente via Pix, pelo valor do plano escolhido, sem taxa adicional.</p>
             </div>
 
             <label className="checkout-terms">

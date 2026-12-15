@@ -199,7 +199,7 @@ const faqs = [
   {
     question: "Quais são as formas de pagamento da associação?",
     answer:
-      "Pix à vista, com taxa de processamento de R$ 0,99 somada ao total.",
+      "Pix à vista. O total é o valor do plano escolhido, sem taxa adicional para você.",
   },
   {
     question: "A ativação é automática após o pagamento?",

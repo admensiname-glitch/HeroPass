@@ -23,8 +23,8 @@ export const PLANS = [
   { name: "Quarteto", people: 4, price: "469,90" },
 ] as const;
 
-/** Checkout Cakto por plano (Pix). Taxa de R$ 0,99 somada ao comprador. */
-export const CAKTO_FEE = 0.99;
+/** Checkout Cakto por plano (Pix). Sem taxa adicional para o cliente: total = valor do plano. */
+export const CAKTO_FEE = 0;
 export const CAKTO_CHECKOUT: Record<string,string> = {
   Individual: "https://pay.cakto.com.br/cw2gfga_1472076",
   Duplo: "https://pay.cakto.com.br/ia9ghri",
