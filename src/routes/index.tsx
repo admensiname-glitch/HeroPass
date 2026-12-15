@@ -16,7 +16,6 @@ import {
   QrCode,
   ShieldCheck,
   ShoppingBag,
-  Smartphone,
   Sparkles,
   Stethoscope,
   Ticket,
@@ -82,7 +81,7 @@ const benefits = [
   {
     icon: Stethoscope,
     title: "Saúde",
-    text: "Consultas presenciais, telemedicina e exames com condições especiais.",
+    text: "Consultas, telemedicina e exames com condições especiais.",
   },
   {
     icon: Sparkles,
@@ -92,32 +91,22 @@ const benefits = [
   {
     icon: Dumbbell,
     title: "Bem-estar",
-    text: "Wellhub, academias, estúdios e apps para sua qualidade de vida.",
+    text: "Academias, estúdios e apps de bem-estar.",
   },
   {
     icon: GraduationCap,
     title: "Educação",
-    text: "Cursos, graduação e idiomas com condições para associados.",
+    text: "Cursos e idiomas com condições para associados.",
   },
   {
     icon: ShoppingBag,
     title: "Compras",
-    text: "Descontos exclusivos em grandes lojas e e-commerces parceiros.",
-  },
-  {
-    icon: Smartphone,
-    title: "Apps & Serviços",
-    text: "Condições especiais em aplicativos de delivery, transporte e serviços.",
+    text: "Descontos em lojas e e-commerces parceiros.",
   },
   {
     icon: Ticket,
     title: "Lazer",
     text: "Cinema, parques e viagens com vantagens para sua família.",
-  },
-  {
-    icon: Users,
-    title: "Família",
-    text: "Saúde, lazer e proteção para quem você mais ama.",
   },
 ];
 
@@ -131,11 +120,8 @@ const plans = [
     highlight: false,
     features: [
       "Acesso ao Wellhub",
-      "Telemedicina e Saúde",
-      "Clube de Descontos exclusivo",
-      "Plano Odontológico",
-      "Educação e Cursos",
-      "Lazer e Entretenimento",
+      "Saúde e odontologia",
+      "Educação, lazer e descontos",
     ],
   },
   {
@@ -146,10 +132,9 @@ const plans = [
     people: "Para 2 pessoas",
     highlight: true,
     features: [
-      "Tudo do Individual, para duas pessoas",
-      "Economia em relação a duas adesões separadas",
       "Acesso ao Wellhub",
-      "Saúde, odonto, educação e lazer",
+      "Saúde e odontologia",
+      "Educação, lazer e descontos",
     ],
   },
   {
@@ -160,10 +145,9 @@ const plans = [
     people: "Para 3 pessoas",
     highlight: false,
     features: [
-      "Tudo do Individual, para três pessoas",
-      "Mais economia por pessoa",
       "Acesso ao Wellhub",
-      "Saúde, odonto, educação e lazer",
+      "Saúde e odontologia",
+      "Educação, lazer e descontos",
     ],
   },
   {
@@ -174,18 +158,17 @@ const plans = [
     people: "Para 4 pessoas",
     highlight: false,
     features: [
-      "Tudo do Individual, para quatro pessoas",
-      "A maior economia por pessoa",
       "Acesso ao Wellhub",
-      "Saúde, odonto, educação e lazer",
+      "Saúde e odontologia",
+      "Educação, lazer e descontos",
     ],
   },
 ];
 
 const steps = [
-  { n: "01", title: "Escolha seu plano", text: "Wellhub Individual, Duplo, Triplo ou Quarteto — ou TotalPass Família, titular + 4 dependentes por R$ 250,00/ano." },
-  { n: "02", title: "Faça sua associação", text: "Preencha o formulário e pague a adesão anual via Pix." },
-  { n: "03", title: "Ative e aproveite", text: "Nossa equipe valida seu cadastro e te acompanha na ativação dos benefícios." },
+  { n: "01", title: "Escolha seu plano", text: "Wellhub ou TotalPass Família, no tamanho da sua família." },
+  { n: "02", title: "Faça sua associação", text: "Preencha o formulário e pague via Pix." },
+  { n: "03", title: "Ative e aproveite", text: "Validamos seu cadastro e acompanhamos sua ativação." },
 ];
 
 const faqs = [
@@ -356,13 +339,20 @@ function HomePage() {
             </ul>
             <p className="vt-note">
               * Wellhub é um dos benefícios disponíveis para associados Vantta.
-              A mensalidade do app é separada, escolhida e paga dentro do aplicativo.
             </p>
             <a className="vt-button vt-button-primary" href="#planos">
               Quero ser associado <ArrowRight size={18} />
             </a>
           </div>
           <div className="vt-wellhub-card">
+            <img
+              className="vt-wellhub-photo"
+              src="https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-hero.jpg"
+              alt="Benefícios que cabem no bolso de todos, com Wellhub em destaque"
+              loading="lazy"
+              decoding="async"
+            />
+            <div className="vt-wellhub-logo-box">
             <img
               className="vt-wellhub-logo"
               src="https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/wellhub-logo.svg"
@@ -376,6 +366,7 @@ function HomePage() {
               <span>Estúdios</span>
               <span>Apps de bem-estar</span>
             </div>
+            </div>
           </div>
         </div>
       </section>
@@ -387,7 +378,7 @@ function HomePage() {
             <h2>Simples assim, em 3 passos.</h2>
 <p>Da escolha do plano à ativação, nossa equipe te acompanha em cada etapa.</p>
           </div>
-          <div className="vt-steps-grid">
+          <div className="vt-steps-grid vt-timeline">
             {steps.map((step) => (
               <article className="vt-step-card" key={step.n}>
                 <span className="vt-step-index">{step.n}</span>
@@ -424,9 +415,7 @@ function HomePage() {
           <div className="vt-discover">
             <h3>Você provavelmente ainda não conhece tudo o que pode aproveitar.</h3>
             <p>
-              O Vantta reúne benefícios para diferentes momentos da sua vida.
-              Converse com nossa equipe e descubra quais vantagens estão
-              disponíveis para você.
+              Converse com nossa equipe e descubra suas vantagens.
             </p>
             <div className="vt-discover-grid">
               <div>
@@ -455,9 +444,7 @@ function HomePage() {
             <span className="vt-eyebrow vt-eyebrow-dark">PLANOS WELLHUB</span>
             <h2>Associação com Wellhub, no tamanho da sua família.</h2>
             <p>
-              Individual, Duplo, Triplo ou Quarteto: escolha quantas pessoas
-              entram na associação anual ao clube. A mensalidade do Wellhub
-              é separada e paga no aplicativo.
+              Escolha quantas pessoas entram: Individual, Duplo, Triplo ou Quarteto.
             </p>
           </div>
           <div className="vt-plans-grid">
@@ -466,7 +453,7 @@ function HomePage() {
                 className={`vt-plan-card ${plan.highlight ? "is-highlight" : ""}`}
                 key={plan.name}
               >
-                {plan.highlight && <span className="vt-plan-badge">MELHOR ESCOLHA</span>}
+                <span className={`vt-plan-badge ${plan.highlight ? "" : "is-placeholder"}`} aria-hidden={!plan.highlight}>MELHOR ESCOLHA</span>
                 <h3>Associação{" "}{plan.name}</h3>
                 <p className="vt-plan-people">{plan.people}</p>
                 <p className="vt-plan-price">
@@ -474,11 +461,7 @@ function HomePage() {
                   <small> /ano</small>
                 </p>
                 <p className="vt-plan-per">{plan.perPerson}</p>
-                {plan.savings && <p className="vt-plan-savings">{plan.savings}</p>}
-                <p className="vt-plan-note">
-                  Adesão anual ao Vantta Clube com Wellhub. Mensalidade do
-                  app separada, paga no aplicativo.
-                </p>
+                <p className={`vt-plan-savings ${plan.savings ? "" : "is-placeholder"}`} aria-hidden={!plan.savings}>{plan.savings || "\u00A0"}</p>
                 <ul className="vt-plan-features">
                   {plan.features.map((feature) => (
                     <li key={feature}>
@@ -506,8 +489,7 @@ function HomePage() {
             <span className="vt-eyebrow vt-eyebrow-dark">TOTALPASS</span>
             <h2>Um plano só para a família inteira.</h2>
             <p>
-              No TotalPass não tem tamanho de plano para escolher: a
-              associação anual cobre o titular e mais até 4 dependentes.
+              Titular e mais até 4 dependentes, sem escolher tamanho de plano.
             </p>
           </div>
           <article className="vt-totalpass-card">
@@ -519,7 +501,7 @@ function HomePage() {
               </p>
               <ul className="vt-plan-features vt-totalpass-features">
                 <li><Check size={17} /> 1 titular + até 4 dependentes</li>
-                <li><Check size={17} /> Academias, estúdios e diversas atividades</li>
+                <li><Check size={17} /> Academias e estúdios</li>
                 <li><Check size={17} /> Saúde, odonto, educação e lazer</li>
                 <li><Check size={17} /> Sem escolher tamanho de plano</li>
               </ul>
@@ -527,10 +509,6 @@ function HomePage() {
             <div className="vt-totalpass-price-box">
               <p className="vt-totalpass-price">R$ 250,00<small> /ano</small></p>
               <p className="vt-totalpass-per">R$ 50,00 por pessoa/ano</p>
-              <p className="vt-totalpass-note">
-                Adesão anual ao Vantta Clube com TotalPass. Mensalidade do
-                app separada, paga no aplicativo.
-              </p>
               <a className="vt-button vt-button-primary vt-plan-cta" href="/contratar?plano=TotalPass" aria-label="Contratar TotalPass Família">
                 Contratar TotalPass <ArrowRight size={17} />
               </a>
@@ -556,7 +534,7 @@ function HomePage() {
           <div className="vt-trust-grid">
             <article><ShieldCheck size={26} /><h3>Sem precisar de empresa</h3><p>Associação para pessoa física, direto pelo site.</p></article>
             <article><MessageCircle size={26} /><h3>Atendimento humano</h3><p>Equipe no WhatsApp antes, durante e depois da contratação.</p></article>
-            <article><Check size={26} /><h3>Preço claro</h3><p>Associação anual e mensalidade do app separadas, sem surpresa.</p></article>
+            <article><Check size={26} /><h3>Preço claro</h3><p>Valor anual no card, sem surpresa.</p></article>
             <article><Users size={26} /><h3>Para toda a família</h3><p>Planos para 1 pessoa ou para a família inteira.</p></article>
           </div>
         </div>

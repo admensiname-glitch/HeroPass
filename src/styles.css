@@ -4968,3 +4968,103 @@ body { font-family: "Sora", ui-sans-serif, sans-serif; }
 .vt-skip-link{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
 .vt-skip-link:focus{position:fixed;left:16px;top:16px;width:auto;height:auto;z-index:9999;background:#073D46;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700}
 .vt-page a:focus-visible,.vt-page button:focus-visible{outline:3px solid #0e9a8b;outline-offset:3px;border-radius:8px}
+
+/* ===== Redesign 2026-12-15: cores exatas da logo + planos clean =====
+   Logo oficial: azul-petróleo #063344, verde-petróleo #029078,
+   verde #0AA676, verde-limão #8AC038, branco #FFFFFF. Sora em tudo. */
+:root{
+  --vt-petrol:#063344;
+  --vt-petrol-2:#063344;
+  --vt-teal:#029078;
+  --vt-green:#0AA676;
+  --vt-lime:#8AC038;
+  --vt-ink:#063344;
+  --vt-muted:#3d5a63;
+  --vt-line:#d9e8e2;
+  --vt-soft:#f7faf9;
+}
+.vt-page,.vt-page *{font-family:"Sora",ui-sans-serif,sans-serif !important}
+.vt-hero{background:linear-gradient(135deg,#063344 0%,#063344 55%,#029078 135%)}
+.vt-hero-copy h1 span{color:#8AC038}
+.vt-eyebrow{color:#8AC038}
+.vt-eyebrow-dark{color:#029078}
+.vt-button-primary{background:linear-gradient(135deg,#029078,#0AA676);box-shadow:0 10px 24px #02907838}
+.vt-button-lime{background:#8AC038;color:#063344}
+.vt-nav-cta{background:#063344}
+.vt-section,.vt-wellhub{padding:88px 0}
+.vt-section-heading{margin-bottom:44px}
+
+/* Wellhub: painel escuro com foto aprovada */
+.vt-wellhub{background:linear-gradient(140deg,#063344 0%,#063344 60%,#029078 140%);color:#fff}
+.vt-wellhub .vt-eyebrow-dark{color:#8AC038}
+.vt-wellhub-copy h2{color:#fff}
+.vt-wellhub-copy>p{color:#d7ebe4}
+.vt-wellhub .vt-check-list{color:#fff}
+.vt-wellhub .vt-check-list svg{color:#8AC038}
+.vt-wellhub .vt-note{color:#bcd8cf}
+.vt-wellhub-card{background:#063344;border:1px solid #ffffff2e;border-radius:28px;padding:18px;box-shadow:0 30px 70px #06334455;text-align:center}
+.vt-wellhub-photo{width:100%;height:auto;display:block;border-radius:20px;object-fit:contain;background:#fff}
+.vt-wellhub-logo-box{background:#fff;border-radius:20px;padding:26px 22px 24px;margin-top:14px}
+.vt-wellhub-logo{width:min(260px,80%);margin:0 auto}
+.vt-wellhub-card-text{color:#3d5a63;margin:16px auto 0;font-size:15px;line-height:1.6}
+.vt-wellhub-card-badges{margin-top:16px}
+.vt-wellhub-card-badges span{background:#f7faf9;border:1px solid #d9e8e2;color:#063344}
+
+/* Como funciona: timeline */
+.vt-timeline{position:relative}
+.vt-timeline::before{content:"";position:absolute;top:27px;left:16%;right:16%;height:2px;background:linear-gradient(90deg,#029078,#0AA676,#8AC038);opacity:.45}
+.vt-timeline .vt-step-card{background:transparent;border:0;box-shadow:none;padding:0 18px;text-align:center;position:relative}
+.vt-timeline .vt-step-index{width:54px;height:54px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#029078,#0AA676);color:#fff;font-size:16px;font-weight:800;box-shadow:0 12px 26px #02907833;position:relative;z-index:1}
+.vt-timeline .vt-step-card h3{color:#063344;min-height:0}
+.vt-timeline .vt-step-card p{color:#3d5a63;max-width:300px;margin:0 auto}
+
+/* Benefícios: 6 cards clean */
+.vt-benefits-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.vt-benefit-card{background:#fff;border:1px solid #d9e8e2;border-radius:22px;padding:30px 26px;box-shadow:0 8px 24px #0633440a;text-align:center}
+.vt-benefit-icon{background:#f7faf9;color:#029078;border:1px solid #d9e8e2}
+.vt-benefit-card h3{color:#063344}
+.vt-benefit-card p{color:#3d5a63;margin:0 auto}
+
+/* Planos clean: mesma altura, botões na mesma linha, menos texto */
+.vt-plans-section{background:#f7faf9;padding-bottom:120px}
+.vt-plans-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:stretch}
+.vt-plan-card{height:100%;display:flex;flex-direction:column;background:#fff;border:1px solid #d9e8e2;border-radius:24px;padding:26px 22px 24px;box-shadow:0 10px 28px #0633440d;text-align:center}
+.vt-plan-card.is-highlight{border:2px solid #0AA676;box-shadow:0 18px 40px #02907822}
+.vt-plan-badge{height:26px;min-height:26px;background:linear-gradient(135deg,#029078,#0AA676);color:#fff}
+.vt-plan-badge.is-placeholder,.vt-plan-savings.is-placeholder{visibility:hidden}
+.vt-plan-card h3{color:#063344;min-height:28px;margin:14px 0 4px}
+.vt-plan-people{color:#3d5a63;min-height:20px;margin:0}
+.vt-plan-price{color:#063344;min-height:44px;margin:10px 0 0}
+.vt-plan-per{color:#029078;min-height:22px;margin:4px 0 0}
+.vt-plan-savings{min-height:32px;height:32px;margin:10px auto 0;background:#eef7e6;color:#4c7014}
+.vt-plan-features{margin:18px 0 22px;display:grid;gap:10px;text-align:left}
+.vt-plan-features li{color:#063344;font-size:14px;line-height:1.45}
+.vt-plan-features svg{color:#0AA676;flex:none}
+.vt-plan-card .vt-plan-cta{margin-top:auto;width:100%;min-height:52px}
+.vt-totalpass-section{padding-bottom:120px}
+.vt-totalpass-card{border:1px solid #d9e8e2;border-radius:24px;box-shadow:0 10px 28px #0633440d}
+.vt-totalpass-price{color:#063344}
+.vt-totalpass-per{color:#029078}
+.vt-totalpass-price-box .vt-plan-cta{margin-top:18px}
+
+/* WhatsApp flutuante desktop: só ícone, não cobre botões dos cards */
+@media(min-width:641px){
+  .vt-whatsapp-float{width:56px;height:56px;min-height:56px;padding:0;justify-content:center;right:22px;bottom:22px}
+  .vt-whatsapp-float span{display:none}
+}
+@media(max-width:1100px){
+  .vt-plans-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vt-benefits-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:820px){
+  .vt-timeline::before{top:0;bottom:0;left:27px;right:auto;width:2px;height:auto;background:linear-gradient(180deg,#029078,#0AA676,#8AC038)}
+  .vt-timeline .vt-step-card{text-align:left;padding:0 0 0 78px}
+  .vt-timeline .vt-step-index{position:absolute;left:0;top:0;margin:0}
+  .vt-timeline .vt-step-card p{margin:0}
+}
+@media(max-width:640px){
+  .vt-section,.vt-wellhub{padding:64px 0}
+  .vt-plans-grid,.vt-benefits-grid{grid-template-columns:1fr}
+  .vt-plans-section,.vt-totalpass-section{padding-bottom:96px}
+  .vt-plan-card{padding:26px 22px 24px}
+}
