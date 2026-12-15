@@ -4906,20 +4906,14 @@ body { font-family: "Sora", ui-sans-serif, sans-serif; }
  .vt-plan-price{font-size:32px}
 }
 
-/* Comparativo + confiança */
-.vt-compare-table{margin:34px auto 0;max-width:920px;border:1px solid #d8e8e2;border-radius:20px;overflow:hidden;background:#fff;font-family:Sora,sans-serif}
-.vt-compare-row{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:16px;padding:16px 22px;align-items:center;text-align:center}
-.vt-compare-row span:first-child{text-align:left;font-weight:700;color:#073d46}
-.vt-compare-row:nth-child(even){background:#f2f8f5}
-.vt-compare-row.is-head{background:#073d46;color:#fff;font-weight:800}
-.vt-compare-row.is-head span:first-child{color:#fff}
+/* Confiança */
 .vt-trust{padding-top:0}
 .vt-trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .vt-trust-grid article{background:#fff;border:1px solid #d8e8e2;border-radius:20px;padding:26px 22px;text-align:center}
 .vt-trust-grid svg{color:#0a8a6a;margin:0 auto 12px}
 .vt-trust-grid h3{color:#073d46;font-size:17px;margin:0 0 8px}
 .vt-trust-grid p{color:#33565e;font-size:14px;line-height:1.55;margin:0}
-@media(max-width:820px){.vt-trust-grid{grid-template-columns:1fr 1fr}.vt-compare-row{grid-template-columns:1fr 1fr 1fr;padding:13px 12px;font-size:13px;gap:8px}}
+@media(max-width:820px){.vt-trust-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.vt-trust-grid{grid-template-columns:1fr}}
 
 /* Botão flutuante WhatsApp */

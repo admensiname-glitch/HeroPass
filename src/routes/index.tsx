@@ -566,14 +566,6 @@ function HomePage() {
               <a className="vt-button vt-button-primary vt-plan-cta" href="/contratar?plano=TotalPass">Quero TotalPass <ArrowRight size={17} /></a>
             </article>
           </div>
-          <div className="vt-compare-table" role="table" aria-label="Comparativo Wellhub e TotalPass">
-            <div className="vt-compare-row is-head" role="row"><span></span><span>Wellhub</span><span>TotalPass</span></div>
-            <div className="vt-compare-row" role="row"><span>Associação anual</span><span>A partir de R$ 149,90</span><span>R$ 250,00</span></div>
-            <div className="vt-compare-row" role="row"><span>Pessoas incluídas</span><span>1 a 4, conforme o plano</span><span>Titular + até 4 dependentes</span></div>
-            <div className="vt-compare-row" role="row"><span>Custo por pessoa/ano</span><span>A partir de R$ 117,48</span><span>R$ 50,00 com 5 pessoas</span></div>
-            <div className="vt-compare-row" role="row"><span>Mensalidade do app</span><span>Separada, paga no app</span><span>Separada, paga no app</span></div>
-            <div className="vt-compare-row" role="row"><span>Ideal para</span><span>Bem-estar completo</span><span>Família treinando junta</span></div>
-          </div>
           <p className="vt-note vt-compare-note">Na dúvida, fale com nossa equipe no WhatsApp — a gente te ajuda a escolher.</p>
         </div>
       </section>
