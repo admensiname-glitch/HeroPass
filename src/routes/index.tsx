@@ -11,6 +11,7 @@ import {
   FileText,
   GraduationCap,
   HeartPulse,
+  Instagram,
   MessageCircle,
   QrCode,
   ShieldCheck,
@@ -21,7 +22,7 @@ import {
   Ticket,
   Users,
 } from "lucide-react";
-import { WHATSAPP_URL } from "@/lib/site-config";
+import { INSTAGRAM_URL, WHATSAPP_URL } from "@/lib/site-config";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -581,8 +582,11 @@ function HomePage() {
             <a className="vt-button vt-button-lime" href="#planos">
               Quero fazer parte <ArrowRight size={18} />
             </a>
-            <a className="vt-button vt-button-ghost" href={WHATSAPP_URL}>
+            <a className="vt-button vt-button-ghost" href={WHATSAPP_URL} target="_blank" rel="noreferrer">
               <MessageCircle size={18} /> Falar no WhatsApp
+            </a>
+            <a className="vt-button vt-button-ghost" href={INSTAGRAM_URL} target="_blank" rel="noreferrer">
+              <Instagram size={18} /> @vantta_clube
             </a>
           </div>
         </div>
@@ -602,6 +606,7 @@ function HomePage() {
             <a href="#duvidas">Dúvidas</a>
             <a href="/termos">Termos de uso</a>
             <a href="/privacidade">Privacidade</a>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">Instagram</a>
           </nav>
           <a className="vt-footer-top" href="#inicio">Voltar ao topo ↑</a>
         </div>

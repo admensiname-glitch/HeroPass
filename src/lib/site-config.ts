@@ -3,6 +3,7 @@
  */
 export const WHATSAPP_NUMBER = "5511966274674";
 export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
+export const INSTAGRAM_URL = "https://instagram.com/vantta_clube";
 
 /** Supabase project that stores Vantta Clube signups (publishable key is public by design; RLS allows anon INSERT only). */
 export const SUPABASE_URL = "https://wiulegwshqyqssnkmlbf.supabase.co";
