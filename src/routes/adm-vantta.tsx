@@ -111,7 +111,7 @@ type Cadastro = {
   gateway?: string | null;
 };
 
-type Session = { access_token: string; email: string };
+type Session = { access_token: string; email: string; expires_at?: number };
 type GatewayForm = {
   id?: string;
   nome: string;
@@ -158,7 +158,11 @@ const emptyGatewayForm = (prioridade = 100): GatewayForm => ({
 
 export const Route = createFileRoute("/adm-vantta")({
   head: () => ({
-    meta: [{ title: "Painel Vantta" }, { name: "robots", content: "noindex, nofollow" }],
+    meta: [
+      { title: "Painel Vantta" },
+      { name: "robots", content: "noindex, nofollow, noarchive, nosnippet" },
+      { name: "referrer", content: "no-referrer" },
+    ],
   }),
   component: Page,
 });
@@ -177,8 +181,16 @@ async function authFetch(path: string, init: RequestInit = {}) {
 function maskCpf(cpf: string | null) {
   if (!cpf) return "—";
   const digits = cpf.replace(/\D/g, "");
-  if (digits.length < 5) return "•••";
-  return `•••.•••.${digits.slice(-5, -2)}-${digits.slice(-2)}`;
+  if (digits.length < 2) return "•••";
+  return `•••.•••.•••-${digits.slice(-2)}`;
+}
+
+// O campo `pagamento` guarda participantes em texto corrido, inclusive CPFs.
+// Nunca mostrar CPF de participante sem o toque explícito em "mostrar".
+function maskSensitiveText(text: string) {
+  return text
+    .replace(/\b\d{3}\.\d{3}\.\d{3}-(\d{2})\b/g, "•••.•••.•••-$1")
+    .replace(/\b\d{9}(\d{2})\b/g, "•••••••••$1");
 }
 
 function formatDate(iso: string) {
@@ -221,7 +233,7 @@ function Page() {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [step, setStep] = useState<"email" | "code">("email");
-  const [email, setEmail] = useState(ADMIN_EMAIL);
+  const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [authError, setAuthError] = useState("");
   const [authNotice, setAuthNotice] = useState("");
@@ -255,12 +267,47 @@ function Page() {
   const [updatingContato, setUpdatingContato] = useState("");
 
   const logout = useCallback(() => {
+    const raw = sessionStorage.getItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_KEY);
+    if (raw) {
+      try {
+        const saved = JSON.parse(raw) as Session;
+        // Revoga a sessão no servidor, não só apaga do navegador.
+        void authFetch("/auth/v1/logout", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${saved.access_token}` },
+        }).catch(() => undefined);
+      } catch {
+        // Sessão local inválida: nada a revogar.
+      }
+    }
     setSession(null);
     setRows([]);
     setGateways([]);
     setContatos([]);
+    setRevealed({});
+    setSearch("");
+    setContatoSearch("");
+    setCode("");
+    setGatewayForm(null);
+    setContatoForm(null);
   }, []);
+
+  // Sessão do painel expira por inatividade (30 min), mesmo com a aba aberta.
+  useEffect(() => {
+    if (!session) return;
+    let timer = window.setTimeout(logout, 30 * 60 * 1000);
+    const reset = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(logout, 30 * 60 * 1000);
+    };
+    const events = ["pointerdown", "keydown", "touchstart"] as const;
+    events.forEach((e) => window.addEventListener(e, reset, { passive: true }));
+    return () => {
+      window.clearTimeout(timer);
+      events.forEach((e) => window.removeEventListener(e, reset));
+    };
+  }, [session, logout]);
 
   const loadGateways = useCallback(async (token: string) => {
     try {
@@ -365,6 +412,10 @@ function Page() {
         const raw = sessionStorage.getItem(SESSION_KEY);
         if (!raw) return;
         const saved = JSON.parse(raw) as Session;
+        if (saved.expires_at && saved.expires_at * 1000 <= Date.now()) {
+          sessionStorage.removeItem(SESSION_KEY);
+          return;
+        }
         const res = await authFetch("/auth/v1/user", {
           headers: { Authorization: `Bearer ${saved.access_token}` },
         });
@@ -377,7 +428,7 @@ function Page() {
           sessionStorage.removeItem(SESSION_KEY);
           return;
         }
-        setSession({ access_token: saved.access_token, email: user.email });
+        setSession({ access_token: saved.access_token, email: user.email ?? saved.email, expires_at: saved.expires_at });
         void loadRows(saved.access_token);
       } catch {
         sessionStorage.removeItem(SESSION_KEY);
@@ -432,6 +483,7 @@ function Page() {
       });
       const data = (await res.json().catch(() => ({}))) as {
         access_token?: string;
+        expires_in?: number;
         msg?: string;
         message?: string;
         error_description?: string;
@@ -445,7 +497,11 @@ function Page() {
         );
         return;
       }
-      const sess = { access_token: data.access_token, email: mail };
+      const sess: Session = {
+        access_token: data.access_token,
+        email: mail,
+        expires_at: Math.floor(Date.now() / 1000) + (data.expires_in ?? 3600),
+      };
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(sess));
       setSession(sess);
       setCode("");
@@ -820,6 +876,7 @@ function Page() {
             id="adm-email"
             type="email"
             autoComplete="username"
+            placeholder="Seu e-mail de acesso"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className={`${inputClass} mt-2`}
@@ -1142,7 +1199,9 @@ function Page() {
                       </div>
                       <div>CEP: {r.cep || "—"}</div>
                       {r.pagamento && (
-                        <p className="break-words text-xs leading-relaxed">{r.pagamento}</p>
+                        <p className="break-words text-xs leading-relaxed">
+                          {revealed[r.id] ? r.pagamento : maskSensitiveText(r.pagamento)}
+                        </p>
                       )}
                       </div>
                     </details>
