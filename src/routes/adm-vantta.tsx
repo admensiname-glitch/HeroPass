@@ -93,7 +93,7 @@ type GatewayForm = {
   ativo: boolean;
   status: Gateway["status"];
   taxa: string;
-  prefill: Gateway["prefill"];
+  prefill: boolean; // repassar nome/e-mail/telefone/CPF ao checkout
   prefill_template: string;
   observacao: string;
   links: Record<string, string>;
@@ -106,7 +106,7 @@ const emptyGatewayForm = (prioridade = 100): GatewayForm => ({
   ativo: true,
   status: "online",
   taxa: "0,99",
-  prefill: "nenhum",
+  prefill: true,
   prefill_template: "",
   observacao: "",
   links: Object.fromEntries(PLAN_NAMES.map((p) => [p, ""])),
@@ -424,9 +424,9 @@ function Page() {
       status: gatewayForm.status,
       taxa: Math.max(0, parsePreco(gatewayForm.taxa)),
       links,
+      // Coluna `prefill` no banco é boolean; template vazio = padrão Cakto.
       prefill: gatewayForm.prefill,
-      prefill_template:
-        gatewayForm.prefill === "template" ? gatewayForm.prefill_template.trim() || null : null,
+      prefill_template: gatewayForm.prefill ? gatewayForm.prefill_template.trim() : "",
       observacao: gatewayForm.observacao.trim() || null,
       updated_at: new Date().toISOString(),
     };
@@ -1137,26 +1137,25 @@ function Page() {
                       <option value="manutencao">Manutenção</option>
                     </select>
                   </Field>
-                  <Field label="Pré-preenchimento">
+                  <Field label="Repassar dados do cliente">
                     <select
                       className={`${inputClass} bg-[#073D46]`}
-                      value={gatewayForm.prefill}
+                      value={gatewayForm.prefill ? "sim" : "nao"}
                       onChange={(e) =>
                         setGatewayForm({
                           ...gatewayForm,
-                          prefill: e.target.value as Gateway["prefill"],
+                          prefill: e.target.value === "sim",
                         })
                       }
                     >
-                      <option value="cakto">Cakto (nome/e-mail/CPF/telefone)</option>
-                      <option value="template">Template de URL</option>
-                      <option value="nenhum">Nenhum</option>
+                      <option value="sim">Sim (nome/e-mail/telefone/CPF)</option>
+                      <option value="nao">Não</option>
                     </select>
                   </Field>
                 </div>
-                {gatewayForm.prefill === "template" && (
+                {gatewayForm.prefill && (
                   <div className="mt-4">
-                    <Field label="Template (?nome={name}&email={email}&cpf={document}&tel={phone})">
+                    <Field label="Template de URL (opcional; vazio = padrão Cakto)">
                       <input
                         className={inputClass}
                         value={gatewayForm.prefill_template}
@@ -1320,7 +1319,10 @@ function Page() {
                             ativo: gw.ativo,
                             status: gw.status,
                             taxa: String(gw.taxa).replace(".", ","),
-                            prefill: gw.prefill,
+                            prefill:
+                              gw.prefill === true ||
+                              gw.prefill === "cakto" ||
+                              gw.prefill === "template",
                             prefill_template: gw.prefill_template ?? "",
                             observacao: gw.observacao ?? "",
                             links: Object.fromEntries(

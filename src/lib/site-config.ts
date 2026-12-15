@@ -36,28 +36,45 @@ export const CAKTO_CHECKOUT: Record<string,string> = {
 export type CaktoBuyer = { nome: string; email: string; cpf: string; telefone: string };
 
 /**
- * Link do checkout Cakto já pré-preenchido com os dados do titular
- * informados no formulário do site, para o cliente não digitar tudo de novo.
+ * Aplica o pré-preenchimento da Cakto em qualquer link de checkout:
+ * nome, e-mail (+ confirmação), CPF (só dígitos) e telefone (DDD + número,
+ * sem o 55 do Brasil — a Cakto já mostra o +55 fixo).
  * Parâmetros oficiais da Cakto: name, email, confirmEmail, document, phone.
- * Telefone vai só com DDD + número, sem o 55 do Brasil — a Cakto já
- * mostra o +55 fixo e espera o DDD entre parênteses.
+ * Preserva parâmetros que já estejam no link e sobrescreve os de prefill.
  */
-export const caktoCheckoutUrl = (planName: string, buyer: CaktoBuyer) => {
-  const base = CAKTO_CHECKOUT[planName];
-  if (!base) return "#";
-  const params = new URLSearchParams();
+export const applyCaktoPrefill = (base: string, buyer: CaktoBuyer): string => {
   const nome = buyer.nome.trim();
   const email = buyer.email.trim();
   const document = buyer.cpf.replace(/\D/g, "");
   let phone = buyer.telefone.replace(/\D/g, "");
   if (phone.length > 11 && phone.startsWith("55")) phone = phone.slice(2);
-  if (nome) params.set("name", nome);
+
+  const prefill: Record<string, string> = {};
+  if (nome) prefill.name = nome;
   if (email) {
-    params.set("email", email);
-    params.set("confirmEmail", email);
+    prefill.email = email;
+    prefill.confirmEmail = email;
   }
-  if (document) params.set("document", document);
-  if (phone) params.set("phone", phone);
-  const query = params.toString();
-  return query ? `${base}?${query}` : base;
+  if (document) prefill.document = document;
+  if (phone) prefill.phone = phone;
+  if (Object.keys(prefill).length === 0) return base;
+
+  try {
+    const url = new URL(base);
+    for (const [key, value] of Object.entries(prefill)) url.searchParams.set(key, value);
+    return url.toString();
+  } catch {
+    const params = new URLSearchParams(prefill);
+    return `${base}${base.includes("?") ? "&" : "?"}${params.toString()}`;
+  }
+};
+
+/**
+ * Link do checkout Cakto fixo já pré-preenchido com os dados do titular
+ * informados no formulário do site, para o cliente não digitar tudo de novo.
+ */
+export const caktoCheckoutUrl = (planName: string, buyer: CaktoBuyer) => {
+  const base = CAKTO_CHECKOUT[planName];
+  if (!base) return "#";
+  return applyCaktoPrefill(base, buyer);
 };

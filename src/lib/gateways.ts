@@ -12,6 +12,7 @@ import {
   CAKTO_FEE,
   SUPABASE_PUBLISHABLE_KEY,
   SUPABASE_URL,
+  applyCaktoPrefill,
   caktoCheckoutUrl,
   type CaktoBuyer,
 } from "@/lib/site-config";
@@ -25,8 +26,11 @@ export type Gateway = {
   status: "online" | "offline" | "manutencao";
   taxa: number; // somada ao cliente, ex.: 0.99
   links: Record<string, string>; // plano -> URL de checkout
-  prefill: "cakto" | "template" | "nenhum";
-  // Para prefill "template": "?nome={name}&email={email}&cpf={document}&tel={phone}"
+  // No banco atual `prefill` é boolean (true = repassar nome/e-mail/telefone/CPF).
+  // Aceita também o formato texto antigo ("cakto" | "template" | "nenhum").
+  prefill: boolean | "cakto" | "template" | "nenhum";
+  // Template opcional de URL: "?nome={name}&email={email}&cpf={document}&tel={phone}".
+  // Vazio + prefill ligado = parâmetros padrão da Cakto.
   prefill_template?: string | null;
   observacao?: string | null;
   last_checked_at?: string | null;
@@ -42,26 +46,29 @@ export type ResolvedCheckout = {
   fonte: "tabela" | "fallback-cakto";
 };
 
-function applyPrefill(gw: Gateway, base: string, buyer: CaktoBuyer, planName: string): string {
-  if (gw.prefill === "cakto") {
-    // Reaproveita a lógica já testada (DDD sem 55 etc.) trocando a base.
-    const fallback = caktoCheckoutUrl(planName, buyer);
-    const query = fallback.includes("?") ? fallback.slice(fallback.indexOf("?") + 1) : "";
-    if (!query) return base;
-    return `${base}${base.includes("?") ? "&" : "?"}${query}`;
-  }
-  if (gw.prefill === "template" && gw.prefill_template) {
+function applyPrefill(gw: Gateway, base: string, buyer: CaktoBuyer): string {
+  const template = gw.prefill_template?.trim();
+  const enabled =
+    gw.prefill === true || gw.prefill === "cakto" || gw.prefill === "template";
+  if (!enabled) return base;
+
+  // Template explícito manda (gateway que não é Cakto pode mapear os campos).
+  if (template && (gw.prefill === "template" || gw.provedor?.toLowerCase() !== "cakto")) {
     let phone = buyer.telefone.replace(/\D/g, "");
     if (phone.length > 11 && phone.startsWith("55")) phone = phone.slice(2);
-    const filled = gw.prefill_template
+    const filled = template
       .replaceAll("{name}", encodeURIComponent(buyer.nome.trim()))
       .replaceAll("{email}", encodeURIComponent(buyer.email.trim()))
       .replaceAll("{document}", buyer.cpf.replace(/\D/g, ""))
       .replaceAll("{phone}", phone);
     const clean = filled.replace(/^[?&]/, "");
+    if (!clean) return base;
     return `${base}${base.includes("?") ? "&" : "?"}${clean}`;
   }
-  return base;
+
+  // Cakto (prefill=true no banco): repassa nome, e-mail, telefone e CPF
+  // direto no link da gateway, sem depender do link fixo do plano.
+  return applyCaktoPrefill(base, buyer);
 }
 
 async function fetchGateways(timeoutMs = 2500): Promise<Gateway[]> {
@@ -99,7 +106,7 @@ export async function resolveCheckout(
     return {
       gatewayNome: chosen.nome,
       taxa: Number(chosen.taxa) || 0,
-      url: applyPrefill(chosen, chosen.links[planName], buyer, planName),
+      url: applyPrefill(chosen, chosen.links[planName], buyer),
       fonte: "tabela",
     };
   }
