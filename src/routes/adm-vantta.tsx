@@ -7,7 +7,7 @@ import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/site-config";
  *
  * Segurança:
  * - Nenhum dado é buscado antes do login (a página renderiza só o formulário).
- * - Login via Supabase Auth (e-mail + senha definidos pelo próprio Gabriel).
+ * - Login via Supabase Auth com código (OTP) enviado por e-mail, sem link.
  * - Só o e-mail abaixo entra; a trava de verdade é a RLS no Supabase
  *   (policies de SELECT/UPDATE apenas para esse e-mail autenticado).
  *   Sem login, a leitura da tabela retorna 401.
@@ -92,9 +92,9 @@ function formatDate(iso: string) {
 function Page() {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState(ADMIN_EMAIL);
-  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
   const [authError, setAuthError] = useState("");
   const [authNotice, setAuthNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -176,61 +176,54 @@ function Page() {
       setAuthError("Esse e-mail não tem acesso ao painel.");
       return;
     }
-    if (password.length < 6) {
-      setAuthError("A senha precisa de pelo menos 6 caracteres.");
-      return;
-    }
     setBusy(true);
     try {
-      if (mode === "signup") {
-        const res = await authFetch("/auth/v1/signup", {
+      if (step === "email") {
+        const res = await authFetch("/auth/v1/otp", {
           method: "POST",
-          body: JSON.stringify({ email: mail, password }),
+          body: JSON.stringify({ email: mail, create_user: true }),
         });
         const data = (await res.json().catch(() => ({}))) as {
-          access_token?: string;
           msg?: string;
           message?: string;
+          error_description?: string;
         };
         if (!res.ok) {
           setAuthError(
-            data.msg || data.message || "Não consegui criar o acesso. Se já criou antes, usa Entrar.",
+            data.msg || data.message || data.error_description || "Não consegui enviar o código. Tenta de novo em 1 minuto.",
           );
           return;
         }
-        if (!data.access_token) {
-          setMode("login");
-          setAuthNotice(
-            "Acesso criado! Confirma o e-mail que chegou em " + mail + " e depois entra aqui.",
-          );
-          return;
-        }
-        const s = { access_token: data.access_token, email: mail };
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(s));
-        setSession(s);
-        void loadRows(s.access_token);
+        setStep("code");
+        setAuthNotice("Código enviado para " + mail + ". Digita o código do e-mail aqui.");
         return;
       }
-      const res = await authFetch("/auth/v1/token?grant_type=password", {
+      const token = code.replace(/\D/g, "");
+      if (token.length < 6) {
+        setAuthError("Digita o código completo que chegou no e-mail.");
+        return;
+      }
+      const res = await authFetch("/auth/v1/verify", {
         method: "POST",
-        body: JSON.stringify({ email: mail, password }),
+        body: JSON.stringify({ type: "email", email: mail, token }),
       });
       const data = (await res.json().catch(() => ({}))) as {
         access_token?: string;
-        error_description?: string;
         msg?: string;
+        message?: string;
+        error_description?: string;
       };
       if (!res.ok || !data.access_token) {
         setAuthError(
-          data.error_description || data.msg || "E-mail ou senha incorretos. Se é o primeiro acesso, cria o acesso abaixo.",
+          data.msg || data.message || data.error_description || "Código inválido ou expirado. Pede um código novo.",
         );
         return;
       }
-      const s = { access_token: data.access_token, email: mail };
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(s));
-      setSession(s);
-      setPassword("");
-      void loadRows(s.access_token);
+      const sess = { access_token: data.access_token, email: mail };
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+      setSession(sess);
+      setCode("");
+      void loadRows(sess.access_token);
     } catch {
       setAuthError("Falha de conexão. Tenta de novo.");
     } finally {
@@ -301,7 +294,7 @@ function Page() {
         >
           <h1 className="text-xl font-bold text-[#073D46]">Painel Vantta</h1>
           <p className="mt-1 text-sm text-gray-500">
-            {mode === "login" ? "Entre para ver os cadastros." : "Primeiro acesso: crie sua senha."}
+            {step === "email" ? "Receba um código no e-mail para entrar." : "Digite o código que chegou no seu e-mail."}
           </p>
 
           <label className="mt-5 block text-sm font-medium text-gray-700" htmlFor="adm-email">
@@ -317,18 +310,24 @@ function Page() {
             required
           />
 
-          <label className="mt-4 block text-sm font-medium text-gray-700" htmlFor="adm-pass">
-            Senha
-          </label>
-          <input
-            id="adm-pass"
-            type="password"
-            autoComplete={mode === "login" ? "current-password" : "new-password"}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#073D46]"
-            required
-          />
+          {step === "code" && (
+            <>
+              <label className="mt-4 block text-sm font-medium text-gray-700" htmlFor="adm-code">
+                Código do e-mail
+              </label>
+              <input
+                id="adm-code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                placeholder="Ex.: 123456"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-center text-lg tracking-[0.3em] outline-none focus:border-[#073D46]"
+                required
+              />
+            </>
+          )}
 
           {authError && <p className="mt-3 text-sm text-red-600">{authError}</p>}
           {authNotice && <p className="mt-3 text-sm text-green-700">{authNotice}</p>}
@@ -338,20 +337,23 @@ function Page() {
             disabled={busy}
             className="mt-5 w-full rounded-lg bg-[#073D46] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
           >
-            {busy ? "Aguarde…" : mode === "login" ? "Entrar" : "Criar acesso"}
+            {busy ? "Aguarde…" : step === "email" ? "Enviar código" : "Entrar com código"}
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setMode(mode === "login" ? "signup" : "login");
-              setAuthError("");
-              setAuthNotice("");
-            }}
-            className="mt-3 w-full text-center text-sm font-medium text-[#073D46] hover:underline"
-          >
-            {mode === "login" ? "Primeiro acesso? Criar acesso" : "Já tenho acesso, entrar"}
-          </button>
+          {step === "code" && (
+            <button
+              type="button"
+              onClick={() => {
+                setStep("email");
+                setCode("");
+                setAuthError("");
+                setAuthNotice("");
+              }}
+              className="mt-3 w-full text-center text-sm font-medium text-[#073D46] hover:underline"
+            >
+              Não chegou? Enviar código de novo
+            </button>
+          )}
         </form>
       </main>
     );
