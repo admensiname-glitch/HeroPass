@@ -22,23 +22,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Escolha entre Gympass e TotalPass. Conheça os planos de adesão do HeroPass e conte com acompanhamento da nossa equipe.",
+          "Escolha entre Wellhub e TotalPass. Conheça os planos de adesão do HeroPass e conte com acompanhamento da nossa equipe.",
       },
-    ],
-    links: [
-      {
-        rel: "preconnect",
-        href: "https://fonts.googleapis.com",
-      },
-      {
-        rel: "preconnect",
-        href: "https://fonts.gstatic.com",
-        crossOrigin: "anonymous",
-      },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap",
-      },
+      { property: "og:title", content: "HeroPass | Seu próximo nível começa aqui" },
+      { property: "og:description", content: "Escolha entre Wellhub e TotalPass. Conheça os planos de adesão do HeroPass e conte com acompanhamento da nossa equipe." },
+      { property: "og:image", content: "https://heropass.lovable.app/heropass-mascote-corrigido.webp" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://heropass.lovable.app/heropass-mascote-corrigido.webp" },
     ],
   }),
   component: HomePage,
@@ -394,6 +384,20 @@ function HomePage() {
         </div>
       </section>
 
+      <section className="how-section section-pad" id="como-funciona">
+        <div className="container">
+          <div className="section-heading">
+            <h2>Como funciona.</h2>
+          </div>
+          <div className="how-grid">
+            <article className="how-card"><span className="how-index">01</span><h3>Escolha o plano</h3><p>Compare os planos de adesão e escolha a plataforma: Wellhub ou TotalPass.</p></article>
+            <article className="how-card"><span className="how-index">02</span><h3>Preencha o formulário</h3><p>Informe seus dados na página de contratação, sem complicação.</p></article>
+            <article className="how-card"><span className="how-index">03</span><h3>Faça o pagamento</h3><p>Pague por Pix, cartão de crédito ou boleto e anexe o comprovante.</p></article>
+            <article className="how-card"><span className="how-index">04</span><h3>Ativação pela equipe</h3><p>Após a confirmação do pagamento, nossa equipe cuida da ativação e te acompanha nos próximos passos.</p></article>
+          </div>
+        </div>
+      </section>
+
       <section className="faq-section section-pad" id="duvidas">
         <div className="container faq-layout">
           <div className="section-heading">
@@ -425,7 +429,7 @@ function HomePage() {
         </div>
         <div className="container footer-bottom">
           <span>© {new Date().getFullYear()} HeroPass. Todos os direitos reservados.</span>
-          <span>Gympass e TotalPass são marcas de seus respectivos titulares.</span>
+          <span>Wellhub e TotalPass são marcas de seus respectivos titulares.</span>
         </div>
       </footer>
     </main>
