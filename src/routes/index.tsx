@@ -12,6 +12,7 @@ import {
   GraduationCap,
   HeartPulse,
   MessageCircle,
+  QrCode,
   ShieldCheck,
   ShoppingBag,
   Smartphone,
@@ -37,14 +38,14 @@ export const Route = createFileRoute("/")({
         content:
           "Mais benefícios para sua vida. Menos preocupações no seu dia a dia.",
       },
-      { property: "og:image", content: "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-banner.jpg" },
+      { property: "og:image", content: "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-hero.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Vantta Clube | Um clube, muitas vantagens" },
       {
         name: "twitter:description",
         content: "Mais benefícios para sua vida. Menos preocupações no seu dia a dia.",
       },
-      { name: "twitter:image", content: "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-banner.jpg" },
+      { name: "twitter:image", content: "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-hero.jpg" },
     ],
   }),
   component: HomePage,
@@ -301,11 +302,17 @@ function HomePage() {
             </a>
           </div>
           <div className="vt-wellhub-card">
-            <div className="vt-wellhub-highlight"><strong>wellhub</strong><span>Academias, estúdios e apps de bem-estar em um só lugar.</span></div>
+            <img
+              className="vt-wellhub-logo"
+              src="https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/wellhub-logo.svg"
+              alt="Wellhub"
+              loading="lazy"
+            />
+            <p className="vt-wellhub-card-text">Academias, estúdios e apps de bem-estar em um só lugar.</p>
             <div className="vt-wellhub-card-badges">
-              <span>wellhub</span>
-              <span>Vantta Saúde</span>
-              <span>EDU+</span>
+              <span>Academias</span>
+              <span>Estúdios</span>
+              <span>Apps de bem-estar</span>
             </div>
           </div>
         </div>
@@ -432,11 +439,7 @@ function HomePage() {
             <h3>Você escolhe como pagar</h3>
             <div className="vt-payment-grid">
               <div className="vt-payment-method">
-                <img
-                  src="https://upload.wikimedia.org/wikipedia/commons/5/50/Pix_%28Brazil%29_logo.svg"
-                  alt="Marca oficial Pix"
-                  loading="lazy"
-                />
+                <QrCode size={30} />
                 <span><strong>Pix</strong><small>Pagamento à vista</small></span>
               </div>
               <div className="vt-payment-method">
@@ -463,7 +466,7 @@ function HomePage() {
           <div className="vt-compare-grid">
             <article className="vt-compare-card is-highlight">
               <span className="vt-plan-badge">EM DESTAQUE</span>
-              <h3>Wellhub</h3>
+              <h3 className="vt-compare-logo"><img src="https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/wellhub-logo.svg" alt="Wellhub" loading="lazy" /></h3>
               <p className="vt-compare-for">Para quem quer bem-estar completo, além do treino.</p>
               <ul className="vt-plan-features">
                 <li><Check size={17} /> Academias e estúdios</li>
@@ -519,12 +522,6 @@ function HomePage() {
 
       <section className="vt-final">
         <div className="container vt-final-inner">
-          <img
-            className="vt-final-art"
-            src="https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-cta.jpg"
-            alt="Associada Vantta Clube com o celular na mão"
-            loading="lazy"
-          />
           <h2>Mais benefícios para sua vida. Menos preocupações no seu dia a dia.</h2>
           <p>
             Faça parte do Vantta Clube e tenha acesso a um universo de

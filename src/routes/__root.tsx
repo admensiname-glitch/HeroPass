@@ -86,11 +86,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Vantta Clube | Um clube, muitas vantagens" },
       { property: "og:description", content: "Um clube completo com vantagens em saúde, bem-estar, odontologia, educação, compras, lazer e muito mais." },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-banner.jpg" },
+      { property: "og:image", content: "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-hero.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Vantta Clube | Um clube, muitas vantagens" },
       { name: "twitter:description", content: "Um clube completo com vantagens em saúde, bem-estar, odontologia, educação, compras, lazer e muito mais." },
-      { name: "twitter:image", content: "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-banner.jpg" },
+      { name: "twitter:image", content: "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-hero.jpg" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

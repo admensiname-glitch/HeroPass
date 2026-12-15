@@ -4445,3 +4445,11 @@ body { font-family: "Sora", ui-sans-serif, sans-serif; }
 .vt-compare-note { text-align: center; margin-top: 28px; }
 .vt-final-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
 @media (max-width: 720px) { .vt-compare-grid { grid-template-columns: 1fr; } .vt-final-actions .vt-button { width: 100%; } }
+
+/* Wellhub oficial: logo real sobre fundo claro rosado da marca */
+.vt-wellhub-card { background: linear-gradient(160deg, #fff 0%, #fff5f7 55%, #ffeef2 100%); border-color: #f8d3dc; }
+.vt-wellhub-logo { width: min(300px, 85%); height: auto; display: block; margin: 6px auto 0; }
+.vt-wellhub-card-text { color: #5b4a50; font-size: 16px; line-height: 1.7; margin: 22px auto 0; max-width: 340px; }
+.vt-wellhub-card-badges span { background: #fff; border-color: #f3c3d0; color: #b02a47; }
+.vt-compare-logo { margin: 0 0 6px; }
+.vt-compare-logo img { width: 170px; max-width: 70%; height: auto; display: block; }
