@@ -4935,3 +4935,17 @@ body { font-family: "Sora", ui-sans-serif, sans-serif; }
 .pay-button{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin-top:20px}
 .pay-back{margin-top:14px;background:none;border:0;color:#0756d9;font-weight:700;cursor:pointer;font-family:"Sora",sans-serif}
 .checkout-payment-grid{grid-template-columns:1fr}
+
+/* Depoimento real */
+.vt-testimonial{padding-top:0}
+.vt-testimonial-card{max-width:760px;margin:0 auto;background:#fff;border:1px solid #d8e8e2;border-radius:24px;padding:30px;box-shadow:0 18px 44px rgba(7,61,70,.08);font-family:Sora,sans-serif}
+.vt-testimonial-head{display:flex;align-items:center;gap:14px;padding-bottom:20px;border-bottom:1px solid #e3efe9}
+.vt-testimonial-avatar{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#073d46;color:#fff;font-size:22px;font-weight:800}
+.vt-testimonial-head div{display:grid;gap:2px;min-width:0}
+.vt-testimonial-head strong{color:#073d46;font-size:17px}
+.vt-testimonial-head div span{color:#5b7a80;font-size:13px}
+.vt-testimonial-time{margin-left:auto;flex:none;color:#5b7a80;font-size:13px;font-weight:700}
+.vt-testimonial-card blockquote{margin:22px 0 0;display:grid;gap:14px}
+.vt-testimonial-card blockquote p{margin:0;color:#23454d;font-size:16px;line-height:1.75}
+.vt-testimonial-card figcaption{margin-top:22px;color:#5b7a80;font-size:13px}
+@media(max-width:560px){.vt-testimonial-card{padding:24px 20px}.vt-testimonial-time{display:none}.vt-testimonial-card blockquote p{font-size:15px;line-height:1.7}}

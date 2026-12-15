@@ -573,6 +573,32 @@ function HomePage() {
         </div>
       </section>
 
+      <section className="vt-section vt-testimonial" id="depoimentos">
+        <div className="container">
+          <div className="vt-section-heading">
+            <span className="vt-eyebrow vt-eyebrow-dark">DEPOIMENTO REAL</span>
+            <h2>Quem já é Vantta, recomenda</h2>
+            <p>Mensagem enviada por uma associada pelo WhatsApp, do jeitinho que ela escreveu.</p>
+          </div>
+          <figure className="vt-testimonial-card">
+            <div className="vt-testimonial-head">
+              <span className="vt-testimonial-avatar" aria-hidden="true">R</span>
+              <div>
+                <strong>Raíssa Lage</strong>
+                <span>Associada Vantta · Wellhub</span>
+              </div>
+              <span className="vt-testimonial-time">15/12 · 08:43</span>
+            </div>
+            <blockquote>
+              <p>Utilizo o Vantta Clube desde agosto para ter acesso ao Wellhub e, sinceramente, foi um achado! 🙏</p>
+              <p>Além de conseguir utilizar várias academias, ainda tenho acesso a diversos outros benefícios que o clube oferece. É super vantajoso, vale super a pena!!!</p>
+              <p>Podem confiar, estou super satisfeita com a experiência e recomendo de olhos fechados a todos!!!</p>
+            </blockquote>
+            <figcaption>Depoimento enviado pelo WhatsApp em 15/12/2026, às 08:43.</figcaption>
+          </figure>
+        </div>
+      </section>
+
       <section className="vt-section vt-faq-section" id="duvidas">
         <div className="container vt-faq-layout">
           <div className="vt-section-heading vt-faq-heading">
