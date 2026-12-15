@@ -4135,17 +4135,17 @@ a { color: inherit; text-decoration: none; }
   --vt-muted: #527078;
   --vt-line: #dcebe8;
   --vt-soft: #f2f8f6;
-  font-family: "Nunito Sans", ui-sans-serif, sans-serif;
+  font-family: "Sora", ui-sans-serif, sans-serif;
   color: var(--vt-ink);
 }
-body { font-family: "Nunito Sans", ui-sans-serif, sans-serif; }
+body { font-family: "Sora", ui-sans-serif, sans-serif; }
 .vt-page { background: #fff; color: var(--vt-ink); overflow-x: clip; }
-.vt-page *, .checkout-page * { font-family: "Nunito Sans", ui-sans-serif, sans-serif !important; }
+.vt-page *, .checkout-page * { font-family: "Sora", ui-sans-serif, sans-serif !important; }
 
 /* Brand */
 .vt-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--vt-petrol); }
 .vt-brand-symbol { width: 38px; height: 38px; border-radius: 12px 12px 12px 4px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--vt-teal), var(--vt-green)); box-shadow: 0 6px 16px #0e9a8b33; }
-.vt-brand-word { display: flex; flex-direction: column; line-height: 1; font-size: 26px; font-weight: 900; letter-spacing: -1px; }
+.vt-brand-word { display: flex; flex-direction: column; line-height: 1; font-size: 26px; font-weight: 800; letter-spacing: -1px; }
 .vt-brand-word small { font-size: 9px; font-weight: 800; letter-spacing: 5px; color: var(--vt-teal); margin-top: 2px; }
 .vt-footer .vt-brand, .vt-final .vt-brand { color: #fff; }
 
@@ -4160,7 +4160,7 @@ body { font-family: "Nunito Sans", ui-sans-serif, sans-serif; }
 .vt-menu-button span { display: block; width: 24px; height: 2px; background: var(--vt-petrol); margin: 6px 0; border-radius: 2px; }
 
 /* Buttons / eyebrow */
-.vt-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 999px; font-size: 15px; font-weight: 900; transition: .2s ease; cursor: pointer; }
+.vt-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 999px; font-size: 15px; font-weight: 800; transition: .2s ease; cursor: pointer; }
 .vt-button-primary { background: linear-gradient(135deg, var(--vt-teal), var(--vt-green)); color: #fff; box-shadow: 0 10px 24px #0e9a8b38; }
 .vt-button-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 28px #0e9a8b45; }
 .vt-button-ghost { background: #ffffff1f; color: #fff; border: 1px solid #ffffff55; }
@@ -4168,13 +4168,13 @@ body { font-family: "Nunito Sans", ui-sans-serif, sans-serif; }
 .vt-button-ghost-dark { background: #fff; color: var(--vt-petrol); border: 1px solid var(--vt-line); }
 .vt-button-lime { background: var(--vt-lime); color: var(--vt-petrol); box-shadow: 0 10px 24px #b8e62e40; }
 .vt-button-lime:hover { transform: translateY(-1px); }
-.vt-eyebrow { display: inline-flex; color: var(--vt-lime); font-size: 11px; letter-spacing: 2.2px; font-weight: 900; }
+.vt-eyebrow { display: inline-flex; color: var(--vt-lime); font-size: 11px; letter-spacing: 2.2px; font-weight: 800; }
 .vt-eyebrow-dark { color: var(--vt-teal); }
 
 /* Hero */
 .vt-hero { color: #fff; background: linear-gradient(135deg, var(--vt-petrol) 0%, var(--vt-petrol-2) 55%, var(--vt-teal) 130%); overflow: hidden; }
 .vt-hero-inner { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 48px; padding: 72px 0 84px; }
-.vt-hero-copy h1 { font-size: clamp(36px, 4.6vw, 58px); line-height: 1.12; letter-spacing: -1.5px; font-weight: 900; margin: 20px 0 18px; }
+.vt-hero-copy h1 { font-size: clamp(36px, 4.6vw, 58px); line-height: 1.12; letter-spacing: -1.5px; font-weight: 800; margin: 20px 0 18px; }
 .vt-hero-copy h1 span { color: var(--vt-lime); }
 .vt-hero-copy > p { color: #cfe8e2; font-size: 17px; line-height: 1.75; max-width: 540px; margin: 0; }
 .vt-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
@@ -4185,7 +4185,7 @@ body { font-family: "Nunito Sans", ui-sans-serif, sans-serif; }
 /* Wellhub destaque */
 .vt-wellhub { background: var(--vt-soft); padding: 88px 0; }
 .vt-wellhub-inner { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; }
-.vt-wellhub-copy h2, .vt-section-heading h2 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.15; letter-spacing: -1.2px; font-weight: 900; color: var(--vt-petrol); margin: 16px 0 14px; }
+.vt-wellhub-copy h2, .vt-section-heading h2 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.15; letter-spacing: -1.2px; font-weight: 800; color: var(--vt-petrol); margin: 16px 0 14px; }
 .vt-wellhub-copy > p, .vt-section-heading p { color: var(--vt-muted); font-size: 16px; line-height: 1.75; margin: 0; max-width: 560px; }
 .vt-check-list { list-style: none; padding: 0; margin: 24px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-weight: 800; color: var(--vt-petrol); }
 .vt-check-list li { display: flex; align-items: center; gap: 9px; }
@@ -4194,7 +4194,7 @@ body { font-family: "Nunito Sans", ui-sans-serif, sans-serif; }
 .vt-wellhub-card { background: #fff; border: 1px solid var(--vt-line); border-radius: 28px; padding: 44px 36px; text-align: center; box-shadow: 0 24px 48px #073d4614; }
 .vt-wellhub-card img { max-width: 280px; width: 80%; height: auto; }
 .vt-wellhub-card-badges { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
-.vt-wellhub-card-badges span { font-size: 12px; font-weight: 900; padding: 7px 13px; border-radius: 999px; background: var(--vt-soft); color: var(--vt-petrol); border: 1px solid var(--vt-line); }
+.vt-wellhub-card-badges span { font-size: 12px; font-weight: 800; padding: 7px 13px; border-radius: 999px; background: var(--vt-soft); color: var(--vt-petrol); border: 1px solid var(--vt-line); }
 
 /* Sections */
 .vt-section { padding: 92px 0; }
@@ -4203,10 +4203,10 @@ body { font-family: "Nunito Sans", ui-sans-serif, sans-serif; }
 .vt-benefit-card { border: 1px solid var(--vt-line); border-radius: 22px; padding: 28px 24px; background: #fff; transition: .2s ease; }
 .vt-benefit-card:hover { transform: translateY(-3px); box-shadow: 0 18px 36px #073d4614; border-color: #bfe3da; }
 .vt-benefit-icon { width: 50px; height: 50px; border-radius: 16px; display: grid; place-items: center; color: var(--vt-teal); background: linear-gradient(135deg, #e3f6f0, #eef9e2); margin-bottom: 18px; }
-.vt-benefit-card h3 { font-size: 19px; font-weight: 900; color: var(--vt-petrol); margin: 0 0 8px; }
+.vt-benefit-card h3 { font-size: 19px; font-weight: 800; color: var(--vt-petrol); margin: 0 0 8px; }
 .vt-benefit-card p { color: var(--vt-muted); font-size: 14.5px; line-height: 1.65; margin: 0; }
 .vt-discover { margin-top: 56px; background: linear-gradient(135deg, var(--vt-petrol), var(--vt-petrol-2)); color: #fff; border-radius: 28px; padding: 48px; }
-.vt-discover h3 { font-size: clamp(24px, 3vw, 34px); font-weight: 900; letter-spacing: -.8px; margin: 0 0 12px; max-width: 640px; }
+.vt-discover h3 { font-size: clamp(24px, 3vw, 34px); font-weight: 800; letter-spacing: -.8px; margin: 0 0 12px; max-width: 640px; }
 .vt-discover > p { color: #cfe8e2; line-height: 1.75; max-width: 640px; margin: 0; }
 .vt-discover-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 38px; }
 .vt-discover-grid svg { color: var(--vt-lime); }
@@ -4218,10 +4218,10 @@ body { font-family: "Nunito Sans", ui-sans-serif, sans-serif; }
 .vt-plans-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; align-items: stretch; }
 .vt-plan-card { position: relative; background: #fff; border: 1px solid var(--vt-line); border-radius: 24px; padding: 32px 26px; display: flex; flex-direction: column; }
 .vt-plan-card.is-highlight { border: 2px solid var(--vt-teal); box-shadow: 0 24px 48px #0e9a8b26; }
-.vt-plan-badge { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, var(--vt-teal), var(--vt-green)); color: #fff; font-size: 10px; font-weight: 900; letter-spacing: 1.6px; padding: 6px 14px; border-radius: 999px; white-space: nowrap; }
-.vt-plan-card h3 { font-size: 20px; font-weight: 900; color: var(--vt-petrol); margin: 0; }
+.vt-plan-badge { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, var(--vt-teal), var(--vt-green)); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: 1.6px; padding: 6px 14px; border-radius: 999px; white-space: nowrap; }
+.vt-plan-card h3 { font-size: 20px; font-weight: 800; color: var(--vt-petrol); margin: 0; }
 .vt-plan-people { color: var(--vt-teal); font-weight: 800; font-size: 13px; margin: 6px 0 18px; }
-.vt-plan-price { font-size: 34px; font-weight: 900; letter-spacing: -1px; color: var(--vt-petrol); margin: 0; }
+.vt-plan-price { font-size: 34px; font-weight: 800; letter-spacing: -1px; color: var(--vt-petrol); margin: 0; }
 .vt-plan-price small { font-size: 14px; color: var(--vt-muted); font-weight: 700; }
 .vt-plan-note { color: var(--vt-muted); font-size: 12.5px; line-height: 1.6; margin: 12px 0 20px; }
 .vt-plan-features { list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 11px; font-size: 14px; color: #33565e; font-weight: 600; }
@@ -4229,7 +4229,7 @@ body { font-family: "Nunito Sans", ui-sans-serif, sans-serif; }
 .vt-plan-features svg { color: var(--vt-teal); flex: none; margin-top: 1px; }
 .vt-plan-cta { margin-top: auto; width: 100%; }
 .vt-payment { margin-top: 52px; text-align: center; }
-.vt-payment h3 { font-size: 24px; font-weight: 900; color: var(--vt-petrol); margin: 0 0 24px; }
+.vt-payment h3 { font-size: 24px; font-weight: 800; color: var(--vt-petrol); margin: 0 0 24px; }
 .vt-payment-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; max-width: 860px; margin: 0 auto; }
 .vt-payment-method { display: flex; align-items: center; gap: 14px; text-align: left; background: #fff; border: 1px solid var(--vt-line); border-radius: 18px; padding: 18px 20px; color: var(--vt-petrol); }
 .vt-payment-method img { height: 30px; width: auto; }
@@ -4240,8 +4240,8 @@ body { font-family: "Nunito Sans", ui-sans-serif, sans-serif; }
 /* Steps */
 .vt-steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .vt-step-card { border-top: 3px solid var(--vt-lime); padding: 26px 4px 0; }
-.vt-step-index { font-size: 13px; font-weight: 900; letter-spacing: 2px; color: var(--vt-teal); }
-.vt-step-card h3 { font-size: 19px; font-weight: 900; color: var(--vt-petrol); margin: 12px 0 8px; }
+.vt-step-index { font-size: 13px; font-weight: 800; letter-spacing: 2px; color: var(--vt-teal); }
+.vt-step-card h3 { font-size: 19px; font-weight: 800; color: var(--vt-petrol); margin: 12px 0 8px; }
 .vt-step-card p { color: var(--vt-muted); font-size: 14.5px; line-height: 1.65; margin: 0; }
 
 /* FAQ */
@@ -4250,7 +4250,7 @@ body { font-family: "Nunito Sans", ui-sans-serif, sans-serif; }
 .vt-faq-heading .vt-button { margin-top: 26px; }
 .vt-faq-list { display: grid; gap: 12px; align-content: start; }
 .vt-faq-item { background: #fff; border: 1px solid var(--vt-line); border-radius: 18px; overflow: hidden; }
-.vt-faq-item button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px; text-align: left; background: none; border: 0; padding: 20px 22px; font-size: 16px; font-weight: 900; color: var(--vt-petrol); cursor: pointer; }
+.vt-faq-item button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px; text-align: left; background: none; border: 0; padding: 20px 22px; font-size: 16px; font-weight: 800; color: var(--vt-petrol); cursor: pointer; }
 .vt-faq-item button svg { flex: none; color: var(--vt-teal); transition: .2s ease; }
 .vt-faq-item.is-open button svg { transform: rotate(180deg); }
 .vt-faq-item p { padding: 0 22px 22px; margin: 0; color: var(--vt-muted); line-height: 1.75; font-size: 15px; }
@@ -4258,7 +4258,7 @@ body { font-family: "Nunito Sans", ui-sans-serif, sans-serif; }
 /* Final + footer */
 .vt-final { background: linear-gradient(135deg, var(--vt-petrol) 0%, var(--vt-petrol-2) 60%, var(--vt-teal) 135%); color: #fff; padding: 88px 0; text-align: center; }
 .vt-final-inner { max-width: 760px; }
-.vt-final h2 { font-size: clamp(28px, 3.8vw, 42px); font-weight: 900; letter-spacing: -1px; line-height: 1.2; margin: 0 0 16px; }
+.vt-final h2 { font-size: clamp(28px, 3.8vw, 42px); font-weight: 800; letter-spacing: -1px; line-height: 1.2; margin: 0 0 16px; }
 .vt-final p { color: #cfe8e2; line-height: 1.75; margin: 0 auto 14px; max-width: 600px; }
 .vt-final-areas { font-weight: 800; color: #fff !important; font-size: 14px; letter-spacing: .4px; }
 .vt-final .vt-button { margin-top: 22px; }
@@ -4302,4 +4302,110 @@ body { font-family: "Nunito Sans", ui-sans-serif, sans-serif; }
   .vt-discover { padding: 34px 26px; }
   .vt-check-list { grid-template-columns: 1fr; }
   .vt-hero-actions .vt-button { flex: 1; }
+}
+
+/* ===== Vantta premium polish — Sora + respiro (desktop e mobile, 2026-12-14) ===== */
+.vt-page, .checkout-page { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.vt-page p, .checkout-page p { text-wrap: pretty; }
+.vt-hero-copy h1, .vt-wellhub-copy h2, .vt-section-heading h2, .vt-discover h3, .vt-final h2 { text-wrap: balance; }
+
+/* Desktop: mais respiro e hierarquia */
+.vt-header { height: 88px; }
+.vt-nav { gap: 36px; font-size: 14.5px; }
+.vt-hero-inner { gap: 64px; padding: 96px 0 108px; }
+.vt-hero-copy h1 { font-size: clamp(40px, 4.4vw, 60px); line-height: 1.08; letter-spacing: -2px; margin: 22px 0 20px; }
+.vt-hero-copy > p { font-size: 17.5px; line-height: 1.8; }
+.vt-hero-actions { margin-top: 38px; }
+.vt-hero-tags { margin-top: 36px; }
+.vt-hero-art img { border-radius: 32px; }
+.vt-button { min-height: 56px; padding: 0 30px; font-size: 15.5px; letter-spacing: -.1px; }
+.vt-wellhub { padding: 112px 0; }
+.vt-wellhub-inner { gap: 72px; }
+.vt-wellhub-copy h2, .vt-section-heading h2 { font-size: clamp(32px, 3.4vw, 46px); line-height: 1.12; letter-spacing: -1.6px; margin: 18px 0 16px; }
+.vt-wellhub-copy > p, .vt-section-heading p { font-size: 16.5px; line-height: 1.8; }
+.vt-section { padding: 116px 0; }
+.vt-section-heading { margin-bottom: 56px; }
+.vt-benefits-grid, .vt-plans-grid, .vt-steps-grid { gap: 22px; }
+.vt-benefit-card { border-radius: 26px; padding: 34px 28px; box-shadow: 0 2px 10px #073d4608; }
+.vt-benefit-card:hover { box-shadow: 0 22px 44px #073d4614; }
+.vt-benefit-icon { width: 54px; height: 54px; border-radius: 18px; margin-bottom: 22px; }
+.vt-benefit-card h3 { font-size: 19.5px; letter-spacing: -.3px; margin-bottom: 10px; }
+.vt-benefit-card p { font-size: 14.5px; line-height: 1.75; }
+.vt-discover { margin-top: 72px; border-radius: 32px; padding: 60px; }
+.vt-discover-grid { gap: 36px; margin-top: 46px; }
+.vt-plan-card { border-radius: 28px; padding: 38px 30px; box-shadow: 0 2px 10px #073d4608; }
+.vt-plan-price { font-size: 37px; letter-spacing: -1.6px; }
+.vt-plan-features { gap: 13px; line-height: 1.55; }
+.vt-payment { margin-top: 68px; }
+.vt-payment-method { border-radius: 22px; padding: 22px 24px; }
+.vt-step-card { padding-top: 32px; }
+.vt-step-card h3 { letter-spacing: -.3px; margin: 14px 0 10px; }
+.vt-step-card p { line-height: 1.75; }
+.vt-faq-layout { gap: 72px; }
+.vt-faq-list { gap: 14px; }
+.vt-faq-item { border-radius: 22px; }
+.vt-faq-item button { padding: 24px 26px; font-size: 16.5px; letter-spacing: -.2px; }
+.vt-faq-item p { padding: 0 26px 26px; line-height: 1.85; }
+.vt-final { padding: 116px 0; }
+.vt-final p { line-height: 1.85; }
+.vt-footer { padding-top: 72px; }
+.vt-footer-main { padding-bottom: 52px; }
+.vt-wellhub-card { border-radius: 32px; padding: 56px 44px; }
+.vt-check-list { gap: 14px 20px; margin: 28px 0; }
+
+/* Tablet */
+@media (max-width: 1020px) {
+  .vt-section, .vt-wellhub, .vt-final { padding: 88px 0; }
+  .vt-hero-inner { padding: 72px 0 84px; gap: 48px; }
+}
+
+/* Mobile: clean, enxuto, fácil de tocar */
+@media (max-width: 720px) {
+  .vt-page .container, .checkout-page .container { width: min(100% - 40px, 560px); }
+  .vt-header { height: 68px; }
+  .vt-brand-word { font-size: 23px; }
+  .vt-brand-symbol { width: 34px; height: 34px; border-radius: 11px 11px 11px 4px; }
+  .vt-menu-button { padding: 14px 10px; }
+  .vt-nav { top: 68px; padding: 12px 20px 20px; }
+  .vt-nav > a { padding: 14px 4px; font-size: 16px; }
+  .vt-hero-inner { padding: 48px 0 56px; gap: 36px; }
+  .vt-hero-copy h1 { font-size: 34px; line-height: 1.14; letter-spacing: -1.2px; margin: 16px 0 14px; }
+  .vt-hero-copy > p { font-size: 16px; line-height: 1.75; }
+  .vt-hero-actions { margin-top: 28px; flex-direction: column; align-items: stretch; }
+  .vt-hero-actions .vt-button { width: 100%; min-height: 56px; }
+  .vt-hero-tags { margin-top: 24px; }
+  .vt-hero-art img { border-radius: 24px; max-height: 340px; }
+  .vt-section, .vt-wellhub, .vt-final { padding: 72px 0; }
+  .vt-section-heading { margin-bottom: 36px; }
+  .vt-wellhub-copy h2, .vt-section-heading h2 { font-size: 29px; line-height: 1.18; letter-spacing: -1px; margin: 14px 0 12px; }
+  .vt-wellhub-copy > p, .vt-section-heading p { font-size: 15.5px; line-height: 1.75; }
+  .vt-eyebrow { font-size: 10.5px; letter-spacing: 1.9px; }
+  .vt-benefits-grid, .vt-plans-grid, .vt-steps-grid, .vt-discover-grid, .vt-payment-grid { gap: 16px; }
+  .vt-benefit-card { padding: 28px 24px; border-radius: 24px; }
+  .vt-benefit-icon { margin-bottom: 16px; }
+  .vt-discover { margin-top: 44px; padding: 36px 26px; border-radius: 26px; }
+  .vt-discover h3 { font-size: 25px; line-height: 1.25; }
+  .vt-discover-grid { margin-top: 32px; gap: 26px; }
+  .vt-plan-card { padding: 32px 26px; border-radius: 26px; }
+  .vt-plan-price { font-size: 34px; }
+  .vt-plan-cta { min-height: 56px; }
+  .vt-payment { margin-top: 48px; }
+  .vt-payment h3 { font-size: 21px; margin-bottom: 20px; }
+  .vt-step-card { padding-top: 24px; }
+  .vt-faq-layout { gap: 36px; }
+  .vt-faq-item button { padding: 20px 22px; font-size: 15.5px; min-height: 56px; }
+  .vt-faq-item p { padding: 0 22px 22px; font-size: 14.5px; line-height: 1.8; }
+  .vt-wellhub-card { padding: 40px 28px; border-radius: 26px; }
+  .vt-final h2 { font-size: 29px; line-height: 1.22; }
+  .vt-final .vt-button { width: 100%; min-height: 56px; }
+  .vt-footer { padding-top: 56px; }
+  .vt-footer-main { gap: 32px; padding-bottom: 40px; }
+  .vt-footer-links { gap: 16px 24px; }
+  .vt-footer-links a, .vt-footer-top { padding: 6px 0; }
+  .checkout-field input, .checkout-field select { min-height: 54px; font-size: 16px; }
+  .checkout-submit { min-height: 58px; }
+}
+@media (max-width: 400px) {
+  .vt-hero-copy h1 { font-size: 31px; }
+  .vt-wellhub-copy h2, .vt-section-heading h2 { font-size: 27px; }
 }
