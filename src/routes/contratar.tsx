@@ -106,7 +106,7 @@ function CheckoutPage() {
             <span className="checkout-eyebrow">UM CLUBE, MUITAS VANTAGENS</span>
             <h1>Vamos preparar sua associação?</h1>
             <div className="checkout-steps" aria-hidden="true"><span className="is-active">1 · Plataforma</span><span>2 · Dados</span><span>3 · Pagamento</span></div>
-            <p>Confira o resumo da sua escolha, preencha os dados de cada participante e indique como deseja pagar a associação anual. A mensalidade do app é separada e paga no aplicativo.</p>
+            <p>Confira o resumo da sua escolha, preencha os dados de cada participante e indique como deseja pagar a associação anual.</p>
           </div>
 
           <form
@@ -220,12 +220,12 @@ function CheckoutPage() {
             <div className="checkout-plan-summary">
               <div>
                 <span>RESUMO DA SUA ESCOLHA</span>
-                <strong>{selectedPlan.name} · {selectedPlatform}</strong>
+                <strong>{selectedPlatform === "TotalPass" ? selectedPlan.name : `${selectedPlan.name} · Wellhub`}</strong>
                 <small className="checkout-summary-note">
                   {selectedPlatform === "TotalPass"
                     ? "1 titular + até 4 dependentes"
                     : `${wellhubPlan.people} ${wellhubPlan.people === 1 ? "participante" : "participantes"}`}
-                  {" "}· associação anual · mensalidade do app separada
+                  {" "}· associação anual
                 </small>
               </div>
               <div className="checkout-summary-total">
@@ -233,7 +233,6 @@ function CheckoutPage() {
                 <strong className="checkout-plan-price">{selectedPlan.price}<small>/ano</small></strong>
               </div>
               <ul className="checkout-summary-perks">
-                <li><Check size={15} /> Associação anual do Vantta Clube</li>
                 <li><Check size={15} /> Mensalidade do app paga separada, no aplicativo</li>
                 <li><Check size={15} /> Atendimento da nossa equipe no WhatsApp</li>
               </ul>
@@ -258,9 +257,7 @@ function CheckoutPage() {
                   <small>R$ 250,00/ano · titular + 4 dependentes</small>
                 </label>
               </div>
-              {selectedPlatform === "TotalPass" ? (
-                <p className="checkout-payment-note">TotalPass Família: R$ 250,00/ano para 1 titular e até 4 dependentes. Mensalidade do app separada.</p>
-              ) : (
+              {selectedPlatform === "TotalPass" ? null : (
                 <div className="checkout-plan-options" role="radiogroup" aria-label="Tamanho do plano Wellhub">
                   {plans.map((item) => (
                     <label className={`checkout-payment-option ${wellhubPlan.name === item.name ? "is-selected" : ""}`} key={item.name}>

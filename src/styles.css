@@ -4879,3 +4879,29 @@ body { font-family: "Sora", ui-sans-serif, sans-serif; }
  .checkout-choice-grid,.checkout-payment-grid{grid-template-columns:1fr!important}
  .checkout-fields{grid-template-columns:1fr!important}
 }
+
+/* Correção 2026-12-15: cards alinhados e resumo legível */
+.vt-plan-card{height:100%}
+.vt-plan-badge{height:26px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:9.5px}
+.vt-plan-card h3{font-size:clamp(15px,1.35vw,18px);line-height:1.25;min-height:28px;white-space:nowrap;display:flex;align-items:center;justify-content:center}
+.vt-plan-people{min-height:20px;white-space:nowrap}
+.vt-plan-price{font-size:clamp(28px,2.6vw,34px);min-height:44px;white-space:nowrap;display:flex;align-items:baseline;justify-content:center;gap:4px}
+.vt-plan-price small{font-size:13px;white-space:nowrap}
+.vt-plan-per{font-size:13.5px;min-height:22px;white-space:nowrap}
+.vt-plan-savings{min-height:32px;height:32px;white-space:nowrap;font-size:11px;letter-spacing:-.2px;padding:5px 10px}
+.vt-plan-card:not(:has(> .vt-plan-savings)) .vt-plan-note{margin-top:52px}
+.vt-plan-note{min-height:66px}
+.checkout-plan-summary{background:#e9f5f1!important;border:1px solid #bfe0d6!important}
+.checkout-plan-summary > div span,.checkout-summary-total > span{color:#0b6b5e!important}
+.checkout-plan-summary > div strong{color:var(--vt-petrol)!important;white-space:nowrap}
+.checkout-summary-note{color:#33565e!important}
+.checkout-plan-price{color:var(--vt-petrol)!important;white-space:nowrap}
+.checkout-plan-price small{color:#33565e!important;white-space:nowrap}
+.checkout-summary-perks{border-top:1px solid #c8e2da}
+.checkout-summary-perks li{color:#1d454e}
+.checkout-summary-perks svg{color:#0e7c6f}
+@media(max-width:720px){
+ .vt-plan-card h3{min-height:28px;font-size:18px}
+ .vt-plan-card:not(:has(> .vt-plan-savings)) .vt-plan-note{margin-top:52px}
+ .vt-plan-price{font-size:32px}
+}
