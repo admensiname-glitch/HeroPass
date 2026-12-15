@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ShieldCheck } from "lucide-react";
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, WHATSAPP_URL } from "@/lib/site-config";
+import { CAKTO_CHECKOUT, CAKTO_FEE, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, WHATSAPP_URL } from "@/lib/site-config";
 
 export const Route = createFileRoute("/contratar")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -17,12 +17,13 @@ export const Route = createFileRoute("/contratar")({
 });
 
 const plans = [
-  { name: "Individual", price: "R$ 149,90", people: 1 },
-  { name: "Duplo", price: "R$ 269,90", people: 2 },
-  { name: "Triplo", price: "R$ 369,90", people: 3 },
-  { name: "Quarteto", price: "R$ 469,90", people: 4 },
+  { name: "Individual", price: "R$ 149,90", value: 149.9, people: 1 },
+  { name: "Duplo", price: "R$ 269,90", value: 269.9, people: 2 },
+  { name: "Triplo", price: "R$ 369,90", value: 369.9, people: 3 },
+  { name: "Quarteto", price: "R$ 469,90", value: 469.9, people: 4 },
 ];
-const totalPassPlan = { name: "TotalPass Família", price: "R$ 250,00", people: 5 };
+const totalPassPlan = { name: "TotalPass Família", price: "R$ 250,00", value: 250, people: 5 };
+const brl = (v:number)=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 
 type Person = { nome: string; cpf: string; nascimento: string; telefone: string; email: string };
 const emptyPerson = (): Person => ({ nome: "", cpf: "", nascimento: "", telefone: "", email: "" });
@@ -63,6 +64,7 @@ function CheckoutPage() {
   const selectedPlan = selectedPlatform === "TotalPass" ? totalPassPlan : wellhubPlan;
   const [selectedPayment, setSelectedPayment] = useState("Pix");
   const [notice, setNotice] = useState(false);
+  const [showCheckout, setShowCheckout] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [cep, setCep] = useState("");
   const [accepted, setAccepted] = useState(false);
@@ -109,6 +111,22 @@ function CheckoutPage() {
             <p>Confira o resumo da sua escolha, preencha os dados de cada participante e indique como deseja pagar a associação anual.</p>
           </div>
 
+          {showCheckout ? (
+            <div className="checkout-form pay-panel">
+              <span className="checkout-eyebrow">PAGAMENTO VIA PIX</span>
+              <h2>Quase lá! Confira e pague</h2>
+              <p className="pay-sub">Seu cadastro foi recebido. Para concluir, pague a associação anual via Pix no botão abaixo.</p>
+              <div className="pay-lines">
+                <div><span>{selectedPlatform === "TotalPass" ? selectedPlan.name : `${selectedPlan.name} · Wellhub`} — associação anual</span><strong>{brl(selectedPlan.value)}</strong></div>
+                <div><span>Taxa de processamento</span><strong>{brl(CAKTO_FEE)}</strong></div>
+                <div className="pay-total"><span>Total no Pix</span><strong>{brl(selectedPlan.value + CAKTO_FEE)}</strong></div>
+              </div>
+              <p className="pay-note">Mensalidade do app é separada e paga no aplicativo. Após a confirmação do Pix, nossa equipe libera seu acesso e te chama no WhatsApp.</p>
+              <a className="checkout-submit pay-button" href={CAKTO_CHECKOUT[selectedPlan.name]}>Pagar {brl(selectedPlan.value + CAKTO_FEE)} no Pix <ArrowRight size={18} /></a>
+              <p className="checkout-secure"><ShieldCheck size={16} /> Pagamento processado com segurança. Precisa de ajuda? <a href={WHATSAPP_URL} target="_blank" rel="noreferrer">Chamar no WhatsApp</a></p>
+              <button type="button" className="pay-back" onClick={()=>setShowCheckout(false)}>Voltar e revisar dados</button>
+            </div>
+          ) : (
           <form
             className="checkout-form"
             noValidate
@@ -142,8 +160,6 @@ function CheckoutPage() {
               }
               setSubmitting(true);
               setNotice(false);
-              const opened = window.open("", "_blank");
-              if (opened) opened.opener = null;
 
               const withTimeout = async (promise: Promise<unknown>, ms: number) => {
                 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -191,30 +207,9 @@ function CheckoutPage() {
 
               await withTimeout(saveSignup, 8000);
 
-              const message = [
-                "Olá! Quero solicitar minha associação ao Vantta Clube.",
-                "",
-                `Plano escolhido: ${selectedPlan.name} (${selectedPlan.price}/ano)`,
-                `Plataforma: ${selectedPlatform}`,
-                `Forma de pagamento: ${selectedPayment}`,
-                "",
-                ...visiblePeople.flatMap((p, i) => [
-                  `${personLabel(i)}: ${p.nome.trim()}`,
-                  `CPF: ${p.cpf} · Nascimento: ${p.nascimento}`,
-                  `WhatsApp: ${p.telefone} · E-mail: ${p.email.trim()}`,
-                  "",
-                ]),
-                `CEP do titular: ${cep}`,
-              ].join("\n");
-
-              const whatsappUrl = `${WHATSAPP_URL}?text=${encodeURIComponent(message)}`;
-              if (opened && !opened.closed) {
-                opened.location.href = whatsappUrl;
-                setNotice(false);
-              } else {
-                setNotice(true);
-              }
               setSubmitting(false);
+              setShowCheckout(true);
+              window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           >
             <div className="checkout-plan-summary">
@@ -329,9 +324,7 @@ function CheckoutPage() {
               </div>
               <div className="checkout-payment-grid">
                 {[
-                  { name: "Pix", note: "À vista" },
-                  { name: "Cartão de crédito", note: "Em até 12x*" },
-                  { name: "Boleto", note: "Pagamento via boleto" },
+                  { name: "Pix", note: "À vista · aprovação rápida" },
                 ].map((method) => (
                   <label className={`checkout-payment-option ${selectedPayment === method.name ? "is-selected" : ""}`} key={method.name}>
                     <input type="radio" name="pagamento" value={method.name} checked={selectedPayment === method.name} onChange={() => setSelectedPayment(method.name)} />
@@ -341,7 +334,7 @@ function CheckoutPage() {
                   </label>
                 ))}
               </div>
-              <p className="checkout-payment-note">*No cartão de crédito, os juros são por conta do cliente.</p>
+              <p className="checkout-payment-note">Pagamento somente via Pix. Taxa de processamento de R$ 0,99 somada ao total.</p>
             </div>
 
             <label className="checkout-terms">
@@ -368,6 +361,7 @@ function CheckoutPage() {
             <p className="checkout-secure"><ShieldCheck size={16} /> Seus dados estão protegidos e são usados só para sua associação.</p>
             <p className="checkout-privacy">Seus dados serão utilizados para dar andamento à sua solicitação de associação ao Vantta Clube.</p>
           </form>
+          )}
         </div>
       </section>
       <footer className="checkout-page-footer">© {new Date().getFullYear()} Vantta Clube. Todos os direitos reservados.</footer>

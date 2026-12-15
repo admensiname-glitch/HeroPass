@@ -171,7 +171,7 @@ const plans = [
 
 const steps = [
   { n: "01", title: "Escolha seu plano", text: "Wellhub Individual, Duplo, Triplo ou Quarteto — ou TotalPass Família, titular + 4 dependentes por R$ 250,00/ano." },
-  { n: "02", title: "Faça sua associação", text: "Preencha o formulário e pague a adesão anual via Pix, cartão ou boleto." },
+  { n: "02", title: "Faça sua associação", text: "Preencha o formulário e pague a adesão anual via Pix." },
   { n: "03", title: "Ative e aproveite", text: "Nossa equipe valida seu cadastro e te acompanha na ativação dos benefícios." },
 ];
 
@@ -204,7 +204,7 @@ const faqs = [
   {
     question: "Quais são as formas de pagamento da associação?",
     answer:
-      "Pix à vista, cartão de crédito em até 12x (juros por conta do cliente) ou boleto bancário.",
+      "Pix à vista, com taxa de processamento de R$ 0,99 somada ao total.",
   },
   {
     question: "A ativação é automática após o pagamento?",
@@ -516,15 +516,7 @@ function HomePage() {
             <div className="vt-payment-grid">
               <div className="vt-payment-method">
                 <QrCode size={30} />
-                <span><strong>Pix</strong><small>Pagamento à vista</small></span>
-              </div>
-              <div className="vt-payment-method">
-                <CreditCard size={30} />
-                <span><strong>Cartão de crédito</strong><small>Em até 12x, com juros por conta do cliente</small></span>
-              </div>
-              <div className="vt-payment-method">
-                <FileText size={30} />
-                <span><strong>Boleto bancário</strong><small>Pagamento via boleto</small></span>
+                <span><strong>Pix</strong><small>Pagamento à vista · taxa de R$ 0,99</small></span>
               </div>
             </div>
           </div>
