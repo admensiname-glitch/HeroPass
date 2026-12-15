@@ -37,6 +37,9 @@ function CheckoutPage() {
   const [selectedPlatform, setSelectedPlatform] = useState("Wellhub");
   const [selectedPayment, setSelectedPayment] = useState("Pix");
   const [notice, setNotice] = useState(false);
+  const [receipt, setReceipt] = useState<File | null>(null);
+  const [receiptError, setReceiptError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   return (
     <main className="checkout-page">
@@ -60,8 +63,9 @@ function CheckoutPage() {
 
           <form
             className="checkout-form"
-            onSubmit={(event) => {
+            onSubmit={async (event) => {
               event.preventDefault();
+              if (submitting) return;
               const form = event.currentTarget;
               const data = new FormData(form);
               const field = (name: string) => String(data.get(name) ?? "").trim();
@@ -82,38 +86,98 @@ function CheckoutPage() {
                 }
               }
               if (!form.reportValidity()) return;
+              if (receipt && receipt.size > 10 * 1024 * 1024) {
+                setReceiptError("O comprovante passa de 10 MB. Envie uma foto ou PDF menor, por favor.");
+                return;
+              }
 
-              // Save the signup in Supabase so the team can follow up in real time.
-              // Never block the customer: if the insert fails, still open WhatsApp.
-              fetch(`${SUPABASE_URL}/rest/v1/heropass_cadastros`, {
-                method: "POST",
-                headers: {
-                  apikey: SUPABASE_PUBLISHABLE_KEY,
-                  Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-                  "Content-Type": "application/json",
-                  Prefer: "return=minimal",
-                },
-                body: JSON.stringify({
-                  plano: selectedPlan.name,
-                  preco: selectedPlan.price,
-                  plataforma: selectedPlatform,
-                  pagamento: selectedPayment,
-                  nome: field("nome"),
-                  cpf: field("cpf"),
-                  email: field("email"),
-                  telefone: field("telefone"),
-                  cep: field("cep"),
-                }),
-                keepalive: true,
-              })
-                .then((response) => {
+              setSubmitting(true);
+              setNotice(false);
+
+              // Open the tab synchronously (still inside the click) so popup
+              // blockers don't stop it while we upload; navigate it afterwards.
+              // Note: window.open with "noopener" returns null even on success in
+              // some browsers, which triggered a false "blocked" notice. Open
+              // without it and sever the opener manually instead.
+              const opened = window.open("", "_blank");
+              if (opened) {
+                opened.opener = null;
+              }
+
+              const withTimeout = async (promise: Promise<unknown>, ms: number) => {
+                let timer: ReturnType<typeof setTimeout> | undefined;
+                try {
+                  await Promise.race([
+                    promise,
+                    new Promise((resolve) => { timer = setTimeout(resolve, ms); }),
+                  ]);
+                } finally {
+                  if (timer) clearTimeout(timer);
+                }
+              };
+
+              // Upload the payment receipt (optional) and save the signup in
+              // Supabase so the team can follow up in real time. Never block
+              // the customer: any failure still opens WhatsApp.
+              let comprovantePath: string | null = null;
+              const saveSignup = (async () => {
+                if (receipt) {
+                  const ext = (receipt.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
+                  const path = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
+                  try {
+                    const upload = await fetch(`${SUPABASE_URL}/storage/v1/object/comprovantes/${path}`, {
+                      method: "POST",
+                      headers: {
+                        apikey: SUPABASE_PUBLISHABLE_KEY,
+                        Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+                        "Content-Type": receipt.type || "application/octet-stream",
+                        "x-upsert": "false",
+                      },
+                      body: receipt,
+                    });
+                    if (upload.ok) {
+                      comprovantePath = path;
+                    } else {
+                      console.error("Falha ao enviar comprovante:", upload.status);
+                    }
+                  } catch (error) {
+                    console.error("Falha ao enviar comprovante:", error);
+                  }
+                }
+
+                try {
+                  const response = await fetch(`${SUPABASE_URL}/rest/v1/heropass_cadastros`, {
+                    method: "POST",
+                    headers: {
+                      apikey: SUPABASE_PUBLISHABLE_KEY,
+                      Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+                      "Content-Type": "application/json",
+                      Prefer: "return=minimal",
+                    },
+                    body: JSON.stringify({
+                      plano: selectedPlan.name,
+                      preco: selectedPlan.price,
+                      plataforma: selectedPlatform,
+                      pagamento: selectedPayment,
+                      nome: field("nome"),
+                      cpf: field("cpf"),
+                      email: field("email"),
+                      telefone: field("telefone"),
+                      cep: field("cep"),
+                      comprovante_path: comprovantePath,
+                    }),
+                    keepalive: true,
+                  });
                   if (!response.ok) {
                     console.error("Falha ao salvar cadastro no Supabase:", response.status);
                   }
-                })
-                .catch((error) => {
+                } catch (error) {
                   console.error("Falha ao salvar cadastro no Supabase:", error);
-                });
+                }
+              })();
+
+              // Wait for upload + insert, but never trap the customer.
+              await withTimeout(saveSignup, 8000);
 
               const message = [
                 "Olá! Quero solicitar minha adesão ao HeroPass.",
@@ -121,6 +185,7 @@ function CheckoutPage() {
                 `Plano escolhido: ${selectedPlan.name} (${selectedPlan.price})`,
                 `Plataforma: ${selectedPlatform}`,
                 `Forma de pagamento: ${selectedPayment}`,
+                ...(receipt ? ["Comprovante: anexado no formulário"] : []),
                 "",
                 `Nome completo: ${field("nome")}`,
                 `CPF: ${field("cpf")}`,
@@ -129,17 +194,14 @@ function CheckoutPage() {
                 `CEP: ${field("cep")}`,
               ].join("\n");
 
-              // Note: window.open with "noopener" returns null even on success in
-              // some browsers, which triggered a false "blocked" notice. Open
-              // without it and sever the opener manually instead.
-              const opened = window.open(
-                `${WHATSAPP_URL}?text=${encodeURIComponent(message)}`,
-                "_blank",
-              );
-              if (opened) {
-                opened.opener = null;
+              const whatsappUrl = `${WHATSAPP_URL}?text=${encodeURIComponent(message)}`;
+              if (opened && !opened.closed) {
+                opened.location.href = whatsappUrl;
+                setNotice(false);
+              } else {
+                setNotice(true);
               }
-              setNotice(!opened || opened.closed);
+              setSubmitting(false);
             }}
           >
             <div className="checkout-plan-summary">
@@ -223,7 +285,37 @@ function CheckoutPage() {
               <p className="checkout-payment-note">*No cartão de crédito, os juros são por conta do cliente.</p>
             </div>
 
-            <button className="checkout-submit" type="submit">Continuar <ArrowRight size={18} /></button>
+            <div className="checkout-choice-group">
+              <div className="checkout-choice-heading">
+                <span>03</span>
+                <div><strong>Já pagou? Anexe o comprovante</strong><small>Opcional — foto ou PDF de até 10 MB. Ajuda a liberar sua adesão mais rápido.</small></div>
+              </div>
+              <label className="checkout-field checkout-field-full">
+                <span>Comprovante de pagamento (foto ou PDF)</span>
+                <input
+                  name="comprovante"
+                  type="file"
+                  accept="image/*,application/pdf"
+                  onChange={(event) => {
+                    const file = event.currentTarget.files?.[0] ?? null;
+                    if (file && file.size > 10 * 1024 * 1024) {
+                      setReceipt(null);
+                      setReceiptError("O comprovante passa de 10 MB. Envie uma foto ou PDF menor, por favor.");
+                      event.currentTarget.value = "";
+                      return;
+                    }
+                    setReceipt(file);
+                    setReceiptError("");
+                  }}
+                />
+              </label>
+              {receipt && <p className="checkout-receipt-name">Arquivo escolhido: {receipt.name}</p>}
+              {receiptError && <p className="checkout-receipt-error" role="alert">{receiptError}</p>}
+            </div>
+
+            <button className="checkout-submit" type="submit" disabled={submitting}>
+              {submitting ? "Enviando..." : "Continuar"} <ArrowRight size={18} />
+            </button>
             {notice && (
               <p className="checkout-notice" role="status">
                 Não foi possível abrir o WhatsApp automaticamente. Verifique se o navegador bloqueou a nova janela e tente novamente.

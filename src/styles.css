@@ -4031,6 +4031,9 @@ a { color: inherit; text-decoration: none; }
 .checkout-payment-option strong { color: #172743; font-size: 11px; font-weight: 800; }
 .checkout-payment-option small { width: 100%; padding-left: 26px; color: #7b879b; font-size: 9px; }
 .checkout-payment-note { margin: 10px 0 0; color: #8490a2; font-size: 9px; }
+.checkout-receipt-name { margin: 10px 0 0; color: #176b48; font-size: 11px; font-weight: 700; overflow-wrap: anywhere; }
+.checkout-receipt-error { margin: 10px 0 0; color: #b3261e; font-size: 11px; font-weight: 700; }
+.checkout-submit:disabled { opacity: .65; cursor: wait; transform: none; }
 .checkout-submit {
   display: flex;
   align-items: center;
