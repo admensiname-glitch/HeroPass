@@ -9,8 +9,8 @@ export const Route = createFileRoute("/contratar")({
   }),
   head: () => ({
     meta: [
-      { title: "Contratação | HeroPass" },
-      { name: "description", content: "Preencha seus dados para solicitar sua adesão HeroPass." },
+      { title: "Contratação | Vantta Clube" },
+      { name: "description", content: "Preencha seus dados para solicitar sua associação ao Vantta Clube." },
     ],
   }),
   component: CheckoutPage,
@@ -20,7 +20,7 @@ const plans = [
   { name: "Individual", price: "R$ 149,90" },
   { name: "Duplo", price: "R$ 269,90" },
   { name: "Triplo", price: "R$ 369,90" },
-  { name: "Quarteto", price: "R$ 449,90" },
+  { name: "Quarteto", price: "R$ 469,90" },
 ];
 
 function formatCpf(value: string) {
@@ -45,9 +45,9 @@ function CheckoutPage() {
     <main className="checkout-page">
       <header className="checkout-page-header">
         <div className="container checkout-page-header-inner">
-          <a className="brand" href="/" aria-label="HeroPass - página inicial">
-            <span className="brand-symbol" aria-hidden="true">H<span /></span>
-            <span className="brand-word">Hero<span>Pass</span></span>
+          <a className="vt-brand" href="/" aria-label="Vantta Clube - página inicial">
+            <span className="vt-brand-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M4 4l8 16L20 4h-4.2L12 12.4 8.2 4H4z" fill="currentColor" /><path d="M17.5 3.5c1.8.2 3 1.4 3.2 3.2-1.8-.2-3-1.4-3.2-3.2z" fill="#b8e62e" /></svg></span>
+            <span className="vt-brand-word">vantta<small>CLUBE</small></span>
           </a>
           <a className="checkout-back-link" href="/"><ArrowLeft size={16} /> Voltar aos planos</a>
         </div>
@@ -56,9 +56,9 @@ function CheckoutPage() {
       <section className="checkout-section checkout-page-section">
         <div className="container checkout-container">
           <div className="checkout-heading">
-            <span className="checkout-eyebrow">SUA JORNADA COMEÇA AQUI</span>
-            <h1>Vamos preparar sua adesão?</h1>
-            <p>Informe seus dados, escolha sua plataforma e indique como deseja pagar.</p>
+            <span className="checkout-eyebrow">UM CLUBE, MUITAS VANTAGENS</span>
+            <h1>Vamos preparar sua associação?</h1>
+            <p>Informe seus dados, escolha sua plataforma e indique como deseja pagar a associação anual. A mensalidade do app é separada e paga no aplicativo.</p>
           </div>
 
           <form
@@ -180,7 +180,7 @@ function CheckoutPage() {
               await withTimeout(saveSignup, 8000);
 
               const message = [
-                "Olá! Quero solicitar minha adesão ao HeroPass.",
+                "Olá! Quero solicitar minha associação ao Vantta Clube.",
                 "",
                 `Plano escolhido: ${selectedPlan.name} (${selectedPlan.price})`,
                 `Plataforma: ${selectedPlatform}`,
@@ -321,11 +321,11 @@ function CheckoutPage() {
                 Não foi possível abrir o WhatsApp automaticamente. Verifique se o navegador bloqueou a nova janela e tente novamente.
               </p>
             )}
-            <p className="checkout-privacy">Seus dados serão utilizados para dar andamento à sua solicitação de adesão HeroPass.</p>
+            <p className="checkout-privacy">Seus dados serão utilizados para dar andamento à sua solicitação de associação ao Vantta Clube.</p>
           </form>
         </div>
       </section>
-      <footer className="checkout-page-footer">© {new Date().getFullYear()} HeroPass. Todos os direitos reservados.</footer>
+      <footer className="checkout-page-footer">© {new Date().getFullYear()} Vantta Clube. Todos os direitos reservados.</footer>
     </main>
   );
 }

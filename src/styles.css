@@ -4123,3 +4123,183 @@ a { color: inherit; text-decoration: none; }
 .how-card p { color: var(--hp-muted); font-size: 13px; line-height: 1.65; margin: 0; }
 @media (max-width: 900px) { .how-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .how-grid { grid-template-columns: 1fr; } }
+
+/* ===== Vantta Clube visual system (2026-12-14 pivot) ===== */
+:root {
+  --vt-petrol: #073d46;
+  --vt-petrol-2: #0a5561;
+  --vt-teal: #0e9a8b;
+  --vt-green: #2fbf71;
+  --vt-lime: #b8e62e;
+  --vt-ink: #0c2b31;
+  --vt-muted: #527078;
+  --vt-line: #dcebe8;
+  --vt-soft: #f2f8f6;
+  font-family: "Nunito Sans", ui-sans-serif, sans-serif;
+  color: var(--vt-ink);
+}
+body { font-family: "Nunito Sans", ui-sans-serif, sans-serif; }
+.vt-page { background: #fff; color: var(--vt-ink); overflow-x: clip; }
+.vt-page *, .checkout-page * { font-family: "Nunito Sans", ui-sans-serif, sans-serif !important; }
+
+/* Brand */
+.vt-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--vt-petrol); }
+.vt-brand-symbol { width: 38px; height: 38px; border-radius: 12px 12px 12px 4px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--vt-teal), var(--vt-green)); box-shadow: 0 6px 16px #0e9a8b33; }
+.vt-brand-word { display: flex; flex-direction: column; line-height: 1; font-size: 26px; font-weight: 900; letter-spacing: -1px; }
+.vt-brand-word small { font-size: 9px; font-weight: 800; letter-spacing: 5px; color: var(--vt-teal); margin-top: 2px; }
+.vt-footer .vt-brand, .vt-final .vt-brand { color: #fff; }
+
+/* Header */
+.vt-header { height: 82px; background: #fff; border-bottom: 1px solid var(--vt-line); position: sticky; top: 0; z-index: 50; }
+.vt-header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.vt-nav { display: flex; align-items: center; gap: 30px; font-size: 14px; font-weight: 800; color: #33565e; }
+.vt-nav > a:not(.vt-nav-cta):hover { color: var(--vt-teal); }
+.vt-nav-cta { display: inline-flex; align-items: center; gap: 8px; padding: 13px 18px; border-radius: 999px; background: var(--vt-petrol); color: #fff; transition: .2s ease; }
+.vt-nav-cta:hover { background: var(--vt-petrol-2); transform: translateY(-1px); }
+.vt-menu-button { display: none; background: none; border: 0; padding: 10px; cursor: pointer; }
+.vt-menu-button span { display: block; width: 24px; height: 2px; background: var(--vt-petrol); margin: 6px 0; border-radius: 2px; }
+
+/* Buttons / eyebrow */
+.vt-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 999px; font-size: 15px; font-weight: 900; transition: .2s ease; cursor: pointer; }
+.vt-button-primary { background: linear-gradient(135deg, var(--vt-teal), var(--vt-green)); color: #fff; box-shadow: 0 10px 24px #0e9a8b38; }
+.vt-button-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 28px #0e9a8b45; }
+.vt-button-ghost { background: #ffffff1f; color: #fff; border: 1px solid #ffffff55; }
+.vt-button-ghost:hover { background: #ffffff33; }
+.vt-button-ghost-dark { background: #fff; color: var(--vt-petrol); border: 1px solid var(--vt-line); }
+.vt-button-lime { background: var(--vt-lime); color: var(--vt-petrol); box-shadow: 0 10px 24px #b8e62e40; }
+.vt-button-lime:hover { transform: translateY(-1px); }
+.vt-eyebrow { display: inline-flex; color: var(--vt-lime); font-size: 11px; letter-spacing: 2.2px; font-weight: 900; }
+.vt-eyebrow-dark { color: var(--vt-teal); }
+
+/* Hero */
+.vt-hero { color: #fff; background: linear-gradient(135deg, var(--vt-petrol) 0%, var(--vt-petrol-2) 55%, var(--vt-teal) 130%); overflow: hidden; }
+.vt-hero-inner { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 48px; padding: 72px 0 84px; }
+.vt-hero-copy h1 { font-size: clamp(36px, 4.6vw, 58px); line-height: 1.12; letter-spacing: -1.5px; font-weight: 900; margin: 20px 0 18px; }
+.vt-hero-copy h1 span { color: var(--vt-lime); }
+.vt-hero-copy > p { color: #cfe8e2; font-size: 17px; line-height: 1.75; max-width: 540px; margin: 0; }
+.vt-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.vt-hero-tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 30px 0 0; }
+.vt-hero-tags li { font-size: 12px; font-weight: 800; padding: 7px 13px; border-radius: 999px; background: #ffffff1a; border: 1px solid #ffffff30; }
+.vt-hero-art img { width: 100%; max-height: 520px; object-fit: cover; border-radius: 28px; box-shadow: 0 30px 60px #00000045; display: block; }
+
+/* Wellhub destaque */
+.vt-wellhub { background: var(--vt-soft); padding: 88px 0; }
+.vt-wellhub-inner { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; }
+.vt-wellhub-copy h2, .vt-section-heading h2 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.15; letter-spacing: -1.2px; font-weight: 900; color: var(--vt-petrol); margin: 16px 0 14px; }
+.vt-wellhub-copy > p, .vt-section-heading p { color: var(--vt-muted); font-size: 16px; line-height: 1.75; margin: 0; max-width: 560px; }
+.vt-check-list { list-style: none; padding: 0; margin: 24px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-weight: 800; color: var(--vt-petrol); }
+.vt-check-list li { display: flex; align-items: center; gap: 9px; }
+.vt-check-list svg { color: var(--vt-teal); flex: none; }
+.vt-note { font-size: 13px !important; color: #7b979e !important; margin-bottom: 26px !important; }
+.vt-wellhub-card { background: #fff; border: 1px solid var(--vt-line); border-radius: 28px; padding: 44px 36px; text-align: center; box-shadow: 0 24px 48px #073d4614; }
+.vt-wellhub-card img { max-width: 280px; width: 80%; height: auto; }
+.vt-wellhub-card-badges { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.vt-wellhub-card-badges span { font-size: 12px; font-weight: 900; padding: 7px 13px; border-radius: 999px; background: var(--vt-soft); color: var(--vt-petrol); border: 1px solid var(--vt-line); }
+
+/* Sections */
+.vt-section { padding: 92px 0; }
+.vt-section-heading { max-width: 680px; margin-bottom: 46px; }
+.vt-benefits-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.vt-benefit-card { border: 1px solid var(--vt-line); border-radius: 22px; padding: 28px 24px; background: #fff; transition: .2s ease; }
+.vt-benefit-card:hover { transform: translateY(-3px); box-shadow: 0 18px 36px #073d4614; border-color: #bfe3da; }
+.vt-benefit-icon { width: 50px; height: 50px; border-radius: 16px; display: grid; place-items: center; color: var(--vt-teal); background: linear-gradient(135deg, #e3f6f0, #eef9e2); margin-bottom: 18px; }
+.vt-benefit-card h3 { font-size: 19px; font-weight: 900; color: var(--vt-petrol); margin: 0 0 8px; }
+.vt-benefit-card p { color: var(--vt-muted); font-size: 14.5px; line-height: 1.65; margin: 0; }
+.vt-discover { margin-top: 56px; background: linear-gradient(135deg, var(--vt-petrol), var(--vt-petrol-2)); color: #fff; border-radius: 28px; padding: 48px; }
+.vt-discover h3 { font-size: clamp(24px, 3vw, 34px); font-weight: 900; letter-spacing: -.8px; margin: 0 0 12px; max-width: 640px; }
+.vt-discover > p { color: #cfe8e2; line-height: 1.75; max-width: 640px; margin: 0; }
+.vt-discover-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 38px; }
+.vt-discover-grid svg { color: var(--vt-lime); }
+.vt-discover-grid strong { display: block; letter-spacing: 1.6px; font-size: 13px; margin: 14px 0 8px; }
+.vt-discover-grid p { color: #cfe8e2; font-size: 14.5px; line-height: 1.65; margin: 0; }
+
+/* Plans */
+.vt-plans-section { background: var(--vt-soft); }
+.vt-plans-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; align-items: stretch; }
+.vt-plan-card { position: relative; background: #fff; border: 1px solid var(--vt-line); border-radius: 24px; padding: 32px 26px; display: flex; flex-direction: column; }
+.vt-plan-card.is-highlight { border: 2px solid var(--vt-teal); box-shadow: 0 24px 48px #0e9a8b26; }
+.vt-plan-badge { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, var(--vt-teal), var(--vt-green)); color: #fff; font-size: 10px; font-weight: 900; letter-spacing: 1.6px; padding: 6px 14px; border-radius: 999px; white-space: nowrap; }
+.vt-plan-card h3 { font-size: 20px; font-weight: 900; color: var(--vt-petrol); margin: 0; }
+.vt-plan-people { color: var(--vt-teal); font-weight: 800; font-size: 13px; margin: 6px 0 18px; }
+.vt-plan-price { font-size: 34px; font-weight: 900; letter-spacing: -1px; color: var(--vt-petrol); margin: 0; }
+.vt-plan-price small { font-size: 14px; color: var(--vt-muted); font-weight: 700; }
+.vt-plan-note { color: var(--vt-muted); font-size: 12.5px; line-height: 1.6; margin: 12px 0 20px; }
+.vt-plan-features { list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 11px; font-size: 14px; color: #33565e; font-weight: 600; }
+.vt-plan-features li { display: flex; gap: 9px; align-items: flex-start; }
+.vt-plan-features svg { color: var(--vt-teal); flex: none; margin-top: 1px; }
+.vt-plan-cta { margin-top: auto; width: 100%; }
+.vt-payment { margin-top: 52px; text-align: center; }
+.vt-payment h3 { font-size: 24px; font-weight: 900; color: var(--vt-petrol); margin: 0 0 24px; }
+.vt-payment-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; max-width: 860px; margin: 0 auto; }
+.vt-payment-method { display: flex; align-items: center; gap: 14px; text-align: left; background: #fff; border: 1px solid var(--vt-line); border-radius: 18px; padding: 18px 20px; color: var(--vt-petrol); }
+.vt-payment-method img { height: 30px; width: auto; }
+.vt-payment-method span { display: flex; flex-direction: column; }
+.vt-payment-method strong { font-size: 15px; }
+.vt-payment-method small { color: var(--vt-muted); font-size: 12.5px; line-height: 1.45; }
+
+/* Steps */
+.vt-steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.vt-step-card { border-top: 3px solid var(--vt-lime); padding: 26px 4px 0; }
+.vt-step-index { font-size: 13px; font-weight: 900; letter-spacing: 2px; color: var(--vt-teal); }
+.vt-step-card h3 { font-size: 19px; font-weight: 900; color: var(--vt-petrol); margin: 12px 0 8px; }
+.vt-step-card p { color: var(--vt-muted); font-size: 14.5px; line-height: 1.65; margin: 0; }
+
+/* FAQ */
+.vt-faq-section { background: var(--vt-soft); }
+.vt-faq-layout { display: grid; grid-template-columns: .85fr 1.15fr; gap: 56px; }
+.vt-faq-heading .vt-button { margin-top: 26px; }
+.vt-faq-list { display: grid; gap: 12px; align-content: start; }
+.vt-faq-item { background: #fff; border: 1px solid var(--vt-line); border-radius: 18px; overflow: hidden; }
+.vt-faq-item button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px; text-align: left; background: none; border: 0; padding: 20px 22px; font-size: 16px; font-weight: 900; color: var(--vt-petrol); cursor: pointer; }
+.vt-faq-item button svg { flex: none; color: var(--vt-teal); transition: .2s ease; }
+.vt-faq-item.is-open button svg { transform: rotate(180deg); }
+.vt-faq-item p { padding: 0 22px 22px; margin: 0; color: var(--vt-muted); line-height: 1.75; font-size: 15px; }
+
+/* Final + footer */
+.vt-final { background: linear-gradient(135deg, var(--vt-petrol) 0%, var(--vt-petrol-2) 60%, var(--vt-teal) 135%); color: #fff; padding: 88px 0; text-align: center; }
+.vt-final-inner { max-width: 760px; }
+.vt-final h2 { font-size: clamp(28px, 3.8vw, 42px); font-weight: 900; letter-spacing: -1px; line-height: 1.2; margin: 0 0 16px; }
+.vt-final p { color: #cfe8e2; line-height: 1.75; margin: 0 auto 14px; max-width: 600px; }
+.vt-final-areas { font-weight: 800; color: #fff !important; font-size: 14px; letter-spacing: .4px; }
+.vt-final .vt-button { margin-top: 22px; }
+.vt-footer { background: #052e35; color: #cfe8e2; padding: 56px 0 0; }
+.vt-footer-main { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; flex-wrap: wrap; padding-bottom: 40px; }
+.vt-footer-main p { margin: 14px 0 0; font-size: 14px; }
+.vt-footer-links { display: flex; flex-wrap: wrap; gap: 14px 28px; font-weight: 800; font-size: 14px; }
+.vt-footer-links a:hover, .vt-footer-top:hover { color: var(--vt-lime); }
+.vt-footer-top { font-weight: 800; font-size: 14px; }
+.vt-footer-bottom { border-top: 1px solid #ffffff1f; padding: 22px 0; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: #8fb5ae; }
+
+/* Checkout recolor (Vantta) */
+.checkout-page { background: var(--vt-soft); }
+.checkout-page-header { background: #fff; border-bottom: 1px solid var(--vt-line); }
+.checkout-eyebrow { color: var(--vt-teal) !important; }
+.checkout-heading h1 { color: var(--vt-petrol) !important; }
+.checkout-plan-summary { background: var(--vt-soft) !important; border-color: var(--vt-line) !important; }
+.checkout-plan-summary > div strong { color: var(--vt-petrol) !important; }
+.checkout-plan-price { color: var(--vt-teal) !important; }
+.checkout-field input:focus { border-color: var(--vt-teal) !important; box-shadow: 0 0 0 3px #0e9a8b26 !important; }
+.checkout-choice-card.is-selected, .checkout-payment-option.is-selected { border-color: var(--vt-teal) !important; background: #e9f7f2 !important; }
+.checkout-submit { background: linear-gradient(135deg, var(--vt-teal), var(--vt-green)) !important; box-shadow: 0 10px 24px #0e9a8b38 !important; }
+.checkout-page-footer { color: var(--vt-muted); }
+
+/* Responsive */
+@media (max-width: 1020px) {
+  .vt-benefits-grid, .vt-plans-grid, .vt-steps-grid { grid-template-columns: repeat(2, 1fr); }
+  .vt-hero-inner, .vt-wellhub-inner, .vt-faq-layout { grid-template-columns: 1fr; gap: 40px; }
+  .vt-hero-art img { max-height: 420px; }
+}
+@media (max-width: 720px) {
+  .vt-header { height: 72px; }
+  .vt-menu-button { display: block; }
+  .vt-nav { display: none; position: absolute; top: 72px; left: 0; right: 0; background: #fff; flex-direction: column; align-items: stretch; gap: 4px; padding: 16px 24px 24px; border-bottom: 1px solid var(--vt-line); box-shadow: 0 24px 40px #073d461a; }
+  .vt-nav.is-open { display: flex; }
+  .vt-nav > a { padding: 12px 4px; }
+  .vt-nav-cta { justify-content: center; margin-top: 8px; }
+  .vt-hero-inner { padding: 52px 0 60px; }
+  .vt-section, .vt-wellhub, .vt-final { padding: 64px 0; }
+  .vt-benefits-grid, .vt-plans-grid, .vt-steps-grid, .vt-discover-grid, .vt-payment-grid { grid-template-columns: 1fr; }
+  .vt-discover { padding: 34px 26px; }
+  .vt-check-list { grid-template-columns: 1fr; }
+  .vt-hero-actions .vt-button { flex: 1; }
+}

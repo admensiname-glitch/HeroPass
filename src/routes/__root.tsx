@@ -11,7 +11,6 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import mascotMotionCss from "../mascot-motion.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -82,25 +81,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "HeroPass" },
-      { name: "description", content: "HeroPass: apoio para escolher e solicitar Wellhub ou TotalPass." },
-      { property: "og:title", content: "HeroPass" },
-      { property: "og:description", content: "HeroPass: apoio para escolher e solicitar Wellhub ou TotalPass." },
+      { title: "Vantta Clube | Um clube, muitas vantagens" },
+      { name: "description", content: "Um clube completo com vantagens em saúde, bem-estar, odontologia, educação, compras, lazer e muito mais." },
+      { property: "og:title", content: "Vantta Clube | Um clube, muitas vantagens" },
+      { property: "og:description", content: "Um clube completo com vantagens em saúde, bem-estar, odontologia, educação, compras, lazer e muito mais." },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://heropass.lovable.app/heropass-mascote-corrigido.webp" },
+      { property: "og:image", content: "https://www.vanttaclube.shop/__l5e/assets-v1/07da6ef5-1466-4e9c-a527-091407dc24e8/vantta-hero-preview.jpeg" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "HeroPass" },
-      { name: "twitter:description", content: "HeroPass: apoio para escolher e solicitar Wellhub ou TotalPass." },
-      { name: "twitter:image", content: "https://heropass.lovable.app/heropass-mascote-corrigido.webp" },
+      { name: "twitter:title", content: "Vantta Clube | Um clube, muitas vantagens" },
+      { name: "twitter:description", content: "Um clube completo com vantagens em saúde, bem-estar, odontologia, educação, compras, lazer e muito mais." },
+      { name: "twitter:image", content: "https://www.vanttaclube.shop/__l5e/assets-v1/07da6ef5-1466-4e9c-a527-091407dc24e8/vantta-hero-preview.jpeg" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "stylesheet", href: mascotMotionCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&display=swap",
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],

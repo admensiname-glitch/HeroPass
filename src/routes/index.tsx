@@ -1,139 +1,225 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
+  BadgePercent,
+  Check,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   CreditCard,
   Dumbbell,
-  HeartPulse,
   FileText,
+  GraduationCap,
+  HeartPulse,
   MessageCircle,
+  ShieldCheck,
+  ShoppingBag,
+  Smartphone,
+  Sparkles,
+  Stethoscope,
+  Ticket,
+  Users,
 } from "lucide-react";
 import { WHATSAPP_URL } from "@/lib/site-config";
-
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "HeroPass | Seu próximo nível começa aqui" },
+      { title: "Vantta Clube | Um clube, muitas vantagens" },
       {
         name: "description",
         content:
-          "Escolha entre Wellhub e TotalPass. Conheça os planos de adesão do HeroPass e conte com acompanhamento da nossa equipe.",
+          "Um clube completo com vantagens em saúde, bem-estar, odontologia, educação, compras, lazer, aplicativos e muito mais. Wellhub em destaque para associados Vantta.",
       },
-      { property: "og:title", content: "HeroPass | Seu próximo nível começa aqui" },
-      { property: "og:description", content: "Escolha entre Wellhub e TotalPass. Conheça os planos de adesão do HeroPass e conte com acompanhamento da nossa equipe." },
-      { property: "og:image", content: "https://heropass.lovable.app/heropass-mascote-corrigido.webp" },
+      { property: "og:title", content: "Vantta Clube | Um clube, muitas vantagens" },
+      {
+        property: "og:description",
+        content:
+          "Mais benefícios para sua vida. Menos preocupações no seu dia a dia.",
+      },
+      { property: "og:image", content: "https://www.vanttaclube.shop/__l5e/assets-v1/07da6ef5-1466-4e9c-a527-091407dc24e8/vantta-hero-preview.jpeg" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "https://heropass.lovable.app/heropass-mascote-corrigido.webp" },
+      { name: "twitter:title", content: "Vantta Clube | Um clube, muitas vantagens" },
+      {
+        name: "twitter:description",
+        content: "Mais benefícios para sua vida. Menos preocupações no seu dia a dia.",
+      },
+      { name: "twitter:image", content: "https://www.vanttaclube.shop/__l5e/assets-v1/07da6ef5-1466-4e9c-a527-091407dc24e8/vantta-hero-preview.jpeg" },
     ],
   }),
   component: HomePage,
 });
 
-const faqs = [
-  {
-    question: "O que muda entre Individual, Duplo, Triplo e Quarteto?",
-    answer: "O Individual custa R$ 149,90. No Duplo, duas adesões sairiam por R$ 299,80, mas o plano custa R$ 269,90: você economiza R$ 29,90. No Triplo, três individuais sairiam por R$ 449,70, mas o plano custa R$ 369,90: economia de R$ 79,80. No Quarteto, quatro individuais sairiam por R$ 599,60, mas o plano custa R$ 449,90: economia de R$ 149,70. Quanto mais pessoas no plano, maior a economia total.",
-  },
-  {
-    question: "Qual a diferença entre Wellhub e TotalPass?",
-    answer: "As redes exclusivas ajudam a diferenciar as opções. No Wellhub: Bodytech/Fórmula, Bluefit, Cia Athletica, Selfit e Panobianco. No TotalPass: Smart Fit, Bio Ritmo, Vidya, Velocity e Race. A disponibilidade depende da cidade e do plano; confira a rede no aplicativo antes de escolher.",
-  },
-  {
-    question: "Como funcionam as contas para mais pessoas?",
-    answer: "No Wellhub, cada participante usa sua própria conta. No TotalPass, há um titular e dependentes, conforme as regras da plataforma.",
-  },
-  {
-    question: "A ativação é automática após o pagamento?",
-    answer: "Não. Após a confirmação do pagamento, o pedido passa pela validação interna da HeroPass e pelas etapas necessárias da plataforma.",
-  },
-  {
-    question: "Quais são as formas de pagamento?",
-    answer: "Pix à vista, cartão de crédito em até 12x (juros por conta do cliente) ou boleto bancário.",
-  },
-  {
-    question: "Qualquer pessoa pode ser aprovada?",
-    answer: "Sim. Após o pagamento, a solicitação segue para o processo de validação e aprovação da HeroPass.",
-  },
-  {
-    question: "O valor é uma mensalidade?",
-    answer: "Não. A adesão HeroPass é anual. A mensalidade do Wellhub ou TotalPass é paga separadamente à plataforma.",
-  },
-];
-
-function BrandMark() {
+export function VanttaBrand({ href = "#inicio" }: { href?: string }) {
   return (
-    <a className="brand" href="#inicio" aria-label="HeroPass - início">
-      <span className="brand-symbol" aria-hidden="true">
-        H<span />
+    <a className="vt-brand" href={href} aria-label="Vantta Clube - início">
+      <span className="vt-brand-symbol" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+          <path
+            d="M4 4l8 16L20 4h-4.2L12 12.4 8.2 4H4z"
+            fill="currentColor"
+          />
+          <path
+            d="M17.5 3.5c1.8.2 3 1.4 3.2 3.2-1.8-.2-3-1.4-3.2-3.2z"
+            fill="#b8e62e"
+          />
+        </svg>
       </span>
-      <span className="brand-word">
-        Hero<span>Pass</span>
+      <span className="vt-brand-word">
+        vantta<small>CLUBE</small>
       </span>
     </a>
   );
 }
 
+const benefits = [
+  {
+    icon: Stethoscope,
+    title: "Saúde",
+    text: "Consultas presenciais, telemedicina e exames com condições especiais.",
+  },
+  {
+    icon: Sparkles,
+    title: "Odontologia",
+    text: "Cuide do seu sorriso com benefícios e condições especiais.",
+  },
+  {
+    icon: Dumbbell,
+    title: "Bem-estar",
+    text: "Wellhub, academias, estúdios e apps para sua qualidade de vida.",
+  },
+  {
+    icon: GraduationCap,
+    title: "Educação",
+    text: "Cursos, graduação e idiomas com condições para associados.",
+  },
+  {
+    icon: ShoppingBag,
+    title: "Compras",
+    text: "Descontos exclusivos em grandes lojas e e-commerces parceiros.",
+  },
+  {
+    icon: Smartphone,
+    title: "Apps & Serviços",
+    text: "Condições especiais em aplicativos de delivery, transporte e serviços.",
+  },
+  {
+    icon: Ticket,
+    title: "Lazer",
+    text: "Cinema, parques e viagens com vantagens para sua família.",
+  },
+  {
+    icon: Users,
+    title: "Família",
+    text: "Saúde, lazer e proteção para quem você mais ama.",
+  },
+];
 
-function HeroMascot() {
-  return (
-    <div className="hero-mascot-floating">
-      <img
-        className="hero-mascot-image"
-        src="/heropass-mascote-corrigido.webp"
-        alt="Mascote original HeroPass"
-        loading="eager"
-        fetchPriority="high"
-      />
-    </div>
-  );
-}
-
-const adhesionPlans = [
+const plans = [
   {
     name: "Individual",
     price: "R$ 149,90",
-    description: "Adesão anual para uma pessoa. Ideal para quem quer começar a aproveitar os benefícios de bem-estar com a própria conta.",
-    detail: "Uma adesão, uma pessoa e acompanhamento da equipe HeroPass durante a validação.",
+    people: "Para 1 pessoa",
+    highlight: false,
+    features: [
+      "Wellhub ou TotalPass",
+      "Telemedicina e Saúde",
+      "Clube de Descontos exclusivo",
+      "Plano Odontológico",
+      "Educação e Cursos",
+      "Lazer e Entretenimento",
+    ],
   },
   {
     name: "Duplo",
     price: "R$ 269,90",
-    description: "Adesão anual para duas pessoas. Uma opção para compartilhar a experiência e aproveitar as plataformas acompanhado.",
-    detail: "No Wellhub, cada participante utiliza sua própria conta. No TotalPass, a composição segue as regras de titular e dependente.",
+    people: "Para 2 pessoas",
+    highlight: true,
+    features: [
+      "Tudo do Individual, para duas pessoas",
+      "Economia em relação a duas adesões separadas",
+      "Wellhub ou TotalPass",
+      "Saúde, odonto, educação e lazer",
+    ],
   },
   {
     name: "Triplo",
     price: "R$ 369,90",
-    description: "Adesão anual para três pessoas. Mais participantes podem começar juntos uma rotina de movimento e bem-estar.",
-    detail: "No Wellhub, cada participante utiliza sua própria conta. No TotalPass, a composição segue as regras de titular e dependentes.",
+    people: "Para 3 pessoas",
+    highlight: false,
+    features: [
+      "Tudo do Individual, para três pessoas",
+      "Mais economia por pessoa",
+      "Wellhub ou TotalPass",
+      "Saúde, odonto, educação e lazer",
+    ],
   },
   {
     name: "Quarteto",
-    price: "R$ 449,90",
-    description: "Adesão anual para quatro pessoas. Uma alternativa para incluir mais gente na jornada de saúde e bem-estar.",
-    detail: "No Wellhub, cada participante utiliza sua própria conta. No TotalPass, a composição segue as regras de titular e dependentes.",
+    price: "R$ 469,90",
+    people: "Para 4 pessoas",
+    highlight: false,
+    features: [
+      "Tudo do Individual, para quatro pessoas",
+      "A maior economia por pessoa",
+      "Wellhub ou TotalPass",
+      "Saúde, odonto, educação e lazer",
+    ],
+  },
+];
+
+const steps = [
+  { n: "01", title: "Conheça o Vantta", text: "Explore nosso universo de benefícios." },
+  { n: "02", title: "Fale com nossa equipe", text: "Tire suas dúvidas e descubra as melhores condições." },
+  { n: "03", title: "Escolha a associação ideal", text: "Encontre a modalidade perfeita para você." },
+  { n: "04", title: "Comece a aproveitar", text: "Aproveite todas as vantagens do seu clube." },
+];
+
+const faqs = [
+  {
+    question: "O que é o Vantta Clube?",
+    answer:
+      "O Vantta Clube é um clube completo de benefícios que reúne grandes vantagens em um só lugar, como saúde, bem-estar, odontologia, educação, compras, lazer e muito mais.",
+  },
+  {
+    question: "O valor da associação é mensal?",
+    answer:
+      "Não. A associação Vantta é anual: você paga uma vez por ano pelo acesso ao clube de benefícios. A mensalidade do aplicativo escolhido (Wellhub ou TotalPass) é separada e paga diretamente no app, no plano que você escolher por lá.",
+  },
+  {
+    question: "Qual a diferença entre Individual, Duplo, Triplo e Quarteto?",
+    answer:
+      "É a quantidade de pessoas incluídas na associação anual: Individual para 1 pessoa (R$ 149,90), Duplo para 2 (R$ 269,90), Triplo para 3 (R$ 369,90) e Quarteto para 4 (R$ 469,90). Quanto mais pessoas, menor o custo por pessoa.",
+  },
+  {
+    question: "Como funciona o Wellhub no Vantta?",
+    answer:
+      "O Wellhub é um dos benefícios disponíveis para associados Vantta: uma plataforma completa de bem-estar com opções de academias, estúdios e aplicativos. Você escolhe o plano dentro do app e paga a mensalidade por lá.",
+  },
+  {
+    question: "Quais são as formas de pagamento da associação?",
+    answer:
+      "Pix à vista, cartão de crédito em até 12x (juros por conta do cliente) ou boleto bancário.",
+  },
+  {
+    question: "A ativação é automática após o pagamento?",
+    answer:
+      "Não. Após a confirmação do pagamento, sua solicitação passa pela validação da nossa equipe, que te acompanha nos próximos passos de ativação.",
   },
 ];
 
 function HomePage() {
-  const [selectedPlan, setSelectedPlan] = useState(0);
-  const planTouchStart = useRef<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <main>
-      <header className="site-header">
-        <div className="container header-inner">
-          <BrandMark />
+    <main className="vt-page">
+      <header className="vt-header">
+        <div className="container vt-header-inner">
+          <VanttaBrand />
           <button
-            className="mobile-menu-button"
+            className="vt-menu-button"
             type="button"
             aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
             aria-expanded={menuOpen}
@@ -142,272 +228,253 @@ function HomePage() {
             <span />
             <span />
           </button>
-          <nav className={`main-nav ${menuOpen ? "is-open" : ""}`}>
+          <nav className={`vt-nav ${menuOpen ? "is-open" : ""}`}>
             <a href="#inicio" onClick={closeMenu}>Início</a>
-            <a href="#plataformas" onClick={closeMenu}>Benefícios</a>
+            <a href="#beneficios" onClick={closeMenu}>Benefícios</a>
             <a href="#planos" onClick={closeMenu}>Planos</a>
-            <a href="#como-funciona" onClick={closeMenu}>Sobre</a>
+            <a href="#como-funciona" onClick={closeMenu}>Como funciona</a>
             <a href="#duvidas" onClick={closeMenu}>Ajuda</a>
-            <a className="nav-cta" href={WHATSAPP_URL} onClick={closeMenu}>
+            <a className="vt-nav-cta" href={WHATSAPP_URL} onClick={closeMenu}>
               Falar com a equipe <ArrowUpRight size={16} />
             </a>
           </nav>
         </div>
       </header>
 
-      <section className="hero-section" id="inicio">
-        <div className="hero-backdrop-glow" aria-hidden="true" />
-        <div className="container hero-content">
-          <div className="hero-copy">
+      <section className="vt-hero" id="inicio">
+        <div className="container vt-hero-inner">
+          <div className="vt-hero-copy">
+            <span className="vt-eyebrow">UM CLUBE COMPLETO. MUITOS BENEFÍCIOS.</span>
             <h1>
-              HeroPass<br />
-              Mais vantagens<br />
-              <span>para você!</span>
+              Mais benefícios para sua vida.{" "}
+              <span>Menos preocupações no seu dia a dia.</span>
             </h1>
-            <p className="hero-platforms">
-              Tenha acesso ao <span className="hero-wellhub-word">wellhub</span> ou <span className="hero-totalpass-word"><span className="totalpass-total">Total</span><span className="totalpass-pass">Pass</span></span> através da HeroPass.
+            <p>
+              Um clube completo com vantagens em saúde, bem-estar, odontologia,
+              educação, compras, lazer, aplicativos e muito mais.
             </p>
+            <div className="vt-hero-actions">
+              <a className="vt-button vt-button-primary" href="#beneficios">
+                Ver benefícios <ArrowRight size={18} />
+              </a>
+              <a className="vt-button vt-button-ghost" href="#planos">
+                Ver planos
+              </a>
             </div>
-          <div className="hero-art" aria-label="Hiro, mascote super-herói HeroPass em voo">
-            <div className="hero-art-glow" aria-hidden="true" />
-            <HeroMascot />
+            <ul className="vt-hero-tags">
+              <li>Economia</li>
+              <li>Bem-estar</li>
+              <li>Saúde</li>
+              <li>Benefícios exclusivos</li>
+            </ul>
           </div>
-        </div>
-      </section>
-
-      <section className="wellhub-feature" id="plataformas">
-        <div className="container wellhub-feature-inner">
-          <div className="wellhub-feature-intro">
-            <span className="wellhub-feature-eyebrow">BEM-ESTAR TODOS OS DIAS</span>
-            <div className="wellhub-feature-word">wellhub</div>
-            <h2>Mais possibilidades<br /><span>para cuidar de você.</span></h2>
-            <p>Uma experiência que conecta você a opções de atividade física e bem-estar, em uma única assinatura.</p>
-            <a className="wellhub-feature-cta" href="#planos">Conhecer minha adesão <ArrowRight size={18} /></a>
-          </div>
-          <article className="wellhub-story-card">
+          <div className="vt-hero-art">
             <img
-              className="wellhub-story-photo"
-              src="https://images.unsplash.com/photo-1661439193765-392d81462003?auto=format&fit=crop&fm=jpg&q=85&w=1400"
-              alt="Pessoa treinando força em uma academia"
-              loading="lazy"
-            />
-            <div className="wellhub-story-copy">
-              <span className="wellhub-feature-label">MOVIMENTO E BEM-ESTAR</span>
-              <h3>Seu treino, do seu jeito.</h3>
-              <p>O Wellhub reúne acesso a academias, estúdios, atividades e aplicativos de bem-estar em uma assinatura. Você escolhe como cuidar da saúde e se movimentar, conforme as opções disponíveis no seu plano e região.</p>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section className="totalpass-feature" id="totalpass">
-        <div className="container totalpass-feature-inner">
-          <article className="totalpass-story-card">
-            <img
-              className="totalpass-story-photo"
-              src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&fm=jpg&q=85&w=1400"
-              alt="Pessoa praticando atividade física em uma academia"
-              loading="lazy"
-            />
-            <div className="totalpass-story-copy">
-              <span className="totalpass-story-label">MOVIMENTO E BEM-ESTAR</span>
-              <h3>Mais movimento na sua rotina.</h3>
-              <p>Explore opções de academias, atividades e experiências de bem-estar para encontrar o que combina com você.</p>
-            </div>
-          </article>
-          <div className="totalpass-feature-intro">
-            <span className="totalpass-feature-eyebrow">NÃO ACEITE NADA MENOS QUE O TOTAL</span>
-            <div className="totalpass-feature-word"><span>Total</span><span>Pass</span></div>
-            <h2>Uma rotina ativa.<br /><span>Um cuidado completo.</span></h2>
-            <p>Descubra uma forma de cuidar do corpo e da mente, com opções que acompanham o seu estilo de vida.</p>
-            <a className="totalpass-feature-cta" href="#planos">Quero conhecer TotalPass <ArrowRight size={18} /></a>
-          </div>
-        </div>
-      </section>
-
-      <section className="platform-choice-section" id="escolha-plataforma">
-        <div className="container platform-choice-inner">
-          <div className="platform-choice-heading">
-            <h2>Descubra o melhor para você.</h2>
-            <p>Escolha a plataforma que combina com a sua rotina.</p>
-          </div>
-          <div className="platform-choice-grid">
-            <a className="platform-choice-card platform-wellhub" href="#planos">
-              <div className="platform-choice-symbol" aria-hidden="true"><HeartPulse /></div>
-              <div className="platform-choice-body">
-                <h3 className="platform-choice-brand platform-choice-brand-wellhub">wellhub</h3>
-                <span className="platform-choice-rule" />
-                <h4>Bem-estar todos os dias.</h4>
-                <p>Encontre academias, estúdios, aulas e experiências que acompanham seus objetivos. Com diferentes caminhos para se movimentar e cuidar da saúde física e mental, você escolhe o que faz sentido para sua rotina — e pode explorar novas possibilidades de bem-estar.</p>
-                <span className="platform-choice-link">Conhecer adesão <ArrowRight size={17} /></span>
-              </div>
-            </a>
-            <a className="platform-choice-card platform-totalpass" href="#planos">
-              <div className="platform-choice-symbol" aria-hidden="true"><Dumbbell /></div>
-              <div className="platform-choice-body">
-                <h3 className="platform-choice-brand platform-choice-brand-totalpass"><span>Total</span><span>Pass</span></h3>
-                <span className="platform-choice-rule" />
-                <h4>Não aceite nada menos que o total.</h4>
-                <p>Tenha mais possibilidades para incluir atividade física e bem-estar no seu dia a dia. Explore academias, modalidades e experiências para manter o corpo em movimento, cuidar da mente e construir uma rotina mais ativa, no seu ritmo.</p>
-                <span className="platform-choice-link">Conhecer adesão <ArrowRight size={17} /></span>
-              </div>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <section className="plans-section plans-mascot-section" id="planos" aria-label="Escolha seu plano HeroPass">
-        <div className="container plans-mascot-container">
-          <div className="plans-mascot-stage">
-            <img
-              className="plans-mascot-image"
-              src="/5a53c713-b6cf-413f-92a6-84c560a67b8e.png"
-              alt="Hiro, mascote HeroPass, apresentando os planos"
+              src="https://www.vanttaclube.shop/__l5e/assets-v1/07da6ef5-1466-4e9c-a527-091407dc24e8/vantta-hero-preview.jpeg"
+              alt="Vida Vantta Clube"
               loading="eager"
               fetchPriority="high"
             />
+          </div>
+        </div>
+      </section>
 
-            <h2 className="plans-mobile-heading">NOSSOS PLANOS DISPONÍVEIS</h2>
-
-            <div className="plans-carousel" aria-label="Carrossel de planos">
-              <button
-                type="button"
-                className="plans-carousel-arrow"
-                aria-label="Plano anterior"
-                onClick={() => setSelectedPlan((current) => Math.max(0, current - 1))}
-                disabled={selectedPlan === 0}
-              >
-                <ChevronLeft size={18} />
-              </button>
-
-              <div
-                className="plans-carousel-track"
-                aria-live="polite"
-                onTouchStart={(event) => { planTouchStart.current = event.touches[0]?.clientX ?? null; }}
-                onTouchEnd={(event) => {
-                  if (planTouchStart.current === null) return;
-                  const delta = event.changedTouches[0].clientX - planTouchStart.current;
-                  if (Math.abs(delta) > 35) {
-                    setSelectedPlan((current) => delta < 0
-                      ? Math.min(adhesionPlans.length - 1, current + 1)
-                      : Math.max(0, current - 1));
-                  }
-                  planTouchStart.current = null;
-                }}
-              >
-                {selectedPlan > 0 && (
-                  <button
-                    type="button"
-                    className="plan-mini-card plan-mini-card-neighbor"
-                    onClick={() => setSelectedPlan(selectedPlan - 1)}
-                    aria-label={`Selecionar plano ${adhesionPlans[selectedPlan - 1].name}`}
-                  >
-                    <span>{adhesionPlans[selectedPlan - 1].name}</span>
-                    <strong>{adhesionPlans[selectedPlan - 1].price}</strong>
-                  </button>
-                )}
-
-                <button type="button" className="plan-mini-card plan-mini-card-active" aria-current="true">
-                  <span>{adhesionPlans[selectedPlan].name}</span>
-                  <strong>{adhesionPlans[selectedPlan].price}</strong>
-                </button>
-
-                {selectedPlan < adhesionPlans.length - 1 && (
-                  <button
-                    type="button"
-                    className="plan-mini-card plan-mini-card-neighbor"
-                    onClick={() => setSelectedPlan(selectedPlan + 1)}
-                    aria-label={`Selecionar plano ${adhesionPlans[selectedPlan + 1].name}`}
-                  >
-                    <span>{adhesionPlans[selectedPlan + 1].name}</span>
-                    <strong>{adhesionPlans[selectedPlan + 1].price}</strong>
-                  </button>
-                )}
-              </div>
-
-              <button
-                type="button"
-                className="plans-carousel-arrow"
-                aria-label="Próximo plano"
-                onClick={() => setSelectedPlan((current) => Math.min(adhesionPlans.length - 1, current + 1))}
-                disabled={selectedPlan === adhesionPlans.length - 1}
-              >
-                <ChevronRight size={18} />
-              </button>
-            </div>
-
-            <div className="plans-dynamic-description" aria-live="polite">
-              <span className="eyebrow">PLANO HERO PASS</span>
-              <h2>{adhesionPlans[selectedPlan].name}</h2>
-              <strong className="plans-description-price">{adhesionPlans[selectedPlan].price}</strong>
-              {selectedPlan > 0 && (
-                <p className="plans-savings">
-                  ECONOMIZE {["", "R$ 29,90", "R$ 79,80", "R$ 149,70"][selectedPlan]}
-                  <span> em relação a adesões individuais separadas</span>
-                </p>
-              )}
-              <p className="plans-description-summary">{adhesionPlans[selectedPlan].description}</p>
-              <small>{adhesionPlans[selectedPlan].detail}</small>
-              <a
-                className="plans-contract-button"
-                href={`/contratar?plano=${encodeURIComponent(adhesionPlans[selectedPlan].name)}`}
-                aria-label={`Contratar plano ${adhesionPlans[selectedPlan].name}` }
-              >
-                CONTRATAR <ArrowRight size={17} />
-              </a>
+      <section className="vt-wellhub" id="wellhub">
+        <div className="container vt-wellhub-inner">
+          <div className="vt-wellhub-copy">
+            <span className="vt-eyebrow vt-eyebrow-dark">EM DESTAQUE · BENEFÍCIO CAMPEÃO</span>
+            <h2>Seu bem-estar começa aqui.</h2>
+            <p>
+              O Wellhub é uma plataforma completa de bem-estar com opções de
+              academias, estúdios e aplicativos.
+            </p>
+            <ul className="vt-check-list">
+              <li><Check size={18} /> Academias</li>
+              <li><Check size={18} /> Estúdios</li>
+              <li><Check size={18} /> Apps de bem-estar</li>
+              <li><Check size={18} /> Bem-estar</li>
+            </ul>
+            <p className="vt-note">
+              * Wellhub é um dos benefícios disponíveis para associados Vantta.
+              A mensalidade do app é separada, escolhida e paga dentro do aplicativo.
+            </p>
+            <a className="vt-button vt-button-primary" href="#planos">
+              Quero ser associado <ArrowRight size={18} />
+            </a>
+          </div>
+          <div className="vt-wellhub-card">
+            <img src="https://www.vanttaclube.shop/__l5e/assets-v1/076d7621-36c1-4d65-a66b-e50a87ea51c8/wellhub-logo.png" alt="Wellhub" loading="lazy" />
+            <div className="vt-wellhub-card-badges">
+              <span>wellhub</span>
+              <span>Vantta Saúde</span>
+              <span>EDU+</span>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="payment-strip">
-        <div className="container payment-inner">
-          <div className="payment-heading">
-            <h2>Você escolhe como pagar.</h2>
-          </div>
-          <div className="payment-methods">
-            <div className="payment-method">
-              <div className="payment-method-icon payment-pix-icon">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/5/50/Pix_%28Brazil%29_logo.svg" alt="Marca oficial Pix" />
-              </div>
-              <span><strong>Pix</strong><small>Pagamento à vista</small></span>
-            </div>
-            <div className="payment-method">
-              <div className="payment-method-icon"><CreditCard size={30} /></div>
-              <span><strong>Cartão de crédito</strong><small>Em até 12x, com juros por conta do cliente</small></span>
-            </div>
-            <div className="payment-method">
-              <div className="payment-method-icon"><FileText size={30} /></div>
-              <span><strong>Boleto bancário</strong><small>Pagamento via boleto</small></span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="how-section section-pad" id="como-funciona">
+      <section className="vt-section" id="beneficios">
         <div className="container">
-          <div className="section-heading">
-            <h2>Como funciona.</h2>
+          <div className="vt-section-heading">
+            <span className="vt-eyebrow vt-eyebrow-dark">BENEFÍCIOS</span>
+            <h2>Tudo isso em um só clube.</h2>
+            <p>
+              Um universo de benefícios pensado para facilitar sua vida e ajudar
+              você a economizar de verdade no dia a dia.
+            </p>
           </div>
-          <div className="how-grid">
-            <article className="how-card"><span className="how-index">01</span><h3>Escolha o plano</h3><p>Compare os planos de adesão e escolha a plataforma: Wellhub ou TotalPass.</p></article>
-            <article className="how-card"><span className="how-index">02</span><h3>Preencha o formulário</h3><p>Informe seus dados na página de contratação, sem complicação.</p></article>
-            <article className="how-card"><span className="how-index">03</span><h3>Faça o pagamento</h3><p>Pague por Pix, cartão de crédito ou boleto e anexe o comprovante.</p></article>
-            <article className="how-card"><span className="how-index">04</span><h3>Ativação pela equipe</h3><p>Após a confirmação do pagamento, nossa equipe cuida da ativação e te acompanha nos próximos passos.</p></article>
+          <div className="vt-benefits-grid">
+            {benefits.map((benefit) => (
+              <article className="vt-benefit-card" key={benefit.title}>
+                <span className="vt-benefit-icon">
+                  <benefit.icon size={24} />
+                </span>
+                <h3>{benefit.title}</h3>
+                <p>{benefit.text}</p>
+              </article>
+            ))}
+          </div>
+
+          <div className="vt-discover">
+            <h3>Você provavelmente ainda não conhece tudo o que pode aproveitar.</h3>
+            <p>
+              O Vantta reúne benefícios para diferentes momentos da sua vida.
+              Converse com nossa equipe e descubra quais vantagens estão
+              disponíveis para você.
+            </p>
+            <div className="vt-discover-grid">
+              <div>
+                <BadgePercent size={26} />
+                <strong>MAIS ECONOMIA</strong>
+                <p>Benefícios que ajudam seu dinheiro render muito mais.</p>
+              </div>
+              <div>
+                <HeartPulse size={26} />
+                <strong>MAIS CUIDADO</strong>
+                <p>Saúde e bem-estar para você e toda a sua família.</p>
+              </div>
+              <div>
+                <ShieldCheck size={26} />
+                <strong>MAIS PRATICIDADE</strong>
+                <p>Vários benefícios reunidos em um único lugar.</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="faq-section section-pad" id="duvidas">
-        <div className="container faq-layout">
-          <div className="section-heading">
-            <h2>Dúvidas frequentes.</h2>
+      <section className="vt-section vt-plans-section" id="planos">
+        <div className="container">
+          <div className="vt-section-heading">
+            <span className="vt-eyebrow vt-eyebrow-dark">PLANOS</span>
+            <h2>Escolha o Vantta que combina com você.</h2>
+            <p>
+              Planos flexíveis com o melhor custo-benefício do mercado para
+              elevar sua qualidade de vida. Associação anual ao clube; a
+              mensalidade do Wellhub ou TotalPass é separada e paga no app.
+            </p>
           </div>
-          <div className="faq-list">
+          <div className="vt-plans-grid">
+            {plans.map((plan) => (
+              <article
+                className={`vt-plan-card ${plan.highlight ? "is-highlight" : ""}`}
+                key={plan.name}
+              >
+                {plan.highlight && <span className="vt-plan-badge">MELHOR ESCOLHA</span>}
+                <h3>Associação {plan.name}</h3>
+                <p className="vt-plan-people">{plan.people}</p>
+                <p className="vt-plan-price">
+                  {plan.price}
+                  <small> /ano</small>
+                </p>
+                <p className="vt-plan-note">
+                  Adesão anual ao Vantta Clube. Mensalidade do app (Wellhub ou
+                  TotalPass) separada, paga no aplicativo.
+                </p>
+                <ul className="vt-plan-features">
+                  {plan.features.map((feature) => (
+                    <li key={feature}>
+                      <Check size={17} /> {feature}
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  className="vt-button vt-button-primary vt-plan-cta"
+                  href={`/contratar?plano=${encodeURIComponent(plan.name)}`}
+                  aria-label={`Contratar plano ${plan.name}`}
+                >
+                  Contratar <ArrowRight size={17} />
+                </a>
+              </article>
+            ))}
+          </div>
+
+          <div className="vt-payment">
+            <h3>Você escolhe como pagar</h3>
+            <div className="vt-payment-grid">
+              <div className="vt-payment-method">
+                <img
+                  src="https://upload.wikimedia.org/wikipedia/commons/5/50/Pix_%28Brazil%29_logo.svg"
+                  alt="Marca oficial Pix"
+                  loading="lazy"
+                />
+                <span><strong>Pix</strong><small>Pagamento à vista</small></span>
+              </div>
+              <div className="vt-payment-method">
+                <CreditCard size={30} />
+                <span><strong>Cartão de crédito</strong><small>Em até 12x, com juros por conta do cliente</small></span>
+              </div>
+              <div className="vt-payment-method">
+                <FileText size={30} />
+                <span><strong>Boleto bancário</strong><small>Pagamento via boleto</small></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="vt-section" id="como-funciona">
+        <div className="container">
+          <div className="vt-section-heading">
+            <span className="vt-eyebrow vt-eyebrow-dark">COMO FUNCIONA</span>
+            <h2>Benefícios que vão além de você.</h2>
+            <p>
+              Saúde, bem-estar, lazer, educação, compras e muito mais para
+              tornar o dia a dia da sua família mais leve.
+            </p>
+          </div>
+          <div className="vt-steps-grid">
+            {steps.map((step) => (
+              <article className="vt-step-card" key={step.n}>
+                <span className="vt-step-index">{step.n}</span>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="vt-section vt-faq-section" id="duvidas">
+        <div className="container vt-faq-layout">
+          <div className="vt-section-heading vt-faq-heading">
+            <span className="vt-eyebrow vt-eyebrow-dark">AJUDA</span>
+            <h2>Dúvidas Frequentes</h2>
+            <p>Tudo o que você precisa saber sobre o clube.</p>
+            <a className="vt-button vt-button-ghost-dark" href={WHATSAPP_URL}>
+              <MessageCircle size={18} /> Falar com a equipe
+            </a>
+          </div>
+          <div className="vt-faq-list">
             {faqs.map((faq, index) => (
-              <div className={`faq-item ${openFaq === index ? "faq-open" : ""}`} key={faq.question}>
-                <button type="button" onClick={() => setOpenFaq(openFaq === index ? null : index)} aria-expanded={openFaq === index}>
-                  <span>{faq.question}</span><ChevronDown size={19} />
+              <div className={`vt-faq-item ${openFaq === index ? "is-open" : ""}`} key={faq.question}>
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                  aria-expanded={openFaq === index}
+                >
+                  <span>{faq.question}</span>
+                  <ChevronDown size={19} />
                 </button>
                 {openFaq === index && <p>{faq.answer}</p>}
               </div>
@@ -416,19 +483,41 @@ function HomePage() {
         </div>
       </section>
 
-      <footer className="site-footer">
-        <div className="container footer-main">
-          <div className="footer-brand">
-            <BrandMark />
-            <p>Seu próximo nível começa aqui.</p>
-          </div>
-          <div className="footer-links">
-            <a href="#inicio">Início</a><a href="#como-funciona">Como funciona</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a>
-          </div>
-          <a className="footer-top" href="#inicio">Voltar ao topo ↑</a>
+      <section className="vt-final">
+        <div className="container vt-final-inner">
+          <h2>Mais benefícios para sua vida. Menos preocupações no seu dia a dia.</h2>
+          <p>
+            Faça parte do Vantta Clube e tenha acesso a um universo de
+            benefícios em um só lugar.
+          </p>
+          <p className="vt-final-areas">
+            Saúde • Bem-estar • Odontologia • Educação • Compras • Lazer • Apps
+          </p>
+          <a className="vt-button vt-button-lime" href="#planos">
+            Quero fazer parte <ArrowRight size={18} />
+          </a>
         </div>
-        <div className="container footer-bottom">
-          <span>© {new Date().getFullYear()} HeroPass. Todos os direitos reservados.</span>
+      </section>
+
+      <footer className="vt-footer">
+        <div className="container vt-footer-main">
+          <div>
+            <VanttaBrand />
+            <p>Um clube, muitas vantagens.</p>
+          </div>
+          <nav className="vt-footer-links">
+            <a href="#inicio">Início</a>
+            <a href="#beneficios">Benefícios</a>
+            <a href="#planos">Planos</a>
+            <a href="#como-funciona">Como funciona</a>
+            <a href="#duvidas">Dúvidas</a>
+            <a href="/termos">Termos de uso</a>
+            <a href="/privacidade">Privacidade</a>
+          </nav>
+          <a className="vt-footer-top" href="#inicio">Voltar ao topo ↑</a>
+        </div>
+        <div className="container vt-footer-bottom">
+          <span>© {new Date().getFullYear()} Vantta Clube. Todos os direitos reservados.</span>
           <span>Wellhub e TotalPass são marcas de seus respectivos titulares.</span>
         </div>
       </footer>

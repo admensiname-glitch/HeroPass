@@ -3,10 +3,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/termos")({
   head: () => ({
     meta: [
-      { title: "Termos de uso — HeroPass" },
-      { name: "description", content: "Termos de uso do HeroPass em elaboração." },
-      { property: "og:title", content: "Termos de uso — HeroPass" },
-      { property: "og:description", content: "Termos de uso do HeroPass em elaboração." },
+      { title: "Termos de uso — Vantta Clube" },
+      { name: "description", content: "Termos de uso do Vantta Clube em elaboração." },
+      { property: "og:title", content: "Termos de uso — Vantta Clube" },
+      { property: "og:description", content: "Termos de uso do Vantta Clube em elaboração." },
       { name: "robots", content: "noindex" },
     ],
   }),

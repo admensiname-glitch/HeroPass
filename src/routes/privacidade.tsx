@@ -3,10 +3,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/privacidade")({
   head: () => ({
     meta: [
-      { title: "Política de privacidade — HeroPass" },
-      { name: "description", content: "Política de privacidade do HeroPass em elaboração." },
-      { property: "og:title", content: "Política de privacidade — HeroPass" },
-      { property: "og:description", content: "Política de privacidade do HeroPass em elaboração." },
+      { title: "Política de privacidade — Vantta Clube" },
+      { name: "description", content: "Política de privacidade do Vantta Clube em elaboração." },
+      { property: "og:title", content: "Política de privacidade — Vantta Clube" },
+      { property: "og:description", content: "Política de privacidade do Vantta Clube em elaboração." },
       { name: "robots", content: "noindex" },
     ],
   }),
