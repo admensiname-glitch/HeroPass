@@ -395,12 +395,12 @@ function HomePage() {
       <section className="vt-section vt-plans-section" id="planos">
         <div className="container">
           <div className="vt-section-heading">
-            <span className="vt-eyebrow vt-eyebrow-dark">PLANOS</span>
-            <h2>Escolha o Vantta que combina com você.</h2>
+            <span className="vt-eyebrow vt-eyebrow-dark">PLANOS WELLHUB</span>
+            <h2>Associação com Wellhub, no tamanho da sua família.</h2>
             <p>
-              Planos flexíveis com o melhor custo-benefício do mercado para
-              elevar sua qualidade de vida. Associação anual ao clube; a
-              mensalidade do app é separada e paga no aplicativo. No TotalPass, um plano só (R$ 250,00/ano) cobre titular + 4 dependentes.
+              Individual, Duplo, Triplo ou Quarteto: escolha quantas pessoas
+              entram na associação anual ao clube. A mensalidade do Wellhub
+              é separada e paga no aplicativo.
             </p>
           </div>
           <div className="vt-plans-grid">
@@ -438,28 +438,47 @@ function HomePage() {
                 </a>
               </article>
             ))}
-            <article className="vt-plan-card is-totalpass">
-              <span className="vt-plan-badge">TITULAR + 4 DEPENDENTES</span>
+          </div>
+
+        </div>
+      </section>
+
+      <section className="vt-section vt-totalpass-section" id="totalpass">
+        <div className="container">
+          <div className="vt-section-heading">
+            <span className="vt-eyebrow vt-eyebrow-dark">TOTALPASS</span>
+            <h2>Um plano só para a família inteira.</h2>
+            <p>
+              No TotalPass não tem tamanho de plano para escolher: a
+              associação anual cobre o titular e mais até 4 dependentes.
+            </p>
+          </div>
+          <article className="vt-totalpass-card">
+            <div className="vt-totalpass-info">
+              <span className="vt-plan-badge vt-totalpass-badge">TITULAR + 4 DEPENDENTES</span>
               <h3>TotalPass Família</h3>
-              <p className="vt-plan-people">Para até 5 pessoas</p>
-              <p className="vt-plan-price">R$ 250,00<small> /ano</small></p>
-              <p className="vt-plan-per">R$ 50,00 por pessoa/ano</p>
-              <p className="vt-plan-savings">Um plano só, anual — sem escolher tamanho</p>
-              <p className="vt-plan-note">
-                Adesão anual ao Vantta Clube com TotalPass: 1 titular e mais
-                até 4 dependentes. Mensalidade do app separada, paga no aplicativo.
+              <p className="vt-totalpass-for">
+                Para até 5 pessoas, com o menor custo por pessoa do clube.
               </p>
-              <ul className="vt-plan-features">
+              <ul className="vt-plan-features vt-totalpass-features">
                 <li><Check size={17} /> 1 titular + até 4 dependentes</li>
                 <li><Check size={17} /> Academias, estúdios e diversas atividades</li>
                 <li><Check size={17} /> Saúde, odonto, educação e lazer</li>
-                <li><Check size={17} /> O menor custo por pessoa do clube</li>
+                <li><Check size={17} /> Sem escolher tamanho de plano</li>
               </ul>
+            </div>
+            <div className="vt-totalpass-price-box">
+              <p className="vt-totalpass-price">R$ 250,00<small> /ano</small></p>
+              <p className="vt-totalpass-per">R$ 50,00 por pessoa/ano</p>
+              <p className="vt-totalpass-note">
+                Adesão anual ao Vantta Clube com TotalPass. Mensalidade do
+                app separada, paga no aplicativo.
+              </p>
               <a className="vt-button vt-button-primary vt-plan-cta" href="/contratar?plano=TotalPass" aria-label="Contratar TotalPass Família">
-                Contratar <ArrowRight size={17} />
+                Contratar TotalPass <ArrowRight size={17} />
               </a>
-            </article>
-          </div>
+            </div>
+          </article>
 
           <div className="vt-payment">
             <h3>Você escolhe como pagar</h3>

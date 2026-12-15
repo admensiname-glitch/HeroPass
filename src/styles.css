@@ -4741,3 +4741,57 @@ body { font-family: "Sora", ui-sans-serif, sans-serif; }
 @media (max-width: 720px) {
   .vt-plan-card:not(:has(> .vt-plan-savings)) .vt-plan-note { margin-top: 12px; }
 }
+
+/* TotalPass: seção própria, fora da grade Wellhub */
+.vt-totalpass-section { background: #fff; }
+.vt-totalpass-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  max-width: 920px;
+  margin: 0 auto;
+  background: #fff;
+  border: 2px solid var(--vt-teal);
+  border-radius: 28px;
+  box-shadow: 0 24px 50px #0e9a8b26;
+  overflow: hidden;
+  text-align: center;
+}
+.vt-totalpass-info,
+.vt-totalpass-price-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 44px 40px;
+}
+.vt-totalpass-price-box {
+  background: var(--vt-soft);
+  border-left: 1px solid var(--vt-line);
+}
+.vt-totalpass-badge { position: static; transform: none; margin-bottom: 18px; }
+.vt-totalpass-info h3 {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--vt-petrol);
+  margin: 0 0 10px;
+}
+.vt-totalpass-for { color: var(--vt-muted); line-height: 1.7; margin: 0 0 22px; max-width: 340px; }
+.vt-totalpass-features { text-align: left; margin: 0; }
+.vt-totalpass-price {
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  color: var(--vt-petrol);
+  margin: 0;
+}
+.vt-totalpass-price small { font-size: 17px; font-weight: 600; color: var(--vt-muted); letter-spacing: 0; }
+.vt-totalpass-per { font-weight: 700; color: var(--vt-teal); margin: 8px 0 0; }
+.vt-totalpass-note { color: var(--vt-muted); line-height: 1.65; margin: 16px 0 26px; max-width: 320px; }
+.vt-totalpass-price-box .vt-plan-cta { width: 100%; max-width: 320px; }
+@media (max-width: 820px) {
+  .vt-totalpass-card { grid-template-columns: 1fr; max-width: 560px; }
+  .vt-totalpass-price-box { border-left: 0; border-top: 1px solid var(--vt-line); }
+  .vt-totalpass-info, .vt-totalpass-price-box { padding: 36px 28px; }
+}
