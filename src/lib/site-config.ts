@@ -39,6 +39,8 @@ export type CaktoBuyer = { nome: string; email: string; cpf: string; telefone: s
  * Link do checkout Cakto já pré-preenchido com os dados do titular
  * informados no formulário do site, para o cliente não digitar tudo de novo.
  * Parâmetros oficiais da Cakto: name, email, confirmEmail, document, phone.
+ * Telefone vai só com DDD + número, sem o 55 do Brasil — a Cakto já
+ * mostra o +55 fixo e espera o DDD entre parênteses.
  */
 export const caktoCheckoutUrl = (planName: string, buyer: CaktoBuyer) => {
   const base = CAKTO_CHECKOUT[planName];
@@ -48,7 +50,7 @@ export const caktoCheckoutUrl = (planName: string, buyer: CaktoBuyer) => {
   const email = buyer.email.trim();
   const document = buyer.cpf.replace(/\D/g, "");
   let phone = buyer.telefone.replace(/\D/g, "");
-  if (phone && !phone.startsWith("55")) phone = `55${phone}`;
+  if (phone.length > 11 && phone.startsWith("55")) phone = phone.slice(2);
   if (nome) params.set("name", nome);
   if (email) {
     params.set("email", email);
