@@ -27,8 +27,8 @@ export const PLANS = [
 export const CAKTO_FEE = 0.99;
 export const CAKTO_CHECKOUT: Record<string,string> = {
   Individual: "https://pay.cakto.com.br/ryh7yi9_1471216",
-  Duplo: "https://pay.cakto.com.br/97byckz_1471237",
-  Triplo: "https://pay.cakto.com.br/x2wd7za_1471241",
-  Quarteto: "https://pay.cakto.com.br/wp62qmw_1471245",
-  "TotalPass Família": "https://pay.cakto.com.br/ggcr24p_1471247",
+  Duplo: "https://pay.cakto.com.br/3anmebx",
+  Triplo: "https://pay.cakto.com.br/bqn9euf",
+  Quarteto: "https://pay.cakto.com.br/7fjzeqv",
+  "TotalPass Família": "https://pay.cakto.com.br/t2jcqkn",
 };
