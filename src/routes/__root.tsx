@@ -141,7 +141,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
-      {pathname !== "/contratar" && (
+      {pathname !== "/contratar" && pathname !== "/adm-vantta" && (
         <a
           className="vt-whatsapp-float"
           href={whatsappUrl("Olá! Quero saber mais sobre o Vantta Clube.")}
