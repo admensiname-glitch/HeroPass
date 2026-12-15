@@ -4793,3 +4793,72 @@ body { font-family: "Sora", ui-sans-serif, sans-serif; }
   .vt-totalpass-price-box { border-left: 0; border-top: 1px solid var(--vt-line); }
   .vt-totalpass-info, .vt-totalpass-price-box { padding: 36px 28px; }
 }
+
+/* ===== Redesign formulário /contratar — padrão Benevva, identidade Vantta (2026-12-15) ===== */
+.checkout-page { background: #eef6f3; }
+.checkout-page-header { height: 72px; border-bottom: 1px solid var(--vt-line); }
+.checkout-back-link { color: var(--vt-petrol); font-size: 13px; }
+.checkout-section { padding: 48px 0 72px; background: radial-gradient(circle at 12% 0%, rgba(184,230,46,.18), transparent 30%), linear-gradient(180deg,#eef6f3,#f8fbfa); }
+.checkout-container { max-width: 880px; }
+.checkout-heading { margin-bottom: 26px; }
+.checkout-eyebrow { color: var(--vt-teal); font-size: 11px; letter-spacing: 2.4px; }
+.checkout-heading h1 { color: var(--vt-petrol); font-size: clamp(30px,4.5vw,42px); }
+.checkout-heading p { color: var(--vt-muted); font-size: 15px; line-height: 1.7; max-width: 620px; margin: 0 auto; }
+.checkout-steps { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin: 18px 0 16px; }
+.checkout-steps span { padding:7px 14px; border:1px solid var(--vt-line); border-radius:999px; background:#fff; color:var(--vt-muted); font-size:12px; font-weight:700; }
+.checkout-steps span.is-active { background:var(--vt-petrol); border-color:var(--vt-petrol); color:#fff; }
+.checkout-form { padding: 36px; border:1px solid var(--vt-line); border-radius:24px; box-shadow:0 24px 60px rgba(7,61,70,.10); }
+.checkout-plan-summary { display:grid; grid-template-columns:1fr auto; align-items:center; padding:22px 24px; border:0; border-radius:18px; background:linear-gradient(120deg,var(--vt-petrol),var(--vt-petrol-2)); margin-bottom:8px; }
+.checkout-plan-summary > div span { color:#9fd8cb; font-size:10px; letter-spacing:1.6px; }
+.checkout-plan-summary > div strong { color:#fff; font-size:21px; }
+.checkout-summary-note { color:#cfe8e2; font-size:13px; }
+.checkout-summary-total { text-align:right; }
+.checkout-plan-price { color:var(--vt-lime); font-size:30px; letter-spacing:-.5px; }
+.checkout-plan-price small { font-size:14px; color:#cfe8e2; }
+.checkout-summary-perks { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px 22px; margin:16px 0 0; padding:16px 0 0; border-top:1px solid rgba(255,255,255,.16); list-style:none; }
+.checkout-summary-perks li { display:flex; align-items:center; gap:7px; color:#e6f4f0; font-size:12.5px; font-weight:600; }
+.checkout-summary-perks svg { color:var(--vt-lime); flex:none; }
+.checkout-choice-group { margin-top:34px; padding-top:30px; border-top:1px solid var(--vt-line); }
+.checkout-first-group { border-top:0; padding-top:26px; margin-top:0; }
+.checkout-choice-heading { gap:14px; margin-bottom:18px; }
+.checkout-choice-heading > span { width:38px; height:38px; flex-basis:38px; border-radius:12px; background:#e3f4ee; color:var(--vt-petrol); font-size:13px; }
+.checkout-choice-heading strong { color:var(--vt-petrol); font-size:17px; letter-spacing:-.2px; }
+.checkout-choice-heading small { color:var(--vt-muted); font-size:13px; }
+.checkout-choice-card, .checkout-payment-option { min-height:84px; padding:18px; border:1.5px solid var(--vt-line); border-radius:16px; }
+.checkout-choice-card:hover, .checkout-payment-option:hover { border-color:#9fd8cb; }
+.checkout-choice-card.is-selected, .checkout-payment-option.is-selected { border-color:var(--vt-teal); background:#effaf5; box-shadow:0 0 0 3px rgba(14,154,139,.12); }
+.checkout-choice-radio { width:20px; height:20px; flex-basis:20px; border-color:#b9d4cd; }
+.is-selected .checkout-choice-radio { border:6px solid var(--vt-teal); }
+.checkout-choice-card small { color:var(--vt-muted); font-size:12px; }
+.checkout-plan-options { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:12px; }
+.checkout-plan-options .checkout-payment-option { min-height:78px; }
+.checkout-payment-option strong { color:var(--vt-ink); font-size:14px; }
+.checkout-payment-option small { color:var(--vt-muted); font-size:12px; padding-left:29px; }
+.checkout-payment-note { color:var(--vt-muted); font-size:12.5px; margin-top:12px; }
+.checkout-person { border:1px solid var(--vt-line); border-radius:18px; padding:22px; margin:0 0 16px; background:#fbfdfc; }
+.checkout-person legend { padding:4px 12px; border-radius:999px; background:var(--vt-petrol); color:#fff; font-size:12px; font-weight:800; letter-spacing:.4px; }
+.checkout-fields { gap:16px; }
+.checkout-field > span { color:var(--vt-ink); font-size:13px; }
+.checkout-field input { min-height:54px; padding:0 16px; border:1.5px solid var(--vt-line); border-radius:12px; background:#fff; font-size:16px; color:var(--vt-ink); }
+.checkout-field input:focus { border-color:var(--vt-teal); box-shadow:0 0 0 3px rgba(14,154,139,.14); }
+.checkout-terms { display:flex; gap:12px; align-items:flex-start; margin-top:30px; padding:18px; border:1px solid var(--vt-line); border-radius:14px; background:#fbfdfc; color:var(--vt-muted); font-size:13.5px; line-height:1.6; cursor:pointer; }
+.checkout-terms input { width:20px; height:20px; flex:none; margin-top:1px; accent-color:var(--vt-teal); }
+.checkout-terms a { color:var(--vt-petrol); font-weight:700; }
+.checkout-submit { min-height:60px; margin-top:20px; border-radius:14px; background:linear-gradient(100deg,var(--vt-teal),var(--vt-green)); font-size:16px; box-shadow:0 14px 30px rgba(14,154,139,.28); }
+.checkout-submit:hover { box-shadow:0 18px 36px rgba(14,154,139,.34); }
+.checkout-secure { display:flex; align-items:center; justify-content:center; gap:8px; margin:16px 0 0; color:var(--vt-petrol); font-size:13px; font-weight:600; text-align:center; }
+.checkout-privacy { font-size:12px; color:var(--vt-muted); }
+.checkout-page-footer { font-size:12px; color:var(--vt-muted); border-top:1px solid var(--vt-line); }
+@media (max-width:640px){
+  .checkout-section{padding:32px 0 52px}
+  .checkout-form{padding:22px 16px;border-radius:20px}
+  .checkout-plan-summary{grid-template-columns:1fr;padding:20px}
+  .checkout-summary-total{text-align:left;margin-top:10px}
+  .checkout-plan-price{font-size:28px}
+  .checkout-summary-perks{flex-direction:column;gap:8px}
+  .checkout-plan-options{grid-template-columns:1fr 1fr}
+  .checkout-person{padding:18px 14px}
+  .checkout-choice-card{min-height:76px;padding:14px}
+  .checkout-payment-option{min-height:64px}
+  .checkout-payment-option small{padding-left:0}
+}

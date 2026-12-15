@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, WHATSAPP_URL } from "@/lib/site-config";
 
 export const Route = createFileRoute("/contratar")({
@@ -95,6 +95,7 @@ function CheckoutPage() {
           <div className="checkout-heading">
             <span className="checkout-eyebrow">UM CLUBE, MUITAS VANTAGENS</span>
             <h1>Vamos preparar sua associação?</h1>
+            <div className="checkout-steps" aria-hidden="true"><span className="is-active">1 · Plataforma</span><span>2 · Dados</span><span>3 · Pagamento</span></div>
             <p>Confira o resumo da sua escolha, preencha os dados de cada participante e indique como deseja pagar a associação anual. A mensalidade do app é separada e paga no aplicativo.</p>
           </div>
 
@@ -221,6 +222,11 @@ function CheckoutPage() {
                 <span>TOTAL DA ASSOCIAÇÃO ANUAL</span>
                 <strong className="checkout-plan-price">{selectedPlan.price}<small>/ano</small></strong>
               </div>
+              <ul className="checkout-summary-perks">
+                <li><Check size={15} /> Associação anual do Vantta Clube</li>
+                <li><Check size={15} /> Mensalidade do app paga separada, no aplicativo</li>
+                <li><Check size={15} /> Atendimento da nossa equipe no WhatsApp</li>
+              </ul>
             </div>
 
             <div className="checkout-choice-group checkout-first-group">
@@ -352,6 +358,7 @@ function CheckoutPage() {
                 Não foi possível abrir o WhatsApp automaticamente. Verifique se o navegador bloqueou a nova janela e tente novamente.
               </p>
             )}
+            <p className="checkout-secure"><ShieldCheck size={16} /> Seus dados estão protegidos e são usados só para sua associação.</p>
             <p className="checkout-privacy">Seus dados serão utilizados para dar andamento à sua solicitação de associação ao Vantta Clube.</p>
           </form>
         </div>
