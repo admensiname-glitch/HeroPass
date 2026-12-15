@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { WHATSAPP_URL } from "@/lib/site-config";
 
 export const Route = createFileRoute("/contratar")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -61,7 +62,47 @@ function CheckoutPage() {
             className="checkout-form"
             onSubmit={(event) => {
               event.preventDefault();
-              setNotice(true);
+              const form = event.currentTarget;
+              const data = new FormData(form);
+              const field = (name: string) => String(data.get(name) ?? "").trim();
+              const digits = (name: string) => field(name).replace(/\D/g, "");
+
+              const validations: Array<[string, boolean, string]> = [
+                ["nome", field("nome").length >= 3, "Informe seu nome completo."],
+                ["cpf", digits("cpf").length === 11, "Informe um CPF com 11 dígitos."],
+                ["email", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field("email")), "Informe um e-mail válido."],
+                ["telefone", digits("telefone").length >= 10 && digits("telefone").length <= 11, "Informe um telefone/WhatsApp válido com DDD."],
+                ["cep", digits("cep").length === 8, "Informe um CEP com 8 dígitos."],
+              ];
+
+              for (const [name, valid, message] of validations) {
+                const input = form.elements.namedItem(name);
+                if (input instanceof HTMLInputElement) {
+                  input.setCustomValidity(valid ? "" : message);
+                }
+              }
+              if (!form.reportValidity()) return;
+
+              const message = [
+                "Olá! Quero solicitar minha adesão ao HeroPass.",
+                "",
+                `Plano escolhido: ${selectedPlan.name} (${selectedPlan.price})`,
+                `Plataforma: ${selectedPlatform}`,
+                `Forma de pagamento: ${selectedPayment}`,
+                "",
+                `Nome completo: ${field("nome")}`,
+                `CPF: ${field("cpf")}`,
+                `E-mail: ${field("email")}`,
+                `Telefone / WhatsApp: ${field("telefone")}`,
+                `CEP: ${field("cep")}`,
+              ].join("\n");
+
+              const opened = window.open(
+                `${WHATSAPP_URL}?text=${encodeURIComponent(message)}`,
+                "_blank",
+                "noopener,noreferrer",
+              );
+              setNotice(!opened);
             }}
           >
             <div className="checkout-plan-summary">
@@ -148,7 +189,7 @@ function CheckoutPage() {
             <button className="checkout-submit" type="submit">Continuar <ArrowRight size={18} /></button>
             {notice && (
               <p className="checkout-notice" role="status">
-                Formulário preenchido. A conexão para envio dos dados e pagamento será configurada na próxima etapa.
+                Não foi possível abrir o WhatsApp automaticamente. Verifique se o navegador bloqueou a nova janela e tente novamente.
               </p>
             )}
             <p className="checkout-privacy">Seus dados serão utilizados para dar andamento à sua solicitação de adesão HeroPass.</p>

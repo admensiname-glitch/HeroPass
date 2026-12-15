@@ -12,6 +12,7 @@ import {
   FileText,
   MessageCircle,
 } from "lucide-react";
+import { WHATSAPP_URL } from "@/lib/site-config";
 
 
 export const Route = createFileRoute("/")({
@@ -157,7 +158,7 @@ function HomePage() {
             <a href="#planos" onClick={closeMenu}>Planos</a>
             <a href="#como-funciona" onClick={closeMenu}>Sobre</a>
             <a href="#duvidas" onClick={closeMenu}>Ajuda</a>
-            <a className="nav-cta" href="https://wa.me/5511966274674" onClick={closeMenu}>
+            <a className="nav-cta" href={WHATSAPP_URL} onClick={closeMenu}>
               Falar com a equipe <ArrowUpRight size={16} />
             </a>
           </nav>
