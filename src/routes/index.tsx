@@ -27,27 +27,39 @@ import { INSTAGRAM_URL, WHATSAPP_URL, whatsappUrl } from "@/lib/site-config";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Vantta Clube | Um clube, muitas vantagens" },
+      { title: "Vantta Clube | Wellhub e TotalPass para pessoa física" },
       {
         name: "description",
         content:
-          "Um clube completo com vantagens em saúde, bem-estar, odontologia, educação, compras, lazer, aplicativos e muito mais. Wellhub em destaque para associados Vantta.",
+          "Associe-se ao Vantta Clube e tenha acesso ao Wellhub (Gympass) a partir de R$ 149,90/ano ou ao TotalPass Família por R$ 250,00/ano, sem precisar de empresa. Mensalidade do app separada.",
       },
-      { property: "og:title", content: "Vantta Clube | Um clube, muitas vantagens" },
+      { name: "robots", content: "index, follow" },
+      {
+        name: "keywords",
+        content:
+          "Vantta Clube, Wellhub, Gympass, TotalPass, academia, bem-estar, clube de benefícios, pessoa física",
+      },
+      { property: "og:title", content: "Vantta Clube | Wellhub e TotalPass para pessoa física" },
+      { property: "og:url", content: "https://vanttaclube.lovable.app/" },
+      { property: "og:site_name", content: "Vantta Clube" },
+      { property: "og:locale", content: "pt_BR" },
+      { property: "og:image:alt", content: "Vantta Clube, um clube, muitas vantagens" },
       {
         property: "og:description",
         content:
-          "Mais benefícios para sua vida. Menos preocupações no seu dia a dia.",
+          "Wellhub a partir de R$ 149,90/ano e TotalPass Família por R$ 250,00/ano, sem precisar de empresa. Mensalidade do app separada.",
       },
+      { property: "og:type", content: "website" },
       { property: "og:image", content: "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-hero.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Vantta Clube | Um clube, muitas vantagens" },
+      { name: "twitter:title", content: "Vantta Clube | Wellhub e TotalPass para pessoa física" },
       {
         name: "twitter:description",
-        content: "Mais benefícios para sua vida. Menos preocupações no seu dia a dia.",
+        content: "Wellhub a partir de R$ 149,90/ano e TotalPass Família por R$ 250,00/ano, sem precisar de empresa.",
       },
       { name: "twitter:image", content: "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-hero.jpg" },
     ],
+    links: [{ rel: "canonical", href: "https://vanttaclube.lovable.app/" }],
   }),
   component: HomePage,
 });
@@ -238,6 +250,16 @@ const faqs = [
       "Sim. Pedimos só os dados necessários para sua associação e ativação, e tratamos suas informações conforme nossa Política de Privacidade. Nunca pedimos sua senha do aplicativo.",
   },
   {
+    question: "Vocês entregam a conta antes do pagamento?",
+    answer:
+      "Somente no TotalPass: a conta é entregue primeiro e depois você paga a associação. No Wellhub, a ativação acontece após a confirmação do pagamento e a validação da nossa equipe.",
+  },
+  {
+    question: "Preciso informar meu CPF para o TotalPass?",
+    answer:
+      "Sim. Para preparar o TotalPass Família, pedimos nome completo, e-mail e CPF do titular. Os dependentes são cadastrados depois, com a ajuda da nossa equipe.",
+  },
+  {
     question: "Ainda estou na dúvida. Com quem falo?",
     answer:
       "Fale com nossa equipe no WhatsApp antes de contratar. A gente te ajuda a escolher entre Wellhub e TotalPass e tira qualquer dúvida, sem compromisso.",
@@ -250,7 +272,8 @@ function HomePage() {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <main className="vt-page">
+    <main className="vt-page" id="conteudo">
+      <a className="vt-skip-link" href="#planos">Pular para os planos</a>
       <header className="vt-header">
         <div className="container vt-header-inner">
           <VanttaBrand />
@@ -527,43 +550,6 @@ function HomePage() {
       </section>
 
 
-      <section className="vt-section" id="comparacao">
-        <div className="container">
-          <div className="vt-section-heading">
-            <span className="vt-eyebrow vt-eyebrow-dark">WELLHUB OU TOTALPASS?</span>
-            <h2>Qual combina mais com você?</h2>
-            <p>Os dois estão disponíveis para associados Vantta. A mensalidade do app é separada da associação anual e paga dentro do aplicativo.</p>
-          </div>
-          <div className="vt-compare-grid">
-            <article className="vt-compare-card">
-              <h3 className="vt-compare-logo"><img src="https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/wellhub-logo.svg" alt="Wellhub" loading="lazy" decoding="async" /></h3>
-              <p className="vt-compare-for">Para quem quer bem-estar completo, além do treino.</p>
-              <ul className="vt-plan-features">
-                <li><Check size={17} /> Academias e estúdios</li>
-                <li><Check size={17} /> Apps de bem-estar, nutrição e sono</li>
-                <li><Check size={17} /> Aulas ao vivo e on-demand</li>
-                <li><Check size={17} /> Saúde mental e meditação</li>
-              </ul>
-              <a className="vt-button vt-button-primary vt-plan-cta" href="#planos">Quero Wellhub <ArrowRight size={17} /></a>
-            </article>
-            <article className="vt-compare-card is-totalpass">
-              <span className="vt-plan-badge">TITULAR + 4 DEPENDENTES</span>
-              <h3>TotalPass</h3>
-              <p className="vt-compare-for">Para quem quer treinar sem limites, com liberdade total.</p>
-              <ul className="vt-plan-features">
-                <li><Check size={17} /> Academias e estúdios</li>
-                <li><Check size={17} /> Diversas atividades em um só app</li>
-                <li><Check size={17} /> Flexibilidade de horários e locais</li>
-                <li><Check size={17} /> Seu treino, seu ritmo, suas escolhas</li>
-                <li><Check size={17} /> <strong>Um plano só: R$ 250,00/ano para titular + até 4 dependentes</strong></li>
-              </ul>
-              <p className="vt-compare-price">R$ 250,00<small>/ano · até 5 pessoas</small></p>
-              <a className="vt-button vt-button-primary vt-plan-cta" href="/contratar?plano=TotalPass">Quero TotalPass <ArrowRight size={17} /></a>
-            </article>
-          </div>
-          <p className="vt-note vt-compare-note">Na dúvida, fale com nossa equipe no WhatsApp — a gente te ajuda a escolher.</p>
-        </div>
-      </section>
 
       <section className="vt-section vt-trust">
         <div className="container">
@@ -635,11 +621,17 @@ function HomePage() {
                   type="button"
                   onClick={() => setOpenFaq(openFaq === index ? null : index)}
                   aria-expanded={openFaq === index}
+                  aria-controls={`faq-resposta-${index}`}
+                  id={`faq-pergunta-${index}`}
                 >
                   <span>{faq.question}</span>
-                  <ChevronDown size={19} />
+                  <ChevronDown size={19} aria-hidden="true" />
                 </button>
-                {openFaq === index && <p>{faq.answer}</p>}
+                {openFaq === index && (
+                  <p id={`faq-resposta-${index}`} role="region" aria-labelledby={`faq-pergunta-${index}`}>
+                    {faq.answer}
+                  </p>
+                )}
               </div>
             ))}
           </div>
@@ -676,7 +668,7 @@ function HomePage() {
             <VanttaBrand />
             <p>Um clube, muitas vantagens.</p>
           </div>
-          <nav className="vt-footer-links">
+          <nav className="vt-footer-links" aria-label="Links do rodapé">
             <a href="#inicio">Início</a>
             <a href="#beneficios">Benefícios</a>
             <a href="#planos">Planos</a>

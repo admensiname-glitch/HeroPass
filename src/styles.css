@@ -4963,3 +4963,8 @@ body { font-family: "Sora", ui-sans-serif, sans-serif; }
  .vt-whatsapp-float span{display:inline}
 }
 @media(prefers-reduced-motion:reduce){.vt-whatsapp-float{transition:none}}
+
+/* Acessibilidade: skip link e foco visível */
+.vt-skip-link{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+.vt-skip-link:focus{position:fixed;left:16px;top:16px;width:auto;height:auto;z-index:9999;background:#073D46;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700}
+.vt-page a:focus-visible,.vt-page button:focus-visible{outline:3px solid #0e9a8b;outline-offset:3px;border-radius:8px}
