@@ -1644,6 +1644,11 @@ function Page() {
                 </p>
               ) : (
                 <div className="mt-3 divide-y divide-[var(--adm-borda)]">
+                  {operationalRows.some((item) => item.kind === "ativacao") && (
+                    <p className="pb-2 text-[11px] font-bold uppercase tracking-wide text-[var(--adm-verde-texto)]">
+                      Fila de ativações · {counts.pagou ?? 0} aguardando
+                    </p>
+                  )}
                   {operationalRows.map(({ row: item, kind, date }) => {
                     const digits = (item.telefone ?? "").replace(/\D/g, "");
                     const phone = digits ? (digits.length <= 11 ? `55${digits}` : digits) : "";
@@ -1682,6 +1687,11 @@ function Page() {
                         {whatsapp && (
                           <a href={whatsapp} target="_blank" rel="noreferrer" aria-label={`Chamar ${item.nome || "cliente"} no WhatsApp`} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#0AA676] text-white">
                             <MessageCircle size={16} />
+                          </a>
+                        )}
+                        {item.email && (
+                          <a href={`mailto:${item.email}`} aria-label={`Enviar e-mail para ${item.nome || "cliente"}`} className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${chipIdle}`}>
+                            <Mail size={16} />
                           </a>
                         )}
                       </div>
