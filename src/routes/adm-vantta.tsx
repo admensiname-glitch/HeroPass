@@ -28,6 +28,8 @@ import {
   Trash2,
   Users,
   X,
+  Bell,
+  BellOff,
 } from "lucide-react";
 import {
   brl,
@@ -70,7 +72,7 @@ import {
   type JarvisAnexoTipo,
   type JarvisMensagem,
 } from "@/lib/jarvis-mensagens";
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/site-config";
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, VAPID_PUBLIC_KEY } from "@/lib/site-config";
 
 /**
  * Painel administrativo da Vantta Clube (rota escondida, sem link no site).
@@ -376,10 +378,17 @@ function Page() {
   const jarvisStatusRef = useRef<Record<string, string>>({});
   const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void>; userChoice?: Promise<{ outcome: string }> } | null>(null);
   const [appInstalado, setAppInstalado] = useState(false);
+  const [pushSupported, setPushSupported] = useState(true);
+  const [pushPermission, setPushPermission] = useState<NotificationPermission>("default");
+  const [pushSubscribed, setPushSubscribed] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushMessage, setPushMessage] = useState("");
+  const [pushNeedsInstall, setPushNeedsInstall] = useState(false);
   const jarvisFileRef = useRef<HTMLInputElement | null>(null);
   const jarvisRecorderRef = useRef<MediaRecorder | null>(null);
   const jarvisChunksRef = useRef<Blob[]>([]);
   const jarvisStreamRef = useRef<MediaStream | null>(null);
+  const pushRegistrationRef = useRef<ServiceWorkerRegistration | null>(null);
 
   const logout = useCallback(() => {
     const raw = sessionStorage.getItem(SESSION_KEY);
@@ -676,17 +685,131 @@ function Page() {
     })();
   }, [loadRows]);
 
+  async function callPushApi(token: string, payload: Record<string, unknown>) {
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/vantta-adm-push`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json().catch(() => ({})) as { error?: string };
+    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+    return data;
+  }
+
+  function vapidApplicationServerKey(value: string): Uint8Array {
+    const padding = "=".repeat((4 - value.length % 4) % 4);
+    const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const raw = window.atob(base64);
+    return Uint8Array.from(raw, (character) => character.charCodeAt(0));
+  }
+
   useEffect(() => {
     if (!session) return;
-    void loadJarvis(session.access_token);
-    const timer = window.setInterval(() => void loadJarvis(session.access_token), JARVIS_POLL_MS);
-    return () => window.clearInterval(timer);
-  }, [loadJarvis, session]);
+    let active = true;
+    void (async () => {
+      const supported = window.isSecureContext &&
+        "serviceWorker" in navigator &&
+        "PushManager" in window &&
+        "Notification" in window;
+      if (!active) return;
+      setPushSupported(supported);
+      if (!supported) return;
+      setPushPermission(Notification.permission);
+      const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const standalone = window.matchMedia("(display-mode: standalone)").matches ||
+        (navigator as { standalone?: boolean }).standalone === true;
+      setPushNeedsInstall(isIos && !standalone);
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        if (!active) return;
+        pushRegistrationRef.current = registration;
+        const subscription = await registration.pushManager.getSubscription();
+        setPushSubscribed(!!subscription);
+      } catch {
+        if (active) setPushMessage("Não consegui verificar a assinatura deste dispositivo.");
+      }
+    })();
+    return () => { active = false; };
+  }, [session]);
+
+  async function enablePush() {
+    if (!session || !VAPID_PUBLIC_KEY || !pushSupported) return;
+    setPushBusy(true);
+    setPushMessage("");
+    let createdSubscription: PushSubscription | null = null;
+    try {
+      if (pushNeedsInstall) throw new Error("No iPhone/iPad, instale o Vantta ADM na Tela de Início e abra pelo ícone.");
+      let permission = Notification.permission;
+      if (permission === "default") permission = await Notification.requestPermission();
+      setPushPermission(permission);
+      if (permission !== "granted") throw new Error("Permissão de notificações não concedida. Verifique as configurações do navegador.");
+      const registration = pushRegistrationRef.current ?? await navigator.serviceWorker.ready;
+      pushRegistrationRef.current = registration;
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: vapidApplicationServerKey(VAPID_PUBLIC_KEY),
+        });
+        createdSubscription = subscription;
+      }
+      await callPushApi(session.access_token, { action: "subscribe", subscription: subscription.toJSON() });
+      setPushSubscribed(true);
+      setPushMessage("Notificações ativadas neste dispositivo.");
+    } catch (error) {
+      if (createdSubscription) await createdSubscription.unsubscribe().catch(() => false);
+      setPushMessage(error instanceof Error ? error.message : "Não foi possível ativar as notificações.");
+    } finally {
+      setPushBusy(false);
+    }
+  }
+
+  async function disablePush() {
+    if (!session) return;
+    setPushBusy(true);
+    setPushMessage("");
+    try {
+      const registration = pushRegistrationRef.current ?? await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (subscription) {
+        await callPushApi(session.access_token, { action: "unsubscribe", endpoint: subscription.endpoint });
+        await subscription.unsubscribe();
+      }
+      setPushSubscribed(false);
+      setPushMessage("Notificações desativadas neste dispositivo.");
+    } catch (error) {
+      setPushMessage(error instanceof Error ? error.message : "Não foi possível desativar as notificações.");
+    } finally {
+      setPushBusy(false);
+    }
+  }
+
+  async function testPush() {
+    if (!session) return;
+    setPushBusy(true);
+    setPushMessage("");
+    try {
+      const registration = pushRegistrationRef.current ?? await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (!subscription) throw new Error("Ative as notificações neste dispositivo antes de testar.");
+      await callPushApi(session.access_token, { action: "test", endpoint: subscription.endpoint });
+      setPushMessage("Notificação de teste enviada somente para este dispositivo.");
+    } catch (error) {
+      setPushMessage(error instanceof Error ? error.message : "Não foi possível enviar o teste.");
+    } finally {
+      setPushBusy(false);
+    }
+  }
 
   // PWA: service worker só do painel + botão Instalar quando o navegador oferece.
   useEffect(() => {
     if ("serviceWorker" in navigator) {
-      void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);
+      void navigator.serviceWorker.register("/sw.js?v=4", { scope: "/" }).catch(() => undefined);
     }
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches ||
@@ -1439,6 +1562,45 @@ function Page() {
       </header>
 
       <div className="adm-conteudo mx-auto box-border w-full min-w-0 max-w-5xl px-4 pb-32 pt-5 sm:px-6 sm:pt-7">
+        <section aria-label="Notificações do ADM" className={`${cardClass} mb-4 p-4 sm:p-5`}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex min-w-0 items-start gap-3">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[var(--adm-suave-verde)] text-[var(--adm-verde-texto)]">
+                {pushSubscribed ? <Bell size={20} /> : <BellOff size={20} />}
+              </span>
+              <div className="min-w-0">
+                <h2 className="font-bold">Notificações do ADM</h2>
+                <p className="mt-1 text-xs text-[var(--adm-texto-3)]">
+                  {pushSubscribed ? "Ativas neste dispositivo" : pushPermission === "denied" ? "Bloqueadas nas permissões do navegador" : "Desativadas neste dispositivo"}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {!pushSubscribed ? (
+                <button type="button" onClick={() => void enablePush()} disabled={pushBusy || !pushSupported || !VAPID_PUBLIC_KEY || pushNeedsInstall || pushPermission === "denied"} className={`min-h-10 rounded-xl px-3 text-xs font-bold ${primaryBtn}`}>
+                  {pushBusy ? "Aguarde…" : "Ativar neste dispositivo"}
+                </button>
+              ) : (
+                <>
+                  <button type="button" onClick={() => void testPush()} disabled={pushBusy} className="min-h-10 rounded-xl border border-[var(--adm-borda)] bg-[var(--adm-card)] px-3 text-xs font-bold text-[var(--adm-texto)] disabled:opacity-60">
+                    Enviar teste
+                  </button>
+                  <button type="button" onClick={() => void disablePush()} disabled={pushBusy} className="min-h-10 rounded-xl border border-[var(--adm-borda)] bg-[var(--adm-card)] px-3 text-xs font-bold text-[var(--adm-texto)] disabled:opacity-60">
+                    Desativar
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-[var(--adm-texto-3)]">
+            Você recebe avisos de novos cadastros e pagamentos confirmados. Nenhum CPF, e-mail ou telefone aparece na notificação.
+            {!pushSupported ? " Este navegador/dispositivo não oferece Web Push ou não está em contexto HTTPS." : ""}
+            {pushNeedsInstall ? " No iPhone/iPad, instale o PWA na Tela de Início e abra pelo ícone para ativar." : ""}
+            {!VAPID_PUBLIC_KEY ? " Configuração da chave pública VAPID pendente no ambiente do site." : ""}
+            {pushPermission === "denied" ? " Libere a permissão nas configurações do navegador para ativar novamente." : ""}
+          </p>
+          {pushMessage && <p role="status" className="mt-2 text-xs font-semibold text-[var(--adm-verde-texto)]">{pushMessage}</p>}
+        </section>
         {loadError && (
           <p className="mb-4 rounded-2xl border border-[var(--adm-erro-borda)] bg-[var(--adm-erro-fundo)] p-4 text-sm text-[var(--adm-erro-texto)]">
             {loadError}
