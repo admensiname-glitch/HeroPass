@@ -1,6 +1,6 @@
 # Notificações Web Push do Vantta ADM
 
-Esta implementação envia notificações privadas para os dispositivos em que um administrador autenticado ativou o Web Push. Os eventos são **novo cadastro** e **pagamento confirmado**. A notificação não contém nome, CPF, e-mail, telefone, plano ou valor; o clique sempre abre `/adm-vantta`.
+Esta implementação envia notificações privadas para os dispositivos em que um administrador autenticado ativou o Web Push. Os eventos são **novo cadastro** e **pagamento confirmado**. A notificação não contém nome, CPF, e-mail, telefone, plano ou valor; o clique sempre abre `/adm-vantta`. O `icon` usa o mesmo ativo oficial declarado no manifest (`https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-logo.jpg`); não definimos `badge` porque o ativo é JPEG colorido, não uma imagem monocromática/transparente apropriada para badge.
 
 ## 1. Gerar as chaves VAPID
 
