@@ -148,14 +148,14 @@ async function dispatchEvent(eventKey: string, type: "signup" | "payment") {
       if (result === "sent") sent++;
       else expired++;
     }
-    const complete = await dbRequest(`vantta_adm_push_events?event_key=eq.${encodeURIComponent(eventKey)}`, {
+    const complete = await dbRequest(`vantta_adm_push_events?event_key=eq.${eventKey}`, {
       method: "PATCH",
       body: JSON.stringify({ status: "sent", sent_at: new Date().toISOString(), locked_at: null, last_error: null }),
     });
     if (!complete.ok) throw new Error("event_complete_failed");
     return { duplicate: false, sent, expired };
   } catch (error) {
-    await dbRequest(`vantta_adm_push_events?event_key=eq.${encodeURIComponent(eventKey)}`, {
+    await dbRequest(`vantta_adm_push_events?event_key=eq.${eventKey}`, {
       method: "PATCH",
       body: JSON.stringify({
         status: "failed",
