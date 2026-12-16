@@ -329,6 +329,8 @@ function Page() {
   const [funnelSetupNeeded, setFunnelSetupNeeded] = useState(false);
   const [funnelError, setFunnelError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const refreshInFlightRef = useRef(false);
   const [loadError, setLoadError] = useState("");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<string>("todos");
@@ -424,15 +426,13 @@ function Page() {
       );
       if (!res.ok) {
         // Antes do SQL v2 a tabela não existe: painel funciona e checkout usa fallback Cakto.
-        setGateways([]);
-        setGatewaySetupNeeded(true);
+        if (res.status === 404) setGatewaySetupNeeded(true);
         return;
       }
       setGateways((await res.json()) as Gateway[]);
       setGatewaySetupNeeded(false);
     } catch {
-      setGateways([]);
-      setGatewaySetupNeeded(true);
+      // Mantém os dados anteriores se a atualização falhar por rede.
     }
   }, []);
 
@@ -469,7 +469,7 @@ function Page() {
         }
       } catch { /* tenta o outro schema */ }
     }
-    setContatos([]);
+    // Não apaga a última lista válida quando a consulta falha.
     setContatosSetupNeeded(true);
   }, []);
 
@@ -489,7 +489,6 @@ function Page() {
         );
       }
       if (!res.ok) {
-        setJarvisMensagens([]);
         setJarvisSetupNeeded(true);
         return;
       }
@@ -558,7 +557,7 @@ function Page() {
         if (first.status === 401 || first.status === 403) {
           logout();
           setAuthError("Sessão expirada. Entre de novo.");
-          return;
+          return false;
         }
         if (!first.ok) throw new Error(`HTTP ${first.status}`);
         const all = (await first.json()) as Cadastro[];
@@ -572,18 +571,40 @@ function Page() {
           offset += page.length;
         }
         setRows(all);
-        void loadGateways(token);
-        void loadFunnel(token);
-        void loadContatos(token);
-        void loadJarvis(token);
+        await Promise.all([
+          loadGateways(token),
+          loadFunnel(token),
+          loadContatos(token),
+          loadJarvis(token),
+        ]);
+        return true;
       } catch {
         setLoadError("Não consegui carregar os dados. Tenta atualizar.");
+        return false;
       } finally {
         setLoading(false);
       }
     },
     [loadContatos, loadFunnel, loadGateways, loadJarvis, logout],
   );
+
+  const refreshPanel = useCallback(async () => {
+    if (refreshInFlightRef.current || loading || !session) return;
+    refreshInFlightRef.current = true;
+    setRefreshing(true);
+    setLoadError("");
+    try {
+      const updated = await loadRows(session.access_token);
+      if (!updated) {
+        setLoadError("Não foi possível atualizar agora. Os dados anteriores foram mantidos quando disponíveis.");
+      }
+    } catch {
+      setLoadError("Não foi possível atualizar agora. Tente novamente em instantes.");
+    } finally {
+      refreshInFlightRef.current = false;
+      setRefreshing(false);
+    }
+  }, [loadRows, loading, session]);
 
   useEffect(() => {
     (async () => {
@@ -1284,9 +1305,9 @@ function Page() {
   const jarvisAtivos = jarvisResumo.naFila + jarvisResumo.trabalhando;
 
   return (
-    <main data-tema={tema} className="adm-tema min-h-[100dvh] w-full max-w-[100vw] overflow-x-clip bg-[var(--adm-fundo)] text-[var(--adm-texto)]">
+    <main data-tema={tema} className="adm-tema box-border min-h-[100dvh] w-full min-w-0 max-w-full bg-[var(--adm-fundo)] text-[var(--adm-texto)]">
       <header className="sticky top-0 z-30 border-b border-[var(--adm-borda)] bg-[var(--adm-header)] backdrop-blur-xl">
-        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-6">
+        <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-wrap items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <VanttaLogo className="h-10 w-10 shrink-0 sm:h-11 sm:w-11" />
             <div className="min-w-0">
@@ -1296,7 +1317,7 @@ function Page() {
               <p className="truncate text-xs text-[var(--adm-texto-3)]">{session.email}</p>
             </div>
           </div>
-          <div className="flex shrink-0 gap-1.5 sm:gap-2">
+          <div className="flex max-w-full shrink-0 flex-wrap justify-end gap-1.5 sm:gap-2">
             {installPrompt && !appInstalado && (
               <button
                 type="button"
@@ -1309,11 +1330,14 @@ function Page() {
             <TemaToggle tema={tema} onToggle={alternarTema} />
             <button
               type="button"
-              aria-label="Atualizar"
-              onClick={() => void loadRows(session.access_token)}
-              className="grid h-11 w-11 place-items-center rounded-2xl border border-[var(--adm-borda)] bg-[var(--adm-card)] text-[var(--adm-texto)]"
+              aria-label={refreshing ? "Atualizando dados" : "Atualizar dados"}
+              aria-busy={refreshing || loading}
+              disabled={refreshing || loading}
+              onClick={() => void refreshPanel()}
+              className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-2xl border border-[var(--adm-borda)] bg-[var(--adm-card)] px-2 text-sm font-bold text-[var(--adm-texto)] disabled:cursor-wait disabled:opacity-60 sm:px-3"
             >
-              <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
+              <RefreshCw size={18} className={refreshing || loading ? "animate-spin" : ""} />
+              <span className="hidden sm:inline">{refreshing || loading ? "Atualizando…" : "Atualizar"}</span>
             </button>
             <button
               type="button"
@@ -1327,7 +1351,7 @@ function Page() {
         </div>
       </header>
 
-      <div className="mx-auto w-full min-w-0 max-w-5xl px-4 pb-32 pt-5 sm:px-6 sm:pt-7">
+      <div className="adm-conteudo mx-auto box-border w-full min-w-0 max-w-5xl px-4 pb-32 pt-5 sm:px-6 sm:pt-7">
         {loadError && (
           <p className="mb-4 rounded-2xl border border-[var(--adm-erro-borda)] bg-[var(--adm-erro-fundo)] p-4 text-sm text-[var(--adm-erro-texto)]">
             {loadError}
@@ -1659,11 +1683,11 @@ function Page() {
         )}
 
         {tab === "contatos" && (
-          <section aria-label="Contatos" className="w-full min-w-0 max-w-full">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="text-2xl font-black">Contatos</h2>
-                <p className="mt-1 max-w-xl text-sm leading-relaxed text-[var(--adm-texto-3)]">
+          <section aria-label="Contatos" className="box-border w-full min-w-0 max-w-full">
+            <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <h2 className="break-words text-2xl font-black">Contatos</h2>
+                <p className="mt-1 max-w-xl break-words text-sm leading-relaxed text-[var(--adm-texto-3)] [overflow-wrap:anywhere]">
                   Quem comprou, quem não comprou e de onde vem cada número.
                 </p>
               </div>
@@ -1694,7 +1718,7 @@ function Page() {
               </p>
             )}
 
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <div className="mt-4 flex w-full min-w-0 max-w-full flex-col gap-2 sm:flex-row">
               <div className="relative min-w-0 flex-1">
                 <Search
                   size={18}
@@ -1712,7 +1736,7 @@ function Page() {
                 aria-label="Filtrar contatos por status"
                 value={contatoFilter}
                 onChange={(e) => setContatoFilter(e.target.value)}
-                className={`${inputClass} sm:w-52`}
+                className={`${inputClass} w-full min-w-0 max-w-full sm:w-52`}
               >
                 <option value="todos">Todos os status</option>
                 {CONTATO_STATUSES.map((status) => (
@@ -1816,7 +1840,7 @@ function Page() {
               </p>
             )}
 
-            <div className="mt-4 grid gap-3">
+            <div className="mt-4 grid w-full min-w-0 max-w-full gap-3">
               {visibleContatos.map((c) => {
                 const status = (c.status ?? "sem_classificacao") as ContatoStatus;
                 const ddd = dddFromPhone(c.telefone);
@@ -2387,7 +2411,7 @@ function Page() {
 
       <nav
         aria-label="Navegação do painel"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--adm-borda)] bg-[var(--adm-card)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
+        className="fixed inset-x-0 bottom-0 z-40 box-border w-full max-w-full border-t border-[var(--adm-borda)] bg-[var(--adm-card)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
       >
         <div className="mx-auto grid w-full max-w-xl grid-cols-5 px-3 py-2">
           <NavButton

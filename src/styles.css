@@ -5081,8 +5081,10 @@ body { font-family: "Sora", ui-sans-serif, sans-serif; }
 /* Painel ADM Vantta: tema claro suave / escuro nas cores da logo.
    Claro sem branco puro (não cansa a vista); escuro em petróleo profundo. */
 .adm-tema {
-  overflow-x: clip;
-  max-width: 100vw;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   color-scheme: light;
   --adm-fundo: #e9f0ed;
   --adm-card: #f7faf8;
@@ -5152,9 +5154,11 @@ body { font-family: "Sora", ui-sans-serif, sans-serif; }
  .vt-faq-layout{gap:28px}
 }
 
-body:has(.adm-tema){overflow-x:clip}
+/* Layout ADM: filhos de flex/grid podem encolher sem empurrar o viewport. */
+.adm-tema *, .adm-tema *::before, .adm-tema *::after{box-sizing:border-box}
+.adm-tema header,.adm-tema section,.adm-tema article,.adm-tema form,.adm-tema nav,.adm-tema .adm-conteudo{min-width:0;max-width:100%}
 .adm-tema img{max-width:100%}
-.adm-tema select{min-width:0;max-width:100%}
+.adm-tema select{width:100%;min-width:0;max-width:100%}
 
 /* ADM/PWA: respeitar viewport real (100dvh), sem tela infinita nem faixa branca */
 html:has(.adm-tema),body:has(.adm-tema){height:100%;overscroll-behavior:none;background:#e9f0ed}
