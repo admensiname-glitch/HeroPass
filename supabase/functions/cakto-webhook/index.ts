@@ -134,7 +134,7 @@ async function patchCadastro(
 ): Promise<{ updated: boolean; paidAtColumnMissing: boolean; markerUnavailable: boolean }> {
   const marker = markerFor(item);
   const currentNotes = typeof row.observacoes === "string" ? row.observacoes : "";
-  const alreadyMarked = !!marker && currentNotes.split(/\r?\n/).some((line) => line.trim() === marker);
+  const alreadyMarked = !!marker && currentNotes.includes(marker);
   if (alreadyMarked) return { updated: false, paidAtColumnMissing: false, markerUnavailable: false };
 
   const currentStatus = (row.status ?? "novo").toLowerCase();
@@ -144,7 +144,7 @@ async function patchCadastro(
   const nextStatus = currentStatus === "novo" || currentStatus === "conversando" ? "pagou" : currentStatus;
   const notes = marker ? [currentNotes.trim(), marker].filter(Boolean).join("\n") : currentNotes;
   const payload: Record<string, unknown> = { status: nextStatus };
-  if (fields.includes("pago_em")) payload.pago_em = paidTimestamp(item.paidAt);
+  payload.pago_em = paidTimestamp(item.paidAt);
   if (fields.includes("observacoes") && marker) payload.observacoes = notes;
 
   const update = (body: Record<string, unknown>) => restRequest(
@@ -167,14 +167,14 @@ async function patchCadastro(
   if (!paidAtMissing && !notesMissing) throw new Error("database_update_failed");
 
   let markerUnavailable = notesMissing || !fields.includes("observacoes");
+  // Compatibilidade com bancos sem pago_em: o fallback atualiza somente o status.
+  const statusResponse = await update({ status: nextStatus });
+  if (!statusResponse.ok) throw new Error("database_update_failed");
+  // O marcador é persistido em chamada separada para manter a idempotência.
   if (marker && !markerUnavailable) {
     const noteResponse = await update({ observacoes: notes });
     if (!noteResponse.ok) markerUnavailable = true;
   }
-  // Compatibilidade com bancos sem pago_em: após tentar preservar o marcador,
-  // o fallback final altera somente o status.
-  const statusResponse = await update({ status: nextStatus });
-  if (!statusResponse.ok) throw new Error("database_update_failed");
   return {
     updated: true,
     paidAtColumnMissing: paidAtMissing || !fields.includes("pago_em"),
