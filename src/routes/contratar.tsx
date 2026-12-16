@@ -72,20 +72,13 @@ function CheckoutPage() {
   const [accepted, setAccepted] = useState(false);
   const [people, setPeople] = useState<Person[]>(() => Array.from({ length: 5 }, emptyPerson));
   const [resolvedCheckout, setResolvedCheckout] = useState<ResolvedCheckout | null>(null);
+  const [checkoutUnavailable, setCheckoutUnavailable] = useState(false);
 
   useEffect(() => {
     trackFunnelEvent({ event_name: "checkout_started", route: "/contratar" });
   }, []);
 
-  useEffect(() => {
-    trackFunnelEvent({ event_name: "plan_selected", route: "/contratar", plan: selectedPlan.name });
-  }, [selectedPlan.name]);
-
-  useEffect(() => {
-    trackFunnelEvent({ event_name: "payment_method_selected", route: "/contratar", plan: selectedPlan.name });
-  }, [selectedPayment, selectedPlan.name]);
-
-  useEffect(() => {
+   useEffect(() => {
     const valid = plano === "TotalPass" || plans.some((i) => i.name === plano);
     const current = selectedPlatform === "TotalPass" ? "TotalPass" : wellhubPlan.name;
     if (!valid || plano !== current) {
@@ -106,7 +99,7 @@ function CheckoutPage() {
   const personLabel = (index: number) => (index === 0 ? "Titular" : `Participante ${index + 1}`);
 
   return (
-    <main className="checkout-page">
+    <main className="checkout-page" data-payment-in-progress={submitting || showCheckout ? "true" : undefined}>
       <header className="checkout-page-header">
         <div className="container checkout-page-header-inner">
           <a className="vt-brand" href="/" aria-label="Vantta Clube - página inicial">
@@ -136,18 +129,27 @@ function CheckoutPage() {
                 <div className="pay-total"><span>Total no Pix</span><strong>{brl(selectedPlan.value)}</strong></div>
               </div>
               <p className="pay-note">Mensalidade do app é separada e paga no aplicativo. Após a confirmação do Pix, nossa equipe libera seu acesso e te chama no WhatsApp.</p>
-              <a
-                className="checkout-submit pay-button"
-                href={resolvedCheckout?.url ?? "#"}
-                onClick={() => trackFunnelEvent({
-                  event_name: "pix_checkout_opened",
-                  route: "/contratar",
-                  plan: selectedPlan.name,
-                  gateway: resolvedCheckout?.gatewayNome,
-                })}
-              >
-                Pagar {brl(selectedPlan.value)} no Pix <ArrowRight size={18} />
-              </a>
+              {resolvedCheckout ? (
+                <a
+                  className="checkout-submit pay-button"
+                  href={resolvedCheckout.url}
+                  onClick={() => trackFunnelEvent({
+                    event_name: "pix_checkout_opened",
+                    route: "/contratar",
+                    plan: selectedPlan.name,
+                    gateway: resolvedCheckout.gatewayNome,
+                    payment_method: "pix",
+                  })}
+                >
+                  Pagar {brl(selectedPlan.value)} no Pix <ArrowRight size={18} />
+                </a>
+              ) : (
+                <p role="status" className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
+                  {checkoutUnavailable
+                    ? "No momento, não encontramos uma opção de Pix disponível para este plano. Tente novamente mais tarde ou fale com nossa equipe."
+                    : "Estamos verificando as opções de pagamento…"}
+                </p>
+              )}
               <p className="checkout-secure"><ShieldCheck size={16} /> Pagamento processado com segurança. Precisa de ajuda? <a href={WHATSAPP_URL} target="_blank" rel="noreferrer">Chamar no WhatsApp</a></p>
               <button type="button" className="pay-back" onClick={()=>setShowCheckout(false)}>Voltar e revisar dados</button>
             </div>
@@ -200,9 +202,10 @@ function CheckoutPage() {
                 .map((p, i) => `${personLabel(i)}: ${p.nome.trim()} | CPF ${p.cpf} | Nasc. ${p.nascimento} | WhatsApp ${p.telefone} | ${p.email.trim()}`)
                 .join(" ; ");
 
-              // Gateway ativa/online por prioridade; qualquer falha cai no Cakto fixo.
-              const checkout = await resolveCheckout(selectedPlan.name, titular);
+              // Resolve apenas links Pix de gateways cadastradas, ativas e em ordem de prioridade.
+              const checkout = await resolveCheckout(selectedPlan.name, titular, selectedPayment);
               setResolvedCheckout(checkout);
+              setCheckoutUnavailable(!checkout);
 
               const basePayload = {
                 plano: selectedPlan.name,
@@ -234,9 +237,7 @@ function CheckoutPage() {
                 try {
                   let response = await postSignup({
                     ...basePayload,
-                    gateway: checkout.gatewayNome,
-                    taxa: 0,
-                    valor_total: selectedPlan.value,
+                    ...(checkout ? { gateway: checkout.gatewayNome, taxa: 0, valor_total: selectedPlan.value } : {}),
                   });
                   if (!response.ok) {
                     // Antes do SQL v2 as colunas novas não existem: grava o cadastro base.
@@ -250,12 +251,15 @@ function CheckoutPage() {
 
               await withTimeout(saveSignup, 8000);
 
-              trackFunnelEvent({
-                event_name: "checkout_ready",
-                route: "/contratar",
-                plan: selectedPlan.name,
-                gateway: checkout.gatewayNome,
-              });
+              if (checkout) {
+                trackFunnelEvent({
+                  event_name: "checkout_ready",
+                  route: "/contratar",
+                  plan: selectedPlan.name,
+                  gateway: checkout.gatewayNome,
+                  payment_method: "pix",
+                });
+              }
               setSubmitting(false);
               setShowCheckout(true);
               window.scrollTo({ top: 0, behavior: "smooth" });
@@ -289,13 +293,19 @@ function CheckoutPage() {
               </div>
               <div className="checkout-choice-grid">
                 <label className={`checkout-choice-card ${selectedPlatform === "Wellhub" ? "is-selected" : ""}`}>
-                  <input type="radio" name="plataforma" value="Wellhub" checked={selectedPlatform === "Wellhub"} onChange={() => setSelectedPlatform("Wellhub")} />
+                  <input type="radio" name="plataforma" value="Wellhub" checked={selectedPlatform === "Wellhub"} onChange={() => {
+                    setSelectedPlatform("Wellhub");
+                    trackFunnelEvent({ event_name: "plan_selected", route: "/contratar", plan: wellhubPlan.name });
+                  }} />
                   <span className="checkout-choice-radio" />
                   <strong className="checkout-wellhub-word">Wellhub</strong>
                   <small>a partir de R$ 149,90/ano</small>
                 </label>
                 <label className={`checkout-choice-card ${selectedPlatform === "TotalPass" ? "is-selected" : ""}`}>
-                  <input type="radio" name="plataforma" value="TotalPass" checked={selectedPlatform === "TotalPass"} onChange={() => setSelectedPlatform("TotalPass")} />
+                  <input type="radio" name="plataforma" value="TotalPass" checked={selectedPlatform === "TotalPass"} onChange={() => {
+                    setSelectedPlatform("TotalPass");
+                    trackFunnelEvent({ event_name: "plan_selected", route: "/contratar", plan: totalPassPlan.name });
+                  }} />
                   <span className="checkout-choice-radio" />
                   <strong className="checkout-totalpass-word">TotalPass</strong>
                   <small>R$ 250,00/ano · titular + 4 dependentes</small>
@@ -305,7 +315,10 @@ function CheckoutPage() {
                 <div className="checkout-plan-options" role="radiogroup" aria-label="Tamanho do plano Wellhub">
                   {plans.map((item) => (
                     <label className={`checkout-payment-option ${wellhubPlan.name === item.name ? "is-selected" : ""}`} key={item.name}>
-                      <input type="radio" name="plano-wellhub" value={item.name} checked={wellhubPlan.name === item.name} onChange={() => setWellhubPlan(item)} />
+                      <input type="radio" name="plano-wellhub" value={item.name} checked={wellhubPlan.name === item.name} onChange={() => {
+                        setWellhubPlan(item);
+                        trackFunnelEvent({ event_name: "plan_selected", route: "/contratar", plan: item.name });
+                      }} />
                       <span className="checkout-choice-radio" />
                       <strong>{item.name}</strong>
                       <small>{item.price}/ano</small>
@@ -376,7 +389,13 @@ function CheckoutPage() {
                   { name: "Pix", note: "À vista · aprovação rápida" },
                 ].map((method) => (
                   <label className={`checkout-payment-option ${selectedPayment === method.name ? "is-selected" : ""}`} key={method.name}>
-                    <input type="radio" name="pagamento" value={method.name} checked={selectedPayment === method.name} onChange={() => setSelectedPayment(method.name)} />
+                    <input type="radio" name="pagamento" value={method.name} checked={selectedPayment === method.name} onChange={() => setSelectedPayment(method.name)}
+                    onClick={() => trackFunnelEvent({
+                      event_name: "payment_method_selected",
+                      route: "/contratar",
+                      plan: selectedPlan.name,
+                      payment_method: "pix",
+                    })} />
                     <span className="checkout-choice-radio" />
                     <strong>{method.name}</strong>
                     <small>{method.note}</small>

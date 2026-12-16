@@ -1,7 +1,7 @@
 /* Service worker do Painel Vantta (PWA instalável).
    Só cuida do painel e de arquivos estáticos do próprio site.
    Nunca guarda dados do Supabase, login ou respostas de API. */
-const CACHE = "vantta-adm-v2";
+const CACHE = "vantta-adm-v3";
 const STATIC_RE = /\.(?:js|css|png|jpg|jpeg|webp|svg|ico|woff2?)$/;
 
 self.addEventListener("install", (event) => {

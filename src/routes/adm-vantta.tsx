@@ -87,6 +87,14 @@ const PLAN_NAMES = ["Individual", "Duplo", "Triplo", "Quarteto", "TotalPass Fam�
 const STATUSES = ["novo", "conversando", "pagou", "ativado"] as const;
 type Status = (typeof STATUSES)[number];
 type Tab = "resumo" | "cadastros" | "contatos" | "gateways" | "jarvis";
+type FunnelStage = {
+  stage_order: number;
+  stage: string;
+  sessions: number;
+  previous_stage_sessions: number;
+  sessions_from_previous_stage: number;
+  conversion_from_previous_stage_pct: number | null;
+};
 
 const STATUS_LABEL: Record<string, string> = {
   novo: "Novo",
@@ -316,6 +324,10 @@ function Page() {
   const [rows, setRows] = useState<Cadastro[]>([]);
   const [gateways, setGateways] = useState<Gateway[]>([]);
   const [gatewaySetupNeeded, setGatewaySetupNeeded] = useState(false);
+  const [funnelRows, setFunnelRows] = useState<FunnelStage[]>([]);
+  const [funnelLoading, setFunnelLoading] = useState(false);
+  const [funnelSetupNeeded, setFunnelSetupNeeded] = useState(false);
+  const [funnelError, setFunnelError] = useState("");
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [search, setSearch] = useState("");
@@ -495,6 +507,33 @@ function Page() {
     }
   }, []);
 
+  const loadFunnel = useCallback(async (token: string) => {
+    setFunnelLoading(true);
+    setFunnelError("");
+    try {
+      const res = await authFetch("/rest/v1/rpc/vantta_funnel_summary", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ p_days: 30 }),
+      });
+      if (!res.ok) {
+        const details = await res.text();
+        if (res.status === 404 || /vantta_funnel_summary|vantta_funnel_events|schema cache|function.*not found|does not exist/i.test(details)) {
+          setFunnelRows([]);
+          setFunnelSetupNeeded(true);
+          return;
+        }
+        throw new Error("Não foi possível carregar os agregados.");
+      }
+      setFunnelRows((await res.json()) as FunnelStage[]);
+      setFunnelSetupNeeded(false);
+    } catch {
+      setFunnelError("Não foi possível carregar o funil agora. Atualize o painel para tentar novamente.");
+    } finally {
+      setFunnelLoading(false);
+    }
+  }, []);
+
   const loadRows = useCallback(
     async (token: string) => {
       setLoading(true);
@@ -534,6 +573,7 @@ function Page() {
         }
         setRows(all);
         void loadGateways(token);
+        void loadFunnel(token);
         void loadContatos(token);
         void loadJarvis(token);
       } catch {
@@ -542,7 +582,7 @@ function Page() {
         setLoading(false);
       }
     },
-    [loadContatos, loadGateways, loadJarvis, logout],
+    [loadContatos, loadFunnel, loadGateways, loadJarvis, logout],
   );
 
   useEffect(() => {
@@ -1341,6 +1381,42 @@ function Page() {
                 hint="pagou, falta ativar"
                 highlight={metrics.aguardandoAtivacao > 0}
               />
+            </div>
+
+            <div className={`${cardClass} mt-4 p-5`}>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="font-bold">Funil do site</h2>
+                  <p className="mt-1 text-xs text-[var(--adm-texto-3)]">Sessões por etapa · últimos 30 dias</p>
+                </div>
+                {funnelLoading && <span className="text-xs text-[var(--adm-texto-3)]">Atualizando…</span>}
+              </div>
+              {funnelSetupNeeded ? (
+                <p className="mt-3 rounded-2xl border border-[var(--adm-aviso-borda)] bg-[var(--adm-aviso-fundo)] p-3 text-sm text-[var(--adm-aviso-texto)]">
+                  Visão do funil indisponível. Execute o SQL <strong>supabase/vantta-funnel-analytics.sql</strong> no Supabase para habilitar os dados agregados.
+                </p>
+              ) : funnelError ? (
+                <p className="mt-3 text-sm text-[var(--adm-erro-texto)]">{funnelError}</p>
+              ) : funnelRows.length === 0 && !funnelLoading ? (
+                <p className="mt-3 text-sm text-[var(--adm-texto-3)]">Ainda não há sessões registradas no período.</p>
+              ) : (
+                <div className="mt-4 grid gap-3">
+                  {[...funnelRows].sort((a, b) => a.stage_order - b.stage_order).map((stage) => (
+                    <div key={stage.stage_order} className="rounded-2xl bg-[var(--adm-suave)] p-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="min-w-0 text-sm font-semibold">{stage.stage}</span>
+                        <strong className="shrink-0 tabular-nums">{Number(stage.sessions).toLocaleString("pt-BR")}</strong>
+                      </div>
+                      {stage.stage_order > 1 && (
+                        <p className="mt-1 text-xs text-[var(--adm-texto-3)]">
+                          Conversão da etapa anterior: {stage.conversion_from_previous_stage_pct == null ? "—" : `${Number(stage.conversion_from_previous_stage_pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`}
+                          {" · "}{Number(stage.sessions_from_previous_stage).toLocaleString("pt-BR")} sessões avançaram
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className={`${cardClass} mt-4 p-5`}>

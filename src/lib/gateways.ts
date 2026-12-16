@@ -1,19 +1,16 @@
 /**
  * Resolução de gateway de pagamento com fallback.
  *
- * Ordem: 1) tabela vantta_gateways (ativo + online, menor prioridade primeiro,
- * com link para o plano) -> 2) links Cakto fixos de site-config.ts.
- * Se a tabela não existir, a rede falhar ou demorar, o cliente nunca fica
- * sem botão de pagar: cai no Cakto atual. Nenhuma chave secreta aqui:
- * só links públicos de checkout. Segredos de gateway ficam no servidor.
+ * Ordem: gateways ativos da tabela vantta_gateways, por prioridade crescente.
+ * Cada link Pix é validado antes de ser exibido. Cakto só participa se estiver
+ * cadastrada, ativa, online e posicionada na ordem configurada. Nenhum checkout
+ * fixo é presumido como ativo.
  */
 import {
   CAKTO_CHECKOUT,
-  CAKTO_FEE,
   SUPABASE_PUBLISHABLE_KEY,
   SUPABASE_URL,
   applyCaktoPrefill,
-  caktoCheckoutUrl,
   type CaktoBuyer,
 } from "@/lib/site-config";
 
@@ -43,7 +40,7 @@ export type ResolvedCheckout = {
   gatewayNome: string;
   taxa: number;
   url: string;
-  fonte: "tabela" | "fallback-cakto";
+  fonte: "tabela";
 };
 
 function applyPrefill(gw: Gateway, base: string, buyer: CaktoBuyer): string {
@@ -76,7 +73,7 @@ async function fetchGateways(timeoutMs = 2500): Promise<Gateway[]> {
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/vantta_gateways?select=id,nome,provedor,prioridade,ativo,status,taxa,links,prefill,prefill_template&ativo=eq.true&status=eq.online&order=prioridade.asc`,
+      `${SUPABASE_URL}/rest/v1/vantta_gateways?select=id,nome,provedor,prioridade,ativo,status,taxa,links,prefill,prefill_template&ativo=eq.true&order=prioridade.asc,created_at.asc`,
       {
         headers: {
           apikey: SUPABASE_PUBLISHABLE_KEY,
@@ -94,28 +91,82 @@ async function fetchGateways(timeoutMs = 2500): Promise<Gateway[]> {
   }
 }
 
+function validHttpsCheckout(value: string): string | null {
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== "https:" || !url.hostname || url.username || url.password) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
 export async function resolveCheckout(
   planName: string,
   buyer: CaktoBuyer,
-): Promise<ResolvedCheckout> {
+  paymentMethod = "Pix",
+): Promise<ResolvedCheckout | null> {
+  if (paymentMethod.toLowerCase() !== "pix") return null;
+
+  const { trackFunnelEvent } = await import("@/lib/funnel-analytics");
   const gateways = await fetchGateways();
-  const chosen = gateways.find(
-    (g) => typeof g.links?.[planName] === "string" && g.links[planName].startsWith("https://"),
-  );
-  if (chosen) {
-    return {
-      gatewayNome: chosen.nome,
-      taxa: 0, // cliente paga só o valor do plano, mesmo se a tabela tiver taxa interna
-      url: applyPrefill(chosen, chosen.links[planName], buyer),
-      fonte: "tabela",
-    };
+  let previousGatewayFailed = false;
+
+  for (const gateway of gateways) {
+    if (!gateway.ativo) continue;
+    const gatewayName = gateway.nome || "Gateway sem nome";
+
+    if (previousGatewayFailed) {
+      trackFunnelEvent({
+        event_name: "pix_gateway_fallback",
+        route: "/contratar",
+        plan: planName,
+        gateway: gatewayName,
+        payment_method: "pix",
+      });
+    }
+    trackFunnelEvent({
+      event_name: "pix_gateway_attempt",
+      route: "/contratar",
+      plan: planName,
+      gateway: gatewayName,
+      payment_method: "pix",
+    });
+
+    if (gateway.status !== "online") {
+      previousGatewayFailed = true;
+      continue;
+    }
+    const configuredLink = gateway.links?.[planName];
+    if (typeof configuredLink !== "string" || !configuredLink.trim()) {
+      previousGatewayFailed = true;
+      continue;
+    }
+    const baseUrl = validHttpsCheckout(configuredLink);
+    if (!baseUrl) {
+      previousGatewayFailed = true;
+      continue;
+    }
+    try {
+      const resolvedUrl = validHttpsCheckout(applyPrefill(gateway, baseUrl, buyer));
+      if (!resolvedUrl) {
+        previousGatewayFailed = true;
+        continue;
+      }
+      return { gatewayNome: gatewayName, taxa: 0, url: resolvedUrl, fonte: "tabela" };
+    } catch {
+      previousGatewayFailed = true;
+    }
   }
-  return {
-    gatewayNome: "Cakto",
-    taxa: CAKTO_FEE,
-    url: caktoCheckoutUrl(planName, buyer),
-    fonte: "fallback-cakto",
-  };
+
+  trackFunnelEvent({
+    event_name: "pix_checkout_unavailable",
+    route: "/contratar",
+    plan: planName,
+    gateway: gateways.length ? (gateways[gateways.length - 1].nome || "ultima_gateway") : "nenhuma",
+    payment_method: "pix",
+  });
+  return null;
 }
 
 export { CAKTO_CHECKOUT };

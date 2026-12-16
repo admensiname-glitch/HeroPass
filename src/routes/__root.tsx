@@ -138,7 +138,7 @@ function RootComponent() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   useEffect(() => {
-    trackFunnelEvent({ event_name: "page_view", route: pathname });
+    if (pathname !== "/adm-vantta") trackFunnelEvent({ event_name: "page_view", route: pathname });
   }, [pathname]);
 
   useEffect(() => {
@@ -179,67 +179,129 @@ function RootComponent() {
     let registration: ServiceWorkerRegistration | null = null;
     let disposed = false;
     let hadController = Boolean(navigator.serviceWorker.controller);
-    const safeToActivate = () =>
-      !["/contratar", "/adm-vantta"].includes(window.location.pathname);
+    let lastControllerVersion: string | null = null;
+    let pendingControllerCheck = false;
 
-    const activateWhenSafe = () => {
-      if (!registration?.waiting) return;
-      if (!safeToActivate()) {
-        return;
+    const dirtyControls = new WeakSet<Element>();
+    const markFormDirty = (event: Event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) {
+        dirtyControls.add(target);
       }
-      registration.waiting.postMessage({ type: "SKIP_WAITING" });
     };
+    const clearFormDirty = (event: Event) => {
+      const form = event.target;
+      if (form instanceof HTMLFormElement) {
+        form.querySelectorAll("input, textarea, select").forEach((control) => dirtyControls.delete(control));
+      }
+    };
+    const hasDirtyForm = () => {
+      const changed = Array.from(document.forms).some((form) =>
+        Array.from(form.querySelectorAll("input, textarea, select")).some((control) => dirtyControls.has(control)),
+      );
+      if (changed) return true;
+      const active = document.activeElement;
+      return active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || active instanceof HTMLSelectElement
+        ? active.value.trim().length > 0
+        : false;
+    };
+    document.addEventListener("input", markFormDirty, true);
+    document.addEventListener("change", markFormDirty, true);
+    document.addEventListener("reset", clearFormDirty, true);
+    const paymentInProgress = () => window.location.pathname === "/contratar" &&
+      document.querySelector('[data-payment-in-progress="true"]') !== null;
+    const safeToActivate = () => !hasDirtyForm() && !paymentInProgress();
 
-    const onControllerChange = () => {
-      if (!hadController) {
-        hadController = true;
+    const reloadForVersion = (version: string) => {
+      if (!version || disposed || !safeToActivate()) return;
+      if (lastControllerVersion === null) {
+        lastControllerVersion = version;
+        try { sessionStorage.setItem("vantta-sw-current-version", version); } catch { /* no storage */ }
         return;
       }
-      if (!safeToActivate()) {
-        return;
+      if (lastControllerVersion === version) return;
+      lastControllerVersion = version;
+      const key = `vantta-sw-reloaded-${version}`;
+      try {
+        if (sessionStorage.getItem(key) === "1") return;
+        sessionStorage.setItem(key, "1");
+        sessionStorage.setItem("vantta-sw-current-version", version);
+        window.location.reload();
+      } catch {
+        // Sem storage, não arrisca um loop de recarregamento.
       }
+    };
+    const checkControllerVersion = () => {
       const controller = navigator.serviceWorker.controller;
-      if (!controller) return;
+      if (!controller || !safeToActivate()) return;
+      if (lastControllerVersion === null && hadController) {
+        try { lastControllerVersion = sessionStorage.getItem("vantta-sw-current-version"); } catch { /* no storage */ }
+      }
       const channel = new MessageChannel();
       channel.port1.onmessage = (message) => {
-        const version = typeof message.data?.version === "string"
-          ? message.data.version
-          : controller.scriptURL;
-        const key = `vantta-sw-reloaded-${version}`;
-        try {
-          if (sessionStorage.getItem(key) !== "1") {
-            sessionStorage.setItem(key, "1");
-            window.location.reload();
-          }
-        } catch {
-          // If storage is unavailable, do not risk a reload loop.
+        const version = typeof message.data?.version === "string" ? message.data.version : controller.scriptURL;
+        if (lastControllerVersion === null && pendingControllerCheck) {
+          lastControllerVersion = version;
+          const key = `vantta-sw-reloaded-${version}`;
+          try {
+            if (sessionStorage.getItem(key) !== "1") {
+              sessionStorage.setItem(key, "1");
+              sessionStorage.setItem("vantta-sw-current-version", version);
+              window.location.reload();
+            }
+          } catch { /* no storage: avoid reload loop */ }
+          return;
         }
+        reloadForVersion(version);
       };
       controller.postMessage({ type: "GET_VERSION" }, [channel.port2]);
     };
-
-    const checkForUpdate = () => {
-      if (document.visibilityState === "hidden" || !registration) return;
-      void registration.update().then(activateWhenSafe).catch(() => undefined);
+    const activateWhenSafe = () => {
+      if (!registration || !safeToActivate()) return;
+      if (registration.waiting) registration.waiting.postMessage({ type: "SKIP_WAITING" });
+      else checkControllerVersion();
     };
-
+    const onControllerChange = () => {
+      if (!hadController) {
+        hadController = true;
+        checkControllerVersion();
+        return;
+      }
+      pendingControllerCheck = true;
+      checkControllerVersion();
+    };
+    const checkForUpdate = () => {
+      if (document.visibilityState === "hidden" || !registration || !safeToActivate()) return;
+      void registration.update().then(activateWhenSafe).catch(() => undefined);
+      checkControllerVersion();
+    };
     navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
-    void navigator.serviceWorker.register("/sw.js?v=2", { scope: "/" })
-      .then((reg) => {
+    void navigator.serviceWorker.register("/sw.js?v=3", { scope: "/" })
+      .then(async (reg) => {
         if (disposed) return;
         registration = reg;
-        void reg.update().then(activateWhenSafe).catch(() => undefined);
+        const controller = navigator.serviceWorker.controller;
+        if (controller && lastControllerVersion === null) {
+          await new Promise<void>((resolve) => {
+            const channel = new MessageChannel();
+            channel.port1.onmessage = (message) => {
+              if (typeof message.data?.version === "string") lastControllerVersion = message.data.version;
+              resolve();
+            };
+            controller.postMessage({ type: "GET_VERSION" }, [channel.port2]);
+          });
+        }
+        if (pendingControllerCheck) checkControllerVersion();
+        await reg.update().catch(() => undefined);
+        activateWhenSafe();
         reg.addEventListener("updatefound", () => {
           const installing = reg.installing;
           installing?.addEventListener("statechange", () => {
-            if (installing.state === "installed" && navigator.serviceWorker.controller) {
-              activateWhenSafe();
-            }
+            if (installing.state === "installed" && navigator.serviceWorker.controller) activateWhenSafe();
           });
         });
       })
       .catch(() => undefined);
-
     window.addEventListener("focus", checkForUpdate);
     window.addEventListener("pageshow", checkForUpdate);
     document.addEventListener("visibilitychange", checkForUpdate);
@@ -249,16 +311,11 @@ function RootComponent() {
       window.removeEventListener("focus", checkForUpdate);
       window.removeEventListener("pageshow", checkForUpdate);
       document.removeEventListener("visibilitychange", checkForUpdate);
+      document.removeEventListener("input", markFormDirty, true);
+      document.removeEventListener("change", markFormDirty, true);
+      document.removeEventListener("reset", clearFormDirty, true);
     };
   }, []);
-
-  useEffect(() => {
-    if (!["/contratar", "/adm-vantta"].includes(pathname)) {
-      void navigator.serviceWorker?.getRegistration("/").then((reg) => {
-        if (reg?.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
-      }).catch(() => undefined);
-    }
-  }, [pathname]);
 
   return (
     <QueryClientProvider client={queryClient}>

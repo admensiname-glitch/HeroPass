@@ -10,7 +10,10 @@ export type FunnelEventName =
   | "plan_selected"
   | "payment_method_selected"
   | "checkout_ready"
-  | "pix_checkout_opened";
+  | "pix_checkout_opened"
+  | "pix_gateway_attempt"
+  | "pix_gateway_fallback"
+  | "pix_checkout_unavailable";
 
 type FunnelEvent = {
   event_name: FunnelEventName;
@@ -18,6 +21,7 @@ type FunnelEvent = {
   cta?: string;
   plan?: string;
   gateway?: string;
+  payment_method?: "pix" | "cartao" | "boleto";
 };
 
 const SESSION_KEY = "vantta-funnel-session-v1";
@@ -41,6 +45,7 @@ const ALLOWED_CTAS = new Set([
   "floating_whatsapp",
   "nav_contact",
 ]);
+const ALLOWED_PAYMENT_METHODS = new Set(["pix", "cartao", "boleto"]);
 const recent = new Map<string, number>();
 
 function sessionId(): string {
@@ -69,7 +74,10 @@ export function trackFunnelEvent(event: FunnelEvent): void {
   const gateway = event.gateway && /^[a-zA-Z0-9 _.-]{1,40}$/.test(event.gateway)
     ? event.gateway
     : null;
-  const key = [event.event_name, route, cta ?? "", plan ?? "", gateway ?? ""].join("|");
+  const paymentMethod = event.payment_method && ALLOWED_PAYMENT_METHODS.has(event.payment_method)
+    ? event.payment_method
+    : null;
+  const key = [event.event_name, route, cta ?? "", plan ?? "", gateway ?? "", paymentMethod ?? ""].join("|");
   const now = Date.now();
   if (now - (recent.get(key) ?? 0) < 1500) return;
   recent.set(key, now);
@@ -84,6 +92,7 @@ export function trackFunnelEvent(event: FunnelEvent): void {
     cta,
     plan,
     gateway,
+    payment_method: paymentMethod,
   };
 
   try {
