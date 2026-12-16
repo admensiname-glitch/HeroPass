@@ -5161,3 +5161,9 @@ html:has(.adm-tema),body:has(.adm-tema){height:100%;overscroll-behavior:none;bac
 body:has(.adm-tema[data-tema="escuro"]){background:#05202c}
 .adm-tela-fixa{position:fixed;inset:0;height:100dvh;max-height:100dvh;width:100%;overflow:hidden;overscroll-behavior:none}
 @supports not (height:100dvh){.adm-tela-fixa{height:100vh;max-height:100vh}}
+
+/* ADM/PWA standalone: fundo petroleo html/body, sem faixa branca (scroll do painel preservado) */
+@media (display-mode: standalone){
+  html:has(.adm-tema),body:has(.adm-tema){background:#063344}
+}
+html:has(.adm-tema){background:#063344}

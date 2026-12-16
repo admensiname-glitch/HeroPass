@@ -83,8 +83,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#073D46" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { name: "theme-color", content: "#063344" },
       { title: "Vantta Clube | Um clube, muitas vantagens" },
       { name: "description", content: "Um clube completo com vantagens em saúde, bem-estar, odontologia, educação, compras, lazer e muito mais." },
       { property: "og:title", content: "Vantta Clube | Um clube, muitas vantagens" },
