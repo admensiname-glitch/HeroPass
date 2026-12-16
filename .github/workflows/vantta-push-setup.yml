@@ -17,7 +17,7 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: latest
-      - name: Corrigir catch, redeployar e testar push
+      - name: Corrigir filtro, redeployar e testar push
         shell: bash
         run: |
           set -euo pipefail
@@ -27,21 +27,21 @@ jobs:
           import pathlib, re
           p = pathlib.Path('supabase/functions/vantta-adm-push/index.ts')
           s = p.read_text()
-          s2 = re.sub(r'\} catch \{\s*return json\(500', '} catch (error) { console.error("vantta-adm-push error", error); return json(500', s)
-          if s2 != s:
-              p.write_text(s2)
-              print('patched outer catch')
-          else:
-              print('outer catch already ok')
+          s = re.sub(r'\} catch \{\s*return json\(500', '} catch (error) { console.error("vantta-adm-push error", error); return json(500', s)
+          s = s.replace('event_key=eq.${encodeURIComponent(eventKey)}', 'event_key=eq.${eventKey}')
+          p.write_text(s)
+          print('patched')
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add supabase/functions/vantta-adm-push/index.ts
           if ! git diff --cached --quiet; then
-            git commit -m "fix(vantta): catch com error no push"
+            git commit -m "fix(vantta): filtro event_key do push"
             git push
           fi
           supabase --yes functions deploy vantta-adm-push --project-ref "$PROJECT_REF" --no-verify-jwt
+          query "delete from public.heropass_cadastros where email = 'teste-push@example.com';"
+          query "delete from public.vantta_adm_push_events where event_key like 'signup:%' and status = 'processing';"
           DEF_JSON="$(jq -Rs '{query: .}' <<<"select pg_get_triggerdef(oid) as def from pg_trigger where tgname = 'vantta_adm_push_signup';" | api -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" --data-binary @-)"
           INTERNAL_SECRET="$(printf '%s' "$DEF_JSON" | jq -r '.[0].def' | sed -n 's/.*"x-vantta-push-secret":"\([a-f0-9]\{64\}\)".*/\1/p')"
           echo "::add-mask::$INTERNAL_SECRET"
@@ -51,5 +51,10 @@ jobs:
           cat /tmp/resp.json; echo
           query "select event_key, status, attempts, last_error from public.vantta_adm_push_events where event_key = 'signup:$TEST_ID';"
           query "delete from public.vantta_adm_push_events where event_key = 'signup:$TEST_ID';"
+          echo "== verificacao final =="
+          supabase secrets list --project-ref "$PROJECT_REF"
+          supabase functions list --project-ref "$PROJECT_REF"
+          query "select tgname, tgenabled from pg_trigger where not tgisinternal and tgrelid = 'public.heropass_cadastros'::regclass;"
+          query "select (select count(*) from public.vantta_adm_push_subscriptions) as subscriptions, (select count(*) from public.vantta_adm_push_events) as events;"
           if [ "$HTTP_CODE" != "200" ]; then echo "TESTE_FALHOU"; exit 1; fi
           echo "VERIFY_OK"
