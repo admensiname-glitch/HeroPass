@@ -1,7 +1,7 @@
 /* Service worker do Painel Vantta (PWA instalável).
    Só cuida do painel e de arquivos estáticos do próprio site.
    Nunca guarda dados do Supabase, login ou respostas de API. */
-const CACHE = "vantta-adm-v3";
+const CACHE = "vantta-adm-v4";
 const STATIC_RE = /\.(?:js|css|png|jpg|jpeg|webp|svg|ico|woff2?)$/;
 
 self.addEventListener("install", (event) => {
@@ -60,4 +60,40 @@ self.addEventListener("fetch", (event) => {
       }),
     );
   }
+});
+
+
+// Web Push: notificações nunca incluem dados pessoais do cadastro.
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = {};
+  }
+  const title = typeof payload.title === "string" ? payload.title : "Vantta ADM";
+  const body = typeof payload.body === "string" ? payload.body : "Há uma nova atualização no painel.";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      tag: typeof payload.tag === "string" ? payload.tag : "vantta-adm",
+      data: { url: "/adm-vantta" },
+      renotify: false,
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (clients) => {
+      const target = new URL("/adm-vantta", self.location.origin).href;
+      const existing = clients.find((client) => new URL(client.url).origin === self.location.origin);
+      if (existing) {
+        if ("navigate" in existing) await existing.navigate(target);
+        return existing.focus();
+      }
+      return self.clients.openWindow(target);
+    }),
+  );
 });
