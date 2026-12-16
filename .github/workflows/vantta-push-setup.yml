@@ -17,29 +17,28 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: latest
-      - name: Diagnosticar e verificar push
+      - name: Corrigir catch, redeployar e testar push
         shell: bash
         run: |
           set -euo pipefail
           api() { curl -sS -f -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" "$@"; }
           query() { jq -Rs '{query: .}' <<<"$1" | api -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" --data-binary @-; echo; }
           python3 - <<'PY'
-          import pathlib
+          import pathlib, re
           p = pathlib.Path('supabase/functions/vantta-adm-push/index.ts')
           s = p.read_text()
-          old = 'return json(500, { ok: false, error: "push_internal_error" });'
-          new = 'return json(500, { ok: false, error: "push_internal_error", detail: error instanceof Error ? error.message : String(error) });'
-          if old in s:
-              p.write_text(s.replace(old, new))
-              print('patched detail')
+          s2 = re.sub(r'\} catch \{\s*return json\(500', '} catch (error) { console.error("vantta-adm-push error", error); return json(500', s)
+          if s2 != s:
+              p.write_text(s2)
+              print('patched outer catch')
           else:
-              print('detail pattern not found')
+              print('outer catch already ok')
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add supabase/functions/vantta-adm-push/index.ts
           if ! git diff --cached --quiet; then
-            git commit -m "fix(vantta): detalhe do erro interno do push"
+            git commit -m "fix(vantta): catch com error no push"
             git push
           fi
           supabase --yes functions deploy vantta-adm-push --project-ref "$PROJECT_REF" --no-verify-jwt
