@@ -27,19 +27,19 @@ jobs:
           import pathlib
           p = pathlib.Path('supabase/functions/vantta-adm-push/index.ts')
           s = p.read_text()
-          old = '} catch {'
-          new = '} catch (error) { console.error("vantta-adm-push error", error);'
-          if old in s and 'vantta-adm-push error' not in s:
-              p.write_text(s.replace(old, new, 1))
-              print('patched catch')
+          old = 'return json(500, { ok: false, error: "push_internal_error" });'
+          new = 'return json(500, { ok: false, error: "push_internal_error", detail: error instanceof Error ? error.message : String(error) });'
+          if old in s:
+              p.write_text(s.replace(old, new))
+              print('patched detail')
           else:
-              print('catch pattern not found or already patched')
+              print('detail pattern not found')
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add supabase/functions/vantta-adm-push/index.ts
           if ! git diff --cached --quiet; then
-            git commit -m "fix(vantta): logar erro interno do push"
+            git commit -m "fix(vantta): detalhe do erro interno do push"
             git push
           fi
           supabase --yes functions deploy vantta-adm-push --project-ref "$PROJECT_REF" --no-verify-jwt
