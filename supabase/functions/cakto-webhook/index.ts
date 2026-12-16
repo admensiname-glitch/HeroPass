@@ -275,9 +275,11 @@ Deno.serve(async (request: Request) => {
         if (result.updated) {
           updated++;
           itemUpdated++;
-          const notificationId = refId !== "sem-ref" ? refId : `${row.id}:${paidTimestamp(item.paidAt)}`;
-          await notifyAdmPayment(notificationId, row.id);
         }
+        // Também tenta novamente em reenvios: o dispatcher tem chave idempotente
+        // e pode recuperar uma tentativa anterior que falhou.
+        const notificationId = refId !== "sem-ref" ? refId : `${row.id}:${paidTimestamp(item.paidAt)}`;
+        await notifyAdmPayment(notificationId, row.id);
         paidAtColumnMissing ||= result.paidAtColumnMissing;
         markerUnavailable ||= result.markerUnavailable;
       }
