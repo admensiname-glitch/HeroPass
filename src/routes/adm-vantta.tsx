@@ -729,7 +729,24 @@ function Page() {
         if (!active) return;
         pushRegistrationRef.current = registration;
         const subscription = await registration.pushManager.getSubscription();
-        setPushSubscribed(!!subscription);
+        if (subscription) {
+          try {
+            const status = await callPushApi(session.access_token, {
+              action: "status",
+              endpoint: subscription.endpoint,
+            }) as { subscribed?: boolean };
+            if (active && !status.subscribed) {
+              await subscription.unsubscribe();
+              setPushSubscribed(false);
+            } else if (active) {
+              setPushSubscribed(true);
+            }
+          } catch {
+            if (active) setPushSubscribed(true);
+          }
+        } else {
+          setPushSubscribed(false);
+        }
       } catch {
         if (active) setPushMessage("Não consegui verificar a assinatura deste dispositivo.");
       }
@@ -800,7 +817,16 @@ function Page() {
       await callPushApi(session.access_token, { action: "test", endpoint: subscription.endpoint });
       setPushMessage("Notificação de teste enviada somente para este dispositivo.");
     } catch (error) {
-      setPushMessage(error instanceof Error ? error.message : "Não foi possível enviar o teste.");
+      const message = error instanceof Error ? error.message : "Não foi possível enviar o teste.";
+      if (message === "subscription_expired") {
+        const registration = pushRegistrationRef.current;
+        const subscription = await registration?.pushManager.getSubscription();
+        await subscription?.unsubscribe().catch(() => false);
+        setPushSubscribed(false);
+        setPushMessage("A assinatura expirou. Ative novamente para renovar neste dispositivo.");
+      } else {
+        setPushMessage(message);
+      }
     } finally {
       setPushBusy(false);
     }
