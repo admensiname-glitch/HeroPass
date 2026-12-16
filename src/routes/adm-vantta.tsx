@@ -3,7 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type
 import {
   ChevronDown,
   ChevronUp,
+  Check,
   CreditCard,
+  Download,
   ExternalLink,
   Eye,
   EyeOff,
@@ -46,13 +48,17 @@ import {
   REGIONS,
   contactDddRanking,
   contactRegionRanking,
+  contatoWritePayload,
   dddFromPhone,
+  normalizeContatoRow,
   formatPhone,
   isValidPhone,
   normalizePhoneDigits,
   regionFromPhone,
   ufFromPhone,
   type Contato,
+  type ContatoRowRaw,
+  type ContatoSchema,
   type ContatoStatus,
 } from "@/lib/contatos";
 import {
@@ -60,6 +66,8 @@ import {
   JARVIS_POLL_MS,
   JARVIS_STATUS_LABEL,
   jarvisAnexoPath,
+  jarvisProgresso,
+  jarvisStatusResumo,
   jarvisPayload,
   validarJarvisAnexo,
   type JarvisAnexoTipo,
@@ -179,6 +187,16 @@ export const Route = createFileRoute("/adm-vantta")({
       { title: "Painel Vantta" },
       { name: "robots", content: "noindex, nofollow, noarchive, nosnippet" },
       { name: "referrer", content: "no-referrer" },
+      { name: "theme-color", content: "#063344" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "Vantta ADM" },
+    ],
+    links: [
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-logo.jpg" },
+      { rel: "icon", href: "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-logo.jpg", type: "image/jpeg" },
     ],
   }),
   component: Page,
@@ -312,6 +330,7 @@ function Page() {
   const [gatewayError, setGatewayError] = useState("");
   const [gatewayNotice, setGatewayNotice] = useState("");
   const [contatos, setContatos] = useState<Contato[]>([]);
+  const [contatosSchema, setContatosSchema] = useState<ContatoSchema>("etiqueta");
   const [contatosSetupNeeded, setContatosSetupNeeded] = useState(false);
   const [contatoSearch, setContatoSearch] = useState("");
   const [contatoFilter, setContatoFilter] = useState<string>("todos");
@@ -331,6 +350,10 @@ function Page() {
   const [jarvisAnexo, setJarvisAnexo] = useState<{ file: File; tipo: JarvisAnexoTipo; preview: string } | null>(null);
   const [jarvisGravando, setJarvisGravando] = useState(false);
   const [jarvisAnexoUrls, setJarvisAnexoUrls] = useState<Record<string, string>>({});
+  const [jarvisAtualizadoEm, setJarvisAtualizadoEm] = useState<Date | null>(null);
+  const jarvisStatusRef = useRef<Record<string, string>>({});
+  const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void> } | null>(null);
+  const [appInstalado, setAppInstalado] = useState(false);
   const jarvisFileRef = useRef<HTMLInputElement | null>(null);
   const jarvisRecorderRef = useRef<MediaRecorder | null>(null);
   const jarvisChunksRef = useRef<Blob[]>([]);
@@ -407,35 +430,39 @@ function Page() {
   }, []);
 
   const loadContatos = useCallback(async (token: string) => {
-    try {
-      const all: Contato[] = [];
-      let offset = 0;
-      for (;;) {
-        const res = await authFetch(
-          `/rest/v1/vantta_contatos?select=id,nome,telefone,status,origem,observacao,created_at,updated_at&order=nome.asc,created_at.desc&limit=1000&offset=${offset}`,
-          { headers: { Authorization: `Bearer ${token}` } },
-        );
-        if (!res.ok) {
-          // Antes do SQL de contatos a tabela não existe: aba mostra o aviso.
-          setContatos([]);
-    setJarvisMensagens([]);
-    setJarvisTexto("");
-          setContatosSetupNeeded(true);
+    // Schema real importado: id/nome/telefone/etiqueta/ddd (381 contatos).
+    // Schema antigo do painel: status/origem/observacao. Tenta os dois:
+    // pedir coluna inexistente (42703) NÃO significa tabela ausente.
+    const selects: Array<{ schema: ContatoSchema; cols: string }> = [
+      { schema: "etiqueta", cols: "id,nome,telefone,etiqueta,ddd,created_at,updated_at" },
+      { schema: "status", cols: "id,nome,telefone,status,origem,observacao,created_at,updated_at" },
+    ];
+    for (const { schema, cols } of selects) {
+      try {
+        const all: Contato[] = [];
+        let offset = 0;
+        let ok = true;
+        for (;;) {
+          const res = await authFetch(
+            `/rest/v1/vantta_contatos?select=${cols}&order=nome.asc,created_at.desc&limit=1000&offset=${offset}`,
+            { headers: { Authorization: `Bearer ${token}` } },
+          );
+          if (!res.ok) { ok = false; break; }
+          const page = (await res.json()) as ContatoRowRaw[];
+          all.push(...page.map(normalizeContatoRow));
+          if (page.length < 1000) break;
+          offset += page.length;
+        }
+        if (ok) {
+          setContatos(all);
+          setContatosSchema(schema);
+          setContatosSetupNeeded(false);
           return;
         }
-        const page = (await res.json()) as Contato[];
-        all.push(...page);
-        if (page.length < 1000) break;
-        offset += page.length;
-      }
-      setContatos(all);
-      setContatosSetupNeeded(false);
-    } catch {
-      setContatos([]);
-    setJarvisMensagens([]);
-    setJarvisTexto("");
-      setContatosSetupNeeded(true);
+      } catch { /* tenta o outro schema */ }
     }
+    setContatos([]);
+    setContatosSetupNeeded(true);
   }, []);
 
   const loadJarvis = useCallback(async (token: string) => {
@@ -458,7 +485,15 @@ function Page() {
         setJarvisSetupNeeded(true);
         return;
       }
-      setJarvisMensagens((await res.json()) as JarvisMensagem[]);
+      const mensagens = (await res.json()) as JarvisMensagem[];
+      const antes = jarvisStatusRef.current;
+      const concluiu = mensagens.some(
+        (m) => m.status === "pronto" && antes[m.id] && antes[m.id] !== "pronto",
+      );
+      jarvisStatusRef.current = Object.fromEntries(mensagens.map((m) => [m.id, m.status]));
+      setJarvisMensagens(mensagens);
+      setJarvisAtualizadoEm(new Date());
+      if (concluiu) setJarvisNotice("Pedido concluído pelo Jarvis. Resposta aqui embaixo.");
       setJarvisSetupNeeded(false);
     } catch {
       setJarvisSetupNeeded(true);
@@ -548,11 +583,33 @@ function Page() {
   }, [loadRows]);
 
   useEffect(() => {
-    if (!session || tab !== "jarvis") return;
+    if (!session) return;
     void loadJarvis(session.access_token);
     const timer = window.setInterval(() => void loadJarvis(session.access_token), JARVIS_POLL_MS);
     return () => window.clearInterval(timer);
-  }, [loadJarvis, session, tab]);
+  }, [loadJarvis, session]);
+
+  // PWA: service worker só do painel + botão Instalar quando o navegador oferece.
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);
+    }
+    const standalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (navigator as { standalone?: boolean }).standalone === true;
+    setAppInstalado(standalone);
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as unknown as { prompt: () => Promise<void> });
+    };
+    const onInstalled = () => { setAppInstalado(true); setInstallPrompt(null); };
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
 
   // URLs assinadas (1h) dos anexos privados, só para exibir no painel.
   useEffect(() => {
@@ -975,14 +1032,10 @@ function Page() {
     if (duplicate) {
       return setContatoError(`Esse número já está salvo${duplicate.nome ? ` como ${duplicate.nome}` : ""}.`);
     }
-    const payload = {
-      nome,
-      telefone,
-      status: contatoForm.status,
-      origem: contatoForm.origem,
-      observacao: contatoForm.observacao.trim() || null,
-      updated_at: new Date().toISOString(),
-    };
+    const payload = contatoWritePayload(
+      { nome, telefone, status: contatoForm.status, origem: contatoForm.origem, observacao: contatoForm.observacao },
+      contatosSchema,
+    );
     setContatoBusy(true);
     try {
       if (contatoForm.id) {
@@ -1002,7 +1055,7 @@ function Page() {
     } catch (err) {
       setContatoError(
         contatosSetupNeeded
-          ? "Tabela de contatos ainda não criada no banco (SQL pendente)."
+          ? "Não consegui ler a tabela de contatos. Rode o SQL de correção no Supabase."
           : `Não consegui salvar: ${err instanceof Error ? err.message : "erro"}`,
       );
     } finally {
@@ -1019,12 +1072,20 @@ function Page() {
         `/rest/v1/vantta_contatos?id=eq.${encodeURIComponent(contato.id)}`,
         {
           method: "PATCH",
-          body: JSON.stringify({ status, updated_at: new Date().toISOString() }),
+          body: JSON.stringify(
+            contatosSchema === "etiqueta"
+              ? { etiqueta: status, updated_at: new Date().toISOString() }
+              : { status, updated_at: new Date().toISOString() },
+          ),
         },
       );
-      const updated = (await res.json()) as Contato[];
+      const updated = (await res.json()) as ContatoRowRaw[];
       setContatos((prev) =>
-        prev.map((c) => (c.id === contato.id ? { ...c, ...(updated[0] ?? {}), status } : c)),
+        prev.map((c) =>
+          c.id === contato.id
+            ? { ...c, ...(updated[0] ? normalizeContatoRow(updated[0]) : {}), status }
+            : c,
+        ),
       );
     } catch (err) {
       setContatoError(`Não consegui mudar o status: ${err instanceof Error ? err.message : "erro"}`);
@@ -1196,6 +1257,8 @@ function Page() {
   const totalpass = metrics.porPlataforma.find((i) => i.label === "TotalPass");
   const platformTotal = (wellhub?.total ?? 0) + (totalpass?.total ?? 0);
   const activeGateway = gateways.find((g) => g.ativo && g.status === "online");
+  const jarvisResumo = jarvisStatusResumo(jarvisMensagens);
+  const jarvisAtivos = jarvisResumo.naFila + jarvisResumo.trabalhando;
 
   return (
     <main data-tema={tema} className="adm-tema min-h-screen bg-[var(--adm-fundo)] text-[var(--adm-texto)]">
@@ -1211,6 +1274,15 @@ function Page() {
             </div>
           </div>
           <div className="flex shrink-0 gap-2">
+            {installPrompt && !appInstalado && (
+              <button
+                type="button"
+                onClick={() => void installPrompt.prompt()}
+                className={`flex min-h-11 items-center gap-2 rounded-2xl px-3 text-sm font-black ${primaryBtn}`}
+              >
+                <Download size={17} /> Instalar app
+              </button>
+            )}
             <TemaToggle tema={tema} onToggle={alternarTema} />
             <button
               type="button"
@@ -1547,8 +1619,8 @@ function Page() {
 
             {contatosSetupNeeded && (
               <p className="mt-4 rounded-2xl border border-[var(--adm-aviso-borda)] bg-[var(--adm-aviso-fundo)] p-4 text-sm leading-relaxed text-[var(--adm-aviso-texto)]">
-                Tabela de contatos ainda não criada no banco. Rode o SQL{" "}
-                <code className="font-bold">supabase/painel-adm-contatos.sql</code> no Supabase
+                Não consegui ler os contatos do banco. Rode o SQL{" "}
+                <code className="font-bold">supabase/painel-adm-contatos-fix.sql</code> no Supabase
                 para liberar esta aba.
               </p>
             )}
@@ -2207,9 +2279,38 @@ function Page() {
                 <h2 className="text-2xl font-black">Jarvis</h2>
                 <p className="text-sm text-[var(--adm-texto-3)]">Pede aqui. Ele executa e responde aqui.</p>
               </div>
-              <span className="rounded-full bg-[var(--adm-suave-verde)] px-3 py-1.5 text-xs font-black text-[var(--adm-verde-texto)]">
-                {jarvisMensagens.filter((m) => m.status !== "pronto").length} na fila
+              <span className="flex items-center gap-2 rounded-full bg-[var(--adm-suave-verde)] px-3 py-1.5 text-xs font-black text-[var(--adm-verde-texto)]">
+                <span className={`h-2 w-2 rounded-full ${jarvisResumo.trabalhando > 0 ? "animate-pulse bg-[#0AA676]" : "bg-[var(--adm-texto-4)]"}`} />
+                {jarvisAtivos} em andamento
               </span>
+            </div>
+
+            <div className={`${cardClass} mt-4 grid grid-cols-3 gap-2 p-3 text-center`} aria-live="polite">
+              <div className="rounded-2xl bg-[var(--adm-aviso-fundo)] px-2 py-3">
+                <p className="text-2xl font-black tabular-nums text-[var(--adm-aviso-texto)]">{jarvisResumo.naFila}</p>
+                <p className="text-xs font-bold text-[var(--adm-texto-3)]">Na fila</p>
+              </div>
+              <div className="rounded-2xl bg-[var(--adm-suave-verde)] px-2 py-3">
+                <p className="flex items-center justify-center gap-2 text-2xl font-black tabular-nums text-[var(--adm-verde-texto)]">
+                  {jarvisResumo.trabalhando > 0 && <span className="h-2.5 w-2.5 animate-ping rounded-full bg-[#0AA676]" />}
+                  {jarvisResumo.trabalhando}
+                </p>
+                <p className="text-xs font-bold text-[var(--adm-texto-3)]">Trabalhando agora</p>
+              </div>
+              <div className="rounded-2xl bg-[var(--adm-suave)] px-2 py-3">
+                <p className="text-2xl font-black tabular-nums">{jarvisResumo.prontos}</p>
+                <p className="text-xs font-bold text-[var(--adm-texto-3)]">Prontos</p>
+              </div>
+              <p className="col-span-3 text-xs text-[var(--adm-texto-4)]">
+                {jarvisResumo.trabalhando > 0
+                  ? "Jarvis executando agora. Esta tela atualiza sozinha a cada 5 segundos."
+                  : jarvisResumo.naFila > 0
+                    ? "Pedido na fila: o Jarvis pega automaticamente, sem você precisar avisar."
+                    : "Nenhum pedido em andamento."}
+                {jarvisAtualizadoEm
+                  ? ` Atualizado às ${jarvisAtualizadoEm.toLocaleTimeString("pt-BR")}.`
+                  : ""}
+              </p>
             </div>
 
             {jarvisSetupNeeded && (
@@ -2232,9 +2333,31 @@ function Page() {
                     <p className="text-xs font-bold uppercase tracking-wide text-[var(--adm-texto-3)]">
                       {formatDate(m.created_at)}{m.prioridade === "alta" ? " · alta" : ""}
                     </p>
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-black ring-1 ${m.status === "pronto" ? "bg-[var(--adm-suave-verde)] text-[var(--adm-verde-texto)] ring-[var(--adm-borda)]" : m.status === "trabalhando" ? "bg-[var(--adm-suave-verde)] text-[var(--adm-verde-texto)] ring-[var(--adm-borda)]" : "bg-[var(--adm-aviso-fundo)] text-[var(--adm-aviso-texto)] ring-amber-200"}`}>
+                    <span className={`flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-black ring-1 ${m.status === "pronto" ? "bg-[var(--adm-suave-verde)] text-[var(--adm-verde-texto)] ring-[var(--adm-borda)]" : m.status === "trabalhando" ? "bg-[#0AA676] text-white ring-[#0AA676]" : "bg-[var(--adm-aviso-fundo)] text-[var(--adm-aviso-texto)] ring-amber-200"}`}>
+                      {m.status === "pronto" ? <Check size={13} /> : <span className={`h-2 w-2 rounded-full bg-current ${m.status === "trabalhando" ? "animate-ping" : ""}`} />}
                       {JARVIS_STATUS_LABEL[m.status]}
                     </span>
+                  </div>
+                  <div className="mt-3" aria-label={`Progresso: ${JARVIS_STATUS_LABEL[m.status]}`}>
+                    <div className="h-2 overflow-hidden rounded-full bg-[var(--adm-suave)]">
+                      <div
+                        className={`h-full rounded-full bg-gradient-to-r from-[#029078] to-[#8AC038] transition-all duration-700 ${m.status === "trabalhando" ? "animate-pulse" : ""}`}
+                        style={{ width: `${jarvisProgresso(m.status)}%` }}
+                      />
+                    </div>
+                    <p className="mt-1.5 flex justify-between text-[11px] font-bold text-[var(--adm-texto-4)]">
+                      <span>Na fila</span><span>Trabalhando</span><span>Pronto</span>
+                    </p>
+                    {m.status === "trabalhando" && m.iniciado_em && (
+                      <p className="mt-1 text-xs font-semibold text-[var(--adm-verde-texto)]">
+                        Começou às {new Date(m.iniciado_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} · executando agora
+                      </p>
+                    )}
+                    {m.status === "pronto" && m.concluido_em && (
+                      <p className="mt-1 text-xs font-semibold text-[var(--adm-verde-texto)]">
+                        Concluído às {new Date(m.concluido_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                      </p>
+                    )}
                   </div>
                   <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed">{m.mensagem}</p>
                   {m.anexo_path && m.anexo_tipo === "imagem" && jarvisAnexoUrls[m.anexo_path] && (
@@ -2342,6 +2465,8 @@ function Page() {
           <NavButton
             active={tab === "jarvis"}
             label="Jarvis"
+            badge={jarvisAtivos}
+            badgePulse={jarvisResumo.trabalhando > 0}
             onClick={() => setTab("jarvis")}
             icon={<Sparkles size={20} />}
           />
@@ -2422,23 +2547,33 @@ function NavButton({
   label,
   icon,
   onClick,
+  badge = 0,
+  badgePulse = false,
 }: {
   active: boolean;
   label: string;
   icon: ReactNode;
   onClick: () => void;
+  badge?: number;
+  badgePulse?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-current={active ? "page" : undefined}
-      className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-black ${
+      aria-label={badge > 0 ? `${label}, ${badge} em andamento` : label}
+      className={`relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-black ${
         active ? "bg-[var(--adm-suave-verde)] text-[var(--adm-verde-texto)]" : "text-[var(--adm-texto-3)]"
       }`}
     >
       {icon}
       {label}
+      {badge > 0 && (
+        <span className={`absolute right-2 top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#0AA676] px-1 text-[11px] font-black text-white ${badgePulse ? "animate-pulse" : ""}`}>
+          {badge}
+        </span>
+      )}
     </button>
   );
 }

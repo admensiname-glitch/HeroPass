@@ -33,6 +33,48 @@ export const CONTATO_ORIGEM_LABEL: Record<string, string> = {
   outro: "Outro",
 };
 
+/** Schema real da tabela importada usa `etiqueta`/`ddd`; o painel usa `status`. */
+export type ContatoSchema = "status" | "etiqueta";
+
+export type ContatoRowRaw = Partial<Contato> & {
+  etiqueta?: string | null;
+  ddd?: string | null;
+};
+
+/** Normaliza linha do banco (status OU etiqueta) para o formato do painel. */
+export function normalizeContatoRow(row: ContatoRowRaw): Contato {
+  const status = row.status ?? row.etiqueta ?? "sem_classificacao";
+  return {
+    id: row.id ?? "",
+    nome: row.nome ?? null,
+    telefone: row.telefone ?? "",
+    status: (CONTATO_STATUSES as readonly string[]).includes(status) ? status : "sem_classificacao",
+    origem: row.origem ?? "whatsapp",
+    observacao: row.observacao ?? null,
+    created_at: row.created_at ?? new Date(0).toISOString(),
+    updated_at: row.updated_at ?? null,
+  };
+}
+
+/** Payload de escrita conforme o schema que o banco realmente tem. */
+export function contatoWritePayload(
+  input: { nome: string; telefone: string; status: ContatoStatus; origem: string; observacao: string },
+  schema: ContatoSchema,
+): Record<string, unknown> {
+  const telefone = normalizePhoneDigits(input.telefone);
+  const base = { nome: input.nome, telefone, updated_at: new Date().toISOString() };
+  if (schema === "etiqueta") {
+    // Tabela importada: sem origem/observacao até o SQL de correção rodar.
+    return { ...base, etiqueta: input.status, ddd: dddFromPhone(telefone) };
+  }
+  return {
+    ...base,
+    status: input.status,
+    origem: input.origem,
+    observacao: input.observacao.trim() || null,
+  };
+}
+
 export type Contato = {
   id: string;
   nome: string | null;

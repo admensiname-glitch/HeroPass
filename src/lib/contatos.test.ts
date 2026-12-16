@@ -62,3 +62,22 @@ describe("ranking regional dos contatos", () => {
     expect(ranking[0]).toMatchObject({ ddd: "24", uf: "RJ", region: "Sudeste", total: 2, comprou: 1 });
   });
 });
+
+import { contatoWritePayload, normalizeContatoRow } from "./contatos";
+
+describe("schema real etiqueta/ddd (381 importados)", () => {
+  it("mapeia etiqueta para status sem perder o contato", () => {
+    const c = normalizeContatoRow({
+      id: "1", nome: "Cliente", telefone: "5524999990000",
+      etiqueta: "comprou", ddd: "24",
+      created_at: "2026-12-15T00:00:00Z", updated_at: null,
+    });
+    expect(c.status).toBe("comprou");
+    expect(c.origem).toBe("whatsapp");
+  });
+  it("escreve etiqueta+ddd no schema importado e status no antigo", () => {
+    const input = { nome: "A", telefone: "(24) 99999-0000", status: "nao_comprou" as const, origem: "manual", observacao: "x" };
+    expect(contatoWritePayload(input, "etiqueta")).toMatchObject({ etiqueta: "nao_comprou", ddd: "24", telefone: "5524999990000" });
+    expect(contatoWritePayload(input, "status")).toMatchObject({ status: "nao_comprou", origem: "manual" });
+  });
+});

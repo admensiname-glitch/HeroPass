@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdmVanttaRouteImport } from './routes/adm-vantta'
 import { Route as ContratarRouteImport } from './routes/contratar'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as TermosRouteImport } from './routes/termos'
@@ -17,6 +18,11 @@ import { Route as TermosRouteImport } from './routes/termos'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdmVanttaRoute = AdmVanttaRouteImport.update({
+  id: '/adm-vantta',
+  path: '/adm-vantta',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContratarRoute = ContratarRouteImport.update({
@@ -37,31 +43,38 @@ const TermosRoute = TermosRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/adm-vantta': typeof AdmVanttaRoute
   '/contratar': typeof ContratarRoute
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/adm-vantta': typeof AdmVanttaRoute
+  '/contratar': typeof ContratarRoute
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/adm-vantta': typeof AdmVanttaRoute
+  '/contratar': typeof ContratarRoute
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/contratar' | '/privacidade' | '/termos'
+  fullPaths: '/' | '/adm-vantta' | '/contratar' | '/privacidade' | '/termos'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/contratar' | '/privacidade' | '/termos'
-  id: '__root__' | '/' | '/contratar' | '/privacidade' | '/termos'
+  to: '/' | '/adm-vantta' | '/contratar' | '/privacidade' | '/termos'
+  id:
+    '__root__' | '/' | '/adm-vantta' | '/contratar' | '/privacidade' | '/termos'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdmVanttaRoute: typeof AdmVanttaRoute
   ContratarRoute: typeof ContratarRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   TermosRoute: typeof TermosRoute
@@ -74,6 +87,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/adm-vantta': {
+      id: '/adm-vantta'
+      path: '/adm-vantta'
+      fullPath: '/adm-vantta'
+      preLoaderRoute: typeof AdmVanttaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contratar': {
@@ -102,6 +122,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdmVanttaRoute: AdmVanttaRoute,
   ContratarRoute: ContratarRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   TermosRoute: TermosRoute,

@@ -37,8 +37,8 @@ export const JARVIS_STATUS_LABEL: Record<JarvisStatus, string> = {
   pronto: "Pronto",
 };
 
-// Polling sugerido enquanto a aba estiver aberta (sem realtime por enquanto).
-export const JARVIS_POLL_MS = 15000;
+// Polling curto enquanto logado: status trabalhando/pronto quase em tempo real.
+export const JARVIS_POLL_MS = 5000;
 
 // Bucket PRIVADO no Supabase Storage: só admins logados (RLS) e o Jarvis
 // pela chave de serviço. Nunca público; exibição só por URL assinada curta.
@@ -105,4 +105,18 @@ export function jarvisPayload(mensagem: string, contexto: Record<string, unknown
   const texto = mensagem.trim().slice(0, 4000);
   if (!texto) throw new Error("Mensagem vazia");
   return { mensagem: texto, contexto };
+}
+
+/** Resumo visual da fila para o painel mostrar se está sendo feito. */
+export function jarvisStatusResumo(mensagens: Pick<JarvisMensagem, "status">[]) {
+  return {
+    naFila: mensagens.filter((m) => m.status === "pendente").length,
+    trabalhando: mensagens.filter((m) => m.status === "trabalhando").length,
+    prontos: mensagens.filter((m) => m.status === "pronto").length,
+  };
+}
+
+/** Progresso visual por etapa: fila -> trabalhando -> pronto. */
+export function jarvisProgresso(status: JarvisStatus): number {
+  return status === "pronto" ? 100 : status === "trabalhando" ? 66 : 33;
 }

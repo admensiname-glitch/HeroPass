@@ -1,0 +1,21 @@
+{
+  "name": "Painel Vantta",
+  "short_name": "Vantta ADM",
+  "description": "Painel administrativo da Vantta Clube",
+  "id": "/adm-vantta",
+  "start_url": "/adm-vantta",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#E9F0ED",
+  "theme_color": "#063344",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-logo.jpg",
+      "sizes": "1254x1254",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
