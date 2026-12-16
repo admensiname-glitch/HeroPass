@@ -118,7 +118,7 @@ async function readCadastros(params: URLSearchParams): Promise<{ rows: Cadastro[
 async function findMatches(item: CaktoItem): Promise<{ rows: Cadastro[]; fields: string[] }> {
   const email = normalizeEmail(item.customer?.email);
   if (email) {
-    const escapedEmail = email.replace(/[\\%_]/g, "\\const found = await readCadastros(new URLSearchParams({ email: `ilike.${email}`, limit: "1000" }));");
+    const escapedEmail = email.replace(/[\\%_]/g, (char) => `\\${char}`);
     const found = await readCadastros(new URLSearchParams({ email: `ilike.${escapedEmail}`, limit: "1000" }));
     if (found.rows.length) return found;
   }
