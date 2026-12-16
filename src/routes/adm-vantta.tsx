@@ -45,9 +45,6 @@ import {
   CONTATO_ORIGENS,
   CONTATO_STATUS_LABEL,
   CONTATO_STATUSES,
-  REGIONS,
-  contactDddRanking,
-  contactRegionRanking,
   contatoWritePayload,
   dddFromPhone,
   normalizeContatoRow,
@@ -334,7 +331,6 @@ function Page() {
   const [contatosSetupNeeded, setContatosSetupNeeded] = useState(false);
   const [contatoSearch, setContatoSearch] = useState("");
   const [contatoFilter, setContatoFilter] = useState<string>("todos");
-  const [contatoRegion, setContatoRegion] = useState<string>("todas");
   const [contatoForm, setContatoForm] = useState<ContatoForm | null>(null);
   const [contatoBusy, setContatoBusy] = useState(false);
   const [contatoError, setContatoError] = useState("");
@@ -350,7 +346,6 @@ function Page() {
   const [jarvisAnexo, setJarvisAnexo] = useState<{ file: File; tipo: JarvisAnexoTipo; preview: string } | null>(null);
   const [jarvisGravando, setJarvisGravando] = useState(false);
   const [jarvisAnexoUrls, setJarvisAnexoUrls] = useState<Record<string, string>>({});
-  const [jarvisAtualizadoEm, setJarvisAtualizadoEm] = useState<Date | null>(null);
   const jarvisStatusRef = useRef<Record<string, string>>({});
   const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void>; userChoice?: Promise<{ outcome: string }> } | null>(null);
   const [appInstalado, setAppInstalado] = useState(false);
@@ -493,7 +488,6 @@ function Page() {
       );
       jarvisStatusRef.current = Object.fromEntries(mensagens.map((m) => [m.id, m.status]));
       setJarvisMensagens(mensagens);
-      setJarvisAtualizadoEm(new Date());
       if (concluiu) setJarvisNotice("Pedido concluído pelo Jarvis. Resposta aqui embaixo.");
       setJarvisSetupNeeded(false);
     } catch {
@@ -1134,23 +1128,11 @@ function Page() {
     });
   }, [rows, search, filter, hideTests]);
 
-  const contatoCounts = useMemo(() => {
-    const c: Record<string, number> = { todos: contatos.length };
-    for (const s of CONTATO_STATUSES) {
-      c[s] = contatos.filter((x) => (x.status ?? "sem_classificacao") === s).length;
-    }
-    return c;
-  }, [contatos]);
-  const regionRanking = useMemo(() => contactRegionRanking(contatos), [contatos]);
-  const dddRanking = useMemo(() => contactDddRanking(contatos), [contatos]);
   const visibleContatos = useMemo(() => {
     const q = contatoSearch.trim().toLowerCase();
     const qDigits = q.replace(/\D/g, "");
     return contatos.filter((c) => {
       if (contatoFilter !== "todos" && (c.status ?? "sem_classificacao") !== contatoFilter) {
-        return false;
-      }
-      if (contatoRegion !== "todas" && (regionFromPhone(c.telefone) ?? "Sem DDD") !== contatoRegion) {
         return false;
       }
       if (!q) return true;
@@ -1166,7 +1148,7 @@ function Page() {
         .some((v) => (v as string).toLowerCase().includes(q));
       return haystack || (!!qDigits && normalizePhoneDigits(c.telefone).includes(qDigits));
     });
-  }, [contatos, contatoSearch, contatoFilter, contatoRegion]);
+  }, [contatos, contatoSearch, contatoFilter]);
 
   if (checking) {
     return (
@@ -1636,111 +1618,32 @@ function Page() {
               </p>
             )}
 
-            <div className="relative mt-4">
-              <Search
-                size={18}
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--adm-texto-4)]"
-              />
-              <input
-                type="search"
-                value={contatoSearch}
-                onChange={(e) => setContatoSearch(e.target.value)}
-                placeholder="Buscar nome, número, DDD ou região"
-                className={`${inputClass} pl-11`}
-              />
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+              <div className="relative min-w-0 flex-1">
+                <Search
+                  size={18}
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--adm-texto-4)]"
+                />
+                <input
+                  type="search"
+                  value={contatoSearch}
+                  onChange={(e) => setContatoSearch(e.target.value)}
+                  placeholder="Buscar contato"
+                  className={`${inputClass} pl-11`}
+                />
+              </div>
+              <select
+                aria-label="Filtrar contatos por status"
+                value={contatoFilter}
+                onChange={(e) => setContatoFilter(e.target.value)}
+                className={`${inputClass} sm:w-52`}
+              >
+                <option value="todos">Todos os status</option>
+                {CONTATO_STATUSES.map((status) => (
+                  <option key={status} value={status}>{CONTATO_STATUS_LABEL[status]}</option>
+                ))}
+              </select>
             </div>
-
-            <div className="mt-3 flex max-w-full gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {["todos", ...CONTATO_STATUSES].map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setContatoFilter(s)}
-                  className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-bold ${
-                    contatoFilter === s ? "bg-[var(--adm-forte)] text-white" : chipIdle
-                  }`}
-                >
-                  {s === "todos" ? "Todos" : CONTATO_STATUS_LABEL[s as ContatoStatus]} ·{" "}
-                  {contatoCounts[s] ?? 0}
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-2 flex max-w-full gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {["todas", ...REGIONS, "Sem DDD"].map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => setContatoRegion(r)}
-                  className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-bold ${
-                    contatoRegion === r
-                      ? "bg-gradient-to-r from-[#029078] to-[#0AA676] text-white"
-                      : chipIdle
-                  }`}
-                >
-                  {r === "todas" ? "Todas as regiões" : r}
-                </button>
-              ))}
-            </div>
-
-            {contatos.length > 0 && (
-              <details className={`${cardClass} mt-4 p-5`}>
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-bold">
-                  Região pelo DDD
-                  <span className="text-sm font-semibold text-[var(--adm-verde-texto)]">
-                    {regionRanking[0]
-                      ? `${regionRanking[0].label} · ${regionRanking[0].pct}%`
-                      : ""}
-                  </span>
-                </summary>
-                <p className="text-xs text-[var(--adm-texto-3)]">
-                  Base para mirar tráfego pago onde já existe demanda.
-                </p>
-                <div className="mt-4 grid gap-4">
-                  {regionRanking.map((item) => (
-                    <button
-                      key={item.label}
-                      type="button"
-                      onClick={() =>
-                        setContatoRegion(contatoRegion === item.label ? "todas" : item.label)
-                      }
-                      className="block w-full text-left"
-                    >
-                      <span className="flex items-baseline justify-between gap-3 text-sm">
-                        <span className="min-w-0 truncate font-semibold">{item.label}</span>
-                        <span className="shrink-0 tabular-nums text-[var(--adm-texto-2)]">
-                          {item.total} contatos · {item.pct}% · {item.comprou} compraram (
-                          {item.conversao}%)
-                        </span>
-                      </span>
-                      <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-[var(--adm-suave)]">
-                        <span
-                          className="block h-full rounded-full bg-gradient-to-r from-[#029078] via-[#0AA676] to-[#8AC038]"
-                          style={{
-                            width: `${Math.max(6, (item.total / Math.max(1, regionRanking[0]?.total ?? 1)) * 100)}%`,
-                          }}
-                        />
-                      </span>
-                    </button>
-                  ))}
-                </div>
-                {dddRanking.length > 0 && (
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {dddRanking.map((d) => (
-                      <button
-                        key={d.ddd}
-                        type="button"
-                        onClick={() => setContatoSearch(`ddd ${d.ddd}`)}
-                        className="min-h-9 rounded-full bg-[var(--adm-suave)] px-3 text-xs font-bold text-[var(--adm-texto-2)]"
-                      >
-                        DDD {d.ddd} · {d.uf} · {d.total}
-                        {d.comprou > 0 ? ` · ${d.comprou} compraram` : ""}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </details>
-            )}
 
             {contatoForm && (
               <form onSubmit={saveContato} className={`${cardClass} mt-4 p-4 sm:p-5`}>
@@ -2275,43 +2178,9 @@ function Page() {
 
         {tab === "jarvis" && (
           <section aria-label="Jarvis">
-            <div className="flex items-end justify-between gap-3">
-              <div>
-                <h2 className="text-2xl font-black">Jarvis</h2>
-                <p className="text-sm text-[var(--adm-texto-3)]">Pede aqui. Ele executa e responde aqui.</p>
-              </div>
-              <span className="flex items-center gap-2 rounded-full bg-[var(--adm-suave-verde)] px-3 py-1.5 text-xs font-black text-[var(--adm-verde-texto)]">
-                <span className={`h-2 w-2 rounded-full ${jarvisResumo.trabalhando > 0 ? "animate-pulse bg-[#0AA676]" : "bg-[var(--adm-texto-4)]"}`} />
-                {jarvisAtivos} em andamento
-              </span>
-            </div>
-
-            <div className={`${cardClass} mt-4 grid grid-cols-3 gap-2 p-3 text-center`} aria-live="polite">
-              <div className="rounded-2xl bg-[var(--adm-aviso-fundo)] px-2 py-3">
-                <p className="text-2xl font-black tabular-nums text-[var(--adm-aviso-texto)]">{jarvisResumo.naFila}</p>
-                <p className="text-xs font-bold text-[var(--adm-texto-3)]">Na fila</p>
-              </div>
-              <div className="rounded-2xl bg-[var(--adm-suave-verde)] px-2 py-3">
-                <p className="flex items-center justify-center gap-2 text-2xl font-black tabular-nums text-[var(--adm-verde-texto)]">
-                  {jarvisResumo.trabalhando > 0 && <span className="h-2.5 w-2.5 animate-ping rounded-full bg-[#0AA676]" />}
-                  {jarvisResumo.trabalhando}
-                </p>
-                <p className="text-xs font-bold text-[var(--adm-texto-3)]">Trabalhando agora</p>
-              </div>
-              <div className="rounded-2xl bg-[var(--adm-suave)] px-2 py-3">
-                <p className="text-2xl font-black tabular-nums">{jarvisResumo.prontos}</p>
-                <p className="text-xs font-bold text-[var(--adm-texto-3)]">Prontos</p>
-              </div>
-              <p className="col-span-3 text-xs text-[var(--adm-texto-4)]">
-                {jarvisResumo.trabalhando > 0
-                  ? "Jarvis executando agora. Esta tela atualiza sozinha a cada 5 segundos."
-                  : jarvisResumo.naFila > 0
-                    ? "Pedido na fila: o Jarvis pega automaticamente, sem você precisar avisar."
-                    : "Nenhum pedido em andamento."}
-                {jarvisAtualizadoEm
-                  ? ` Atualizado às ${jarvisAtualizadoEm.toLocaleTimeString("pt-BR")}.`
-                  : ""}
-              </p>
+            <div>
+              <h2 className="text-2xl font-black">Jarvis</h2>
+              <p className="text-sm text-[var(--adm-texto-3)]">Envie um pedido e acompanhe a resposta.</p>
             </div>
 
             {jarvisSetupNeeded && (
@@ -2383,7 +2252,7 @@ function Page() {
               ))}
             </div>
 
-            <form onSubmit={sendJarvis} className={`${cardClass} sticky bottom-24 mt-4 p-4`}>
+            <form onSubmit={sendJarvis} className={`${cardClass} mt-4 p-4`}>
               <label className={labelClass} htmlFor="jarvis-pedido">Pedido para o Jarvis</label>
               <textarea
                 id="jarvis-pedido"

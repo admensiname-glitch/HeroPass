@@ -191,6 +191,7 @@ function CheckoutPage() {
                 email: titular.email.trim(),
                 telefone: titular.telefone,
                 cep,
+                status: "novo",
               };
               const postSignup = (payload: Record<string, unknown>) =>
                 fetch(`${SUPABASE_URL}/rest/v1/heropass_cadastros`, {
