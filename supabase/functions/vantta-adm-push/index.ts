@@ -9,6 +9,7 @@ const VAPID_PRIVATE_KEY = Deno.env.get("VAPID_PRIVATE_KEY") ?? "";
 const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") ?? "";
 
 const ADMIN_EMAILS = new Set(["gabrieldejesuskk@gmail.com", "alemoreira2236@gmail.com"]);
+const VANTTA_LOGO_URL = "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-logo.jpg";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-vantta-push-secret",
@@ -24,7 +25,7 @@ type StoredSubscription = {
   auth: string;
 };
 
-type PushPayload = { title: string; body: string; tag: string; url: "/adm-vantta" };
+type PushPayload = { title: string; body: string; tag: string; url: "/adm-vantta"; icon: string };
 
 const webPushApi = webPush as unknown as {
   setVapidDetails(subject: string, publicKey: string, privateKey: string): void;
@@ -51,12 +52,12 @@ function safeEqual(a: string, b: string): boolean {
 
 function eventPayload(type: "signup" | "payment" | "test"): PushPayload {
   if (type === "signup") {
-    return { title: "Novo cadastro no Vantta", body: "Um novo cadastro foi recebido no painel.", tag: "vantta-novo-cadastro", url: "/adm-vantta" };
+    return { title: "Novo cadastro no Vantta", body: "Um novo cadastro foi recebido no painel.", tag: "vantta-novo-cadastro", url: "/adm-vantta", icon: VANTTA_LOGO_URL };
   }
   if (type === "payment") {
-    return { title: "Pagamento confirmado", body: "Um pagamento foi confirmado no Vantta.", tag: "vantta-pagamento-confirmado", url: "/adm-vantta" };
+    return { title: "Pagamento confirmado", body: "Um pagamento foi confirmado no Vantta.", tag: "vantta-pagamento-confirmado", url: "/adm-vantta", icon: VANTTA_LOGO_URL };
   }
-  return { title: "Teste de notificações", body: "As notificações do Vantta ADM estão funcionando neste dispositivo.", tag: "vantta-push-teste", url: "/adm-vantta" };
+  return { title: "Teste de notificações", body: "As notificações do Vantta ADM estão funcionando neste dispositivo.", tag: "vantta-push-teste", url: "/adm-vantta", icon: VANTTA_LOGO_URL };
 }
 
 async function dbRequest(path: string, init: RequestInit = {}) {
