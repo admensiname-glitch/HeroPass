@@ -9,8 +9,6 @@ on:
         default: verify
         type: choice
         options:
-          - inspect
-          - setup
           - verify
 
 permissions:
@@ -22,52 +20,36 @@ jobs:
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       PROJECT_REF: wiulegwshqyqssnkmlbf
-      MODE: ${{ inputs.mode }}
     steps:
-      - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
           version: latest
-      - name: Executar setup do push
+      - name: Verificar push
         shell: bash
         run: |
           set -euo pipefail
           api() { curl -sS -f -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" "$@"; }
           query() { jq -Rs '{query: .}' <<<"$1" | api -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" --data-binary @-; echo; }
-          echo "== habilitar database webhooks =="
-          api -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/webhooks/enable" --data '{}' || true
-          echo
-          if [ "$MODE" = "inspect" ]; then
-            supabase secrets list --project-ref "$PROJECT_REF" || true
-            exit 0
-          fi
-          if [ "$MODE" = "verify" ]; then
-            echo "== secrets (nomes) =="
-            supabase secrets list --project-ref "$PROJECT_REF"
-            echo "== functions =="
-            supabase functions list --project-ref "$PROJECT_REF"
-            echo "== tabelas e trigger =="
-            query "select table_name from information_schema.tables where table_schema = 'public' and table_name like 'vantta_adm_push%' order by table_name;"
-            query "select tgname, tgenabled from pg_trigger where not tgisinternal and tgrelid = 'public.heropass_cadastros'::regclass;"
-            DEF_JSON="$(jq -Rs '{query: .}' <<<"select pg_get_triggerdef(oid) as def from pg_trigger where tgname = 'vantta_adm_push_signup';" | api -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" --data-binary @-)"
-            INTERNAL_SECRET="$(printf '%s' "$DEF_JSON" | jq -r '.[0].def' | sed -n 's/.*"x-vantta-push-secret":"\([a-f0-9]\{64\}\)".*/\1/p')"
-            echo "::add-mask::$INTERNAL_SECRET"
-            if [ "${#INTERNAL_SECRET}" -ne 64 ]; then echo "segredo interno nao encontrado no trigger"; exit 1; fi
-            echo "== teste da function (payload igual ao webhook) =="
-            TEST_ID="$(cat /proc/sys/kernel/random/uuid)"
-            HTTP_CODE="$(curl -sS -o /tmp/resp.json -w '%{http_code}' -X POST "https://$PROJECT_REF.supabase.co/functions/v1/vantta-adm-push" -H "Content-Type: application/json" -H "x-vantta-push-secret: $INTERNAL_SECRET" -d "{\"type\":\"INSERT\",\"schema\":\"public\",\"table\":\"heropass_cadastros\",\"record\":{\"id\":\"$TEST_ID\",\"nome\":\"Teste push\",\"email\":\"teste@example.com\"},\"old_record\":null}")"
-            echo "HTTP $HTTP_CODE"
-            cat /tmp/resp.json; echo
-            query "delete from public.vantta_adm_push_events where event_key = 'signup:$TEST_ID';"
-            echo "== contagens =="
-            query "select (select count(*) from public.vantta_adm_push_subscriptions) as subscriptions, (select count(*) from public.vantta_adm_push_events) as events;"
-            if [ "$HTTP_CODE" != "200" ]; then exit 1; fi
-            echo "VERIFY_OK"
-            exit 0
-          fi
-          if supabase secrets list --project-ref "$PROJECT_REF" | grep -q "VAPID_PUBLIC_KEY"; then
-            echo "VAPID_PUBLIC_KEY ja existe; abortando para nao rotacionar as chaves."
-            exit 1
-          fi
-          echo "setup ja executado; use verify"
-          exit 1
+          echo "== secrets (nomes) =="
+          supabase secrets list --project-ref "$PROJECT_REF"
+          echo "== functions =="
+          supabase functions list --project-ref "$PROJECT_REF"
+          echo "== tabelas e trigger =="
+          query "select table_name from information_schema.tables where table_schema = 'public' and table_name like 'vantta_adm_push%' order by table_name;"
+          query "select tgname, tgenabled from pg_trigger where not tgisinternal and tgrelid = 'public.heropass_cadastros'::regclass;"
+          DEF_JSON="$(jq -Rs '{query: .}' <<<"select pg_get_triggerdef(oid) as def from pg_trigger where tgname = 'vantta_adm_push_signup';" | api -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" --data-binary @-)"
+          INTERNAL_SECRET="$(printf '%s' "$DEF_JSON" | jq -r '.[0].def' | sed -n 's/.*"x-vantta-push-secret":"\([a-f0-9]\{64\}\)".*/\1/p')"
+          echo "::add-mask::$INTERNAL_SECRET"
+          if [ "${#INTERNAL_SECRET}" -ne 64 ]; then echo "segredo interno nao encontrado no trigger"; exit 1; fi
+          echo "== teste da function (payload igual ao webhook) =="
+          TEST_ID="$(cat /proc/sys/kernel/random/uuid)"
+          HTTP_CODE="$(curl -sS -o /tmp/resp.json -w '%{http_code}' -X POST "https://$PROJECT_REF.supabase.co/functions/v1/vantta-adm-push" -H "Content-Type: application/json" -H "x-vantta-push-secret: $INTERNAL_SECRET" -d "{\"type\":\"INSERT\",\"schema\":\"public\",\"table\":\"heropass_cadastros\",\"record\":{\"id\":\"$TEST_ID\",\"nome\":\"Teste push\",\"email\":\"teste@example.com\"},\"old_record\":null}")"
+          echo "HTTP $HTTP_CODE"
+          cat /tmp/resp.json; echo
+          echo "== evento de teste =="
+          query "select event_key, event_type, status, sent_count, failed_count, last_error from public.vantta_adm_push_events where event_key = 'signup:$TEST_ID';"
+          query "delete from public.vantta_adm_push_events where event_key = 'signup:$TEST_ID';"
+          echo "== contagens =="
+          query "select (select count(*) from public.vantta_adm_push_subscriptions) as subscriptions, (select count(*) from public.vantta_adm_push_events) as events;"
+          if [ "$HTTP_CODE" != "200" ]; then exit 1; fi
+          echo "VERIFY_OK"
