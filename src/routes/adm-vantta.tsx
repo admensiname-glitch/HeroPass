@@ -1170,7 +1170,7 @@ function Page() {
 
   if (checking) {
     return (
-      <main data-tema={tema} className="adm-tema flex min-h-screen items-center justify-center bg-[var(--adm-fundo)] px-4 text-[var(--adm-texto)]">
+      <main data-tema={tema} className="adm-tema adm-tela-fixa flex items-center justify-center bg-[var(--adm-fundo)] px-4 text-[var(--adm-texto)]">
         <p className="text-sm text-[var(--adm-texto-3)]">Carregando painel…</p>
       </main>
     );
@@ -1178,7 +1178,7 @@ function Page() {
 
   if (!session) {
     return (
-      <main data-tema={tema} className="adm-tema relative flex min-h-screen items-center justify-center overflow-hidden bg-[var(--adm-fundo)] px-4 py-10 text-[var(--adm-texto)]">
+      <main data-tema={tema} className="adm-tema adm-tela-fixa relative flex items-center justify-center overflow-hidden bg-[var(--adm-fundo)] px-4 py-6 text-[var(--adm-texto)]">
         <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#8AC038]/15 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-[#029078]/10 blur-3xl" />
         <div className="absolute right-4 top-4"><TemaToggle tema={tema} onToggle={alternarTema} /></div>
@@ -1262,7 +1262,7 @@ function Page() {
   const jarvisAtivos = jarvisResumo.naFila + jarvisResumo.trabalhando;
 
   return (
-    <main data-tema={tema} className="adm-tema min-h-screen w-full max-w-[100vw] overflow-x-clip bg-[var(--adm-fundo)] text-[var(--adm-texto)]">
+    <main data-tema={tema} className="adm-tema min-h-[100dvh] w-full max-w-[100vw] overflow-x-clip bg-[var(--adm-fundo)] text-[var(--adm-texto)]">
       <header className="sticky top-0 z-30 border-b border-[var(--adm-borda)] bg-[var(--adm-header)] backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">

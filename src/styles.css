@@ -5155,3 +5155,9 @@ body { font-family: "Sora", ui-sans-serif, sans-serif; }
 body:has(.adm-tema){overflow-x:clip}
 .adm-tema img{max-width:100%}
 .adm-tema select{min-width:0;max-width:100%}
+
+/* ADM/PWA: respeitar viewport real (100dvh), sem tela infinita nem faixa branca */
+html:has(.adm-tema),body:has(.adm-tema){height:100%;overscroll-behavior:none;background:#e9f0ed}
+body:has(.adm-tema[data-tema="escuro"]){background:#05202c}
+.adm-tela-fixa{position:fixed;inset:0;height:100dvh;max-height:100dvh;width:100%;overflow:hidden;overscroll-behavior:none}
+@supports not (height:100dvh){.adm-tela-fixa{height:100vh;max-height:100vh}}
