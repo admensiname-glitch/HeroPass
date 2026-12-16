@@ -1214,6 +1214,14 @@ function Page() {
     });
   }, [rows, search, filter, hideTests]);
 
+  const operationalRows = useMemo(() => {
+    const base = hideTests ? rows.filter((r) => !isTestRow(r)) : rows;
+    return base
+      .filter((r) => ["novo", "conversando"].includes(r.status ?? "novo"))
+      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
+      .slice(0, 5);
+  }, [rows, hideTests]);
+
   const visibleContatos = useMemo(() => {
     const q = contatoSearch.trim().toLowerCase();
     const qDigits = q.replace(/\D/g, "");
@@ -1537,6 +1545,89 @@ function Page() {
               </button>
             </div>
 
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {([
+                { status: "novo", label: "Novos", hint: "Aguardam primeiro contato" },
+                { status: "conversando", label: "Em contato", hint: "Verificar retorno/pagamento" },
+                { status: "pagou", label: "Pagos", hint: "Aguardam ativação" },
+              ] as const).map((item) => (
+                <button
+                  key={item.status}
+                  type="button"
+                  onClick={() => { setFilter(item.status); setSearch(""); }}
+                  aria-pressed={filter === item.status}
+                  className={`min-w-0 rounded-2xl border p-3 text-left transition ${filter === item.status ? "border-[#0AA676] bg-[var(--adm-suave-verde)]" : "border-[var(--adm-borda)] bg-[var(--adm-card)]"}`}
+                >
+                  <span className="block text-[11px] font-bold uppercase tracking-wide text-[var(--adm-texto-3)]">{item.label}</span>
+                  <strong className="mt-1 block text-2xl tabular-nums">{counts[item.status] ?? 0}</strong>
+                  <span className="mt-1 block text-[11px] leading-snug text-[var(--adm-texto-3)]">{item.hint}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className={`${cardClass} mt-3 p-4`}>
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="font-bold">Fila de pendências</h3>
+                  <p className="mt-1 text-xs text-[var(--adm-texto-3)]">Cadastros mais antigos em novo ou em contato.</p>
+                </div>
+                <span className="shrink-0 rounded-full bg-[var(--adm-suave)] px-2.5 py-1 text-xs font-bold tabular-nums">{operationalRows.length}</span>
+              </div>
+              {operationalRows.length === 0 ? (
+                <p className="mt-3 rounded-xl bg-[var(--adm-suave)] p-3 text-sm text-[var(--adm-texto-2)]">
+                  Nenhuma pendência por enquanto. Os cadastros novos e em contato estão em dia.
+                </p>
+              ) : (
+                <div className="mt-3 divide-y divide-[var(--adm-borda)]">
+                  {operationalRows.map((item) => {
+                    const itemStatus = item.status ?? "novo";
+                    const digits = (item.telefone ?? "").replace(/\D/g, "");
+                    const phone = digits ? (digits.length <= 11 ? `55${digits}` : digits) : "";
+                    const message = `Olá, ${item.nome || "tudo bem"}! Passando para saber se ficou alguma dúvida sobre sua contratação na Vantta. Se precisar de ajuda, estou à disposição. 😊`;
+                    const whatsapp = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}` : "";
+                    return (
+                      <div key={item.id} className="flex min-w-0 items-center gap-2 py-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-bold">{item.nome || "Sem nome"}</p>
+                          <p className="mt-0.5 text-xs text-[var(--adm-texto-3)]">{STATUS_LABEL[itemStatus] ?? itemStatus} · {formatDate(item.created_at)}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => { setFilter(itemStatus); setSearch(item.nome || item.telefone || ""); }}
+                          className={`min-h-9 shrink-0 rounded-xl px-3 text-xs font-bold ${chipIdle}`}
+                        >
+                          Ver
+                        </button>
+                        {whatsapp && (
+                          <a href={whatsapp} target="_blank" rel="noreferrer" aria-label={`Chamar ${item.nome || "cliente"} no WhatsApp`} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#0AA676] text-white">
+                            <MessageCircle size={16} />
+                          </a>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="mt-3 rounded-2xl border border-[var(--adm-aviso-borda)] bg-[var(--adm-aviso-fundo)] p-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-[var(--adm-aviso-texto)]">Possíveis pagamentos pendentes</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--adm-aviso-texto)]">
+                    A base não possui status separado de aguardando pagamento. Esta visão usa “Conversando” como fila de retorno; não confirma checkout ou Pix gerado.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setFilter("conversando"); setSearch(""); }}
+                  className="min-h-10 shrink-0 rounded-xl border border-[var(--adm-aviso-borda)] bg-[var(--adm-card)] px-3 text-xs font-bold text-[var(--adm-aviso-texto)]"
+                >
+                  Ver {counts.conversando ?? 0}
+                </button>
+              </div>
+            </div>
+
             <div className="relative mt-4">
               <Search
                 size={18}
@@ -1580,8 +1671,9 @@ function Page() {
               {visible.map((r) => {
                 const status = r.status ?? "novo";
                 const phoneDigits = (r.telefone ?? "").replace(/\D/g, "");
+                const waMessage = `Olá, ${r.nome || "tudo bem"}! Passando para saber se ficou alguma dúvida sobre sua contratação na Vantta. Se precisar de ajuda, estou à disposição. 😊`;
                 const wa = phoneDigits
-                  ? `https://wa.me/${phoneDigits.length <= 11 ? "55" + phoneDigits : phoneDigits}`
+                  ? `https://wa.me/${phoneDigits.length <= 11 ? "55" + phoneDigits : phoneDigits}?text=${encodeURIComponent(waMessage)}`
                   : "";
                 const uf = ufFromCep(r.cep);
                 const region = regionFromCep(r.cep);
@@ -1651,23 +1743,21 @@ function Page() {
                       </div>
                     </details>
 
-                    <div className="mt-4 grid grid-cols-[1fr_auto_auto] items-center gap-2">
-                      <label className="sr-only" htmlFor={`status-${r.id}`}>
-                        Status
-                      </label>
-                      <select
-                        id={`status-${r.id}`}
-                        value={status}
-                        disabled={updating === r.id}
-                        onChange={(e) => void changeStatus(r, e.target.value as Status)}
-                        className="min-h-11 w-full rounded-2xl border border-[var(--adm-borda)] bg-[var(--adm-card)] px-3 text-sm font-bold text-[var(--adm-texto)] outline-none focus:border-[#0AA676]"
-                      >
-                        {STATUSES.map((s) => (
-                          <option key={s} value={s}>
-                            {STATUS_LABEL[s]}
-                          </option>
-                        ))}
-                      </select>
+                    <div className="mt-4 flex min-w-0 flex-wrap gap-1.5">
+                      {STATUSES.map((nextStatus) => (
+                        <button
+                          key={nextStatus}
+                          type="button"
+                          disabled={updating === r.id || status === nextStatus}
+                          aria-pressed={status === nextStatus}
+                          onClick={() => void changeStatus(r, nextStatus)}
+                          className={`min-h-9 rounded-full border px-3 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-60 ${status === nextStatus ? "border-[#0AA676] bg-[var(--adm-suave-verde)] text-[var(--adm-verde-texto)]" : chipIdle}`}
+                        >
+                          {STATUS_LABEL[nextStatus]}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="mt-2 flex items-center gap-2">
                       {wa ? (
                         <a
                           href={wa}
