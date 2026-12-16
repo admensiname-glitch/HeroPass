@@ -27,7 +27,7 @@ type StoredSubscription = {
 
 type PushPayload = { title: string; body: string; tag: string; url: "/adm-vantta"; icon: string };
 
-const webPushApi = webPush as unknown as {
+const webPushApi = ((webPush as { default?: unknown }).default ?? webPush) as unknown as {
   setVapidDetails(subject: string, publicKey: string, privateKey: string): void;
   sendNotification(
     subscription: { endpoint: string; keys: { p256dh: string; auth: string } },
