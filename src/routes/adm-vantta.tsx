@@ -820,8 +820,8 @@ function Page() {
       const message = error instanceof Error ? error.message : "Não foi possível enviar o teste.";
       if (message === "subscription_expired") {
         const registration = pushRegistrationRef.current;
-        const subscription = await registration?.pushManager.getSubscription();
-        await subscription?.unsubscribe().catch(() => false);
+        const subscription = registration ? await registration.pushManager.getSubscription() : null;
+        if (subscription) await subscription.unsubscribe().catch(() => false);
         setPushSubscribed(false);
         setPushMessage("A assinatura expirou. Ative novamente para renovar neste dispositivo.");
       } else {
