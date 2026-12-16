@@ -250,6 +250,21 @@ Deno.serve(async (request: Request) => {
       return json(200, { ok: true });
     }
 
+    if (action === "status") {
+      const endpoint = typeof body.endpoint === "string" ? body.endpoint : "";
+      if (!endpoint.startsWith("https://")) return json(400, { ok: false, error: "invalid_endpoint" });
+      const params = new URLSearchParams({
+        select: "id",
+        owner_email: `eq.${email}`,
+        endpoint: `eq.${endpoint}`,
+        limit: "1",
+      });
+      const response = await dbRequest(`vantta_adm_push_subscriptions?${params.toString()}`);
+      if (!response.ok) return json(500, { ok: false, error: "subscription_read_failed" });
+      const rows = await response.json() as Array<{ id: string }>;
+      return json(200, { ok: true, subscribed: rows.length > 0 });
+    }
+
     if (action === "test") {
       const endpoint = typeof body.endpoint === "string" ? body.endpoint : "";
       if (!endpoint.startsWith("https://")) return json(400, { ok: false, error: "invalid_endpoint" });
