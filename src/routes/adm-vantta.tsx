@@ -352,7 +352,7 @@ function Page() {
   const [jarvisAnexoUrls, setJarvisAnexoUrls] = useState<Record<string, string>>({});
   const [jarvisAtualizadoEm, setJarvisAtualizadoEm] = useState<Date | null>(null);
   const jarvisStatusRef = useRef<Record<string, string>>({});
-  const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void> } | null>(null);
+  const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void>; userChoice?: Promise<{ outcome: string }> } | null>(null);
   const [appInstalado, setAppInstalado] = useState(false);
   const jarvisFileRef = useRef<HTMLInputElement | null>(null);
   const jarvisRecorderRef = useRef<MediaRecorder | null>(null);
@@ -601,7 +601,7 @@ function Page() {
     setAppInstalado(standalone);
     const onPrompt = (e: Event) => {
       e.preventDefault();
-      setInstallPrompt(e as unknown as { prompt: () => Promise<void> });
+      setInstallPrompt(e as unknown as { prompt: () => Promise<void>; userChoice?: Promise<{ outcome: string }> });
     };
     const onInstalled = () => { setAppInstalado(true); setInstallPrompt(null); };
     window.addEventListener("beforeinstallprompt", onPrompt);
@@ -1262,11 +1262,11 @@ function Page() {
   const jarvisAtivos = jarvisResumo.naFila + jarvisResumo.trabalhando;
 
   return (
-    <main data-tema={tema} className="adm-tema min-h-screen bg-[var(--adm-fundo)] text-[var(--adm-texto)]">
+    <main data-tema={tema} className="adm-tema min-h-screen w-full max-w-[100vw] overflow-x-clip bg-[var(--adm-fundo)] text-[var(--adm-texto)]">
       <header className="sticky top-0 z-30 border-b border-[var(--adm-borda)] bg-[var(--adm-header)] backdrop-blur-xl">
-        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <VanttaLogo className="h-11 w-11" />
+            <VanttaLogo className="h-10 w-10 shrink-0 sm:h-11 sm:w-11" />
             <div className="min-w-0">
               <h1 className="truncate text-base font-bold leading-tight sm:text-lg">
                 Painel <span className="text-[var(--adm-verde-texto)]">Vantta</span>
@@ -1274,14 +1274,14 @@ function Page() {
               <p className="truncate text-xs text-[var(--adm-texto-3)]">{session.email}</p>
             </div>
           </div>
-          <div className="flex shrink-0 gap-2">
+          <div className="flex shrink-0 gap-1.5 sm:gap-2">
             {installPrompt && !appInstalado && (
               <button
                 type="button"
-                onClick={() => void installPrompt.prompt()}
-                className={`flex min-h-11 items-center gap-2 rounded-2xl px-3 text-sm font-black ${primaryBtn}`}
+                onClick={() => void (async () => { await installPrompt.prompt(); const r = await installPrompt.userChoice?.catch(() => null); if (r?.outcome === "accepted") { setAppInstalado(true); setInstallPrompt(null); } })()}
+                aria-label="Instalar app" className={`flex min-h-11 items-center gap-2 rounded-2xl px-3 text-sm font-black ${primaryBtn}`}
               >
-                <Download size={17} /> Instalar app
+                <Download size={17} /> <span className="hidden sm:inline">Instalar app</span>
               </button>
             )}
             <TemaToggle tema={tema} onToggle={alternarTema} />
@@ -1305,7 +1305,7 @@ function Page() {
         </div>
       </header>
 
-      <div className="mx-auto w-full max-w-5xl px-4 pb-32 pt-5 sm:px-6 sm:pt-7">
+      <div className="mx-auto w-full min-w-0 max-w-5xl px-4 pb-32 pt-5 sm:px-6 sm:pt-7">
         {loadError && (
           <p className="mb-4 rounded-2xl border border-[var(--adm-erro-borda)] bg-[var(--adm-erro-fundo)] p-4 text-sm text-[var(--adm-erro-texto)]">
             {loadError}
@@ -1317,7 +1317,7 @@ function Page() {
 
         {tab === "resumo" && (
           <section aria-label="Resumo">
-            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+            <div className="flex max-w-full gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {PERIODS.map((p) => (
                 <button
                   key={p.id}
@@ -1444,7 +1444,7 @@ function Page() {
               />
             </div>
 
-            <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+            <div className="mt-3 flex max-w-full gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {["todos", ...STATUSES].map((s) => (
                 <button
                   key={s}
@@ -1650,7 +1650,7 @@ function Page() {
               />
             </div>
 
-            <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+            <div className="mt-3 flex max-w-full gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {["todos", ...CONTATO_STATUSES].map((s) => (
                 <button
                   key={s}
@@ -1666,7 +1666,7 @@ function Page() {
               ))}
             </div>
 
-            <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+            <div className="mt-2 flex max-w-full gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {["todas", ...REGIONS, "Sem DDD"].map((r) => (
                 <button
                   key={r}
