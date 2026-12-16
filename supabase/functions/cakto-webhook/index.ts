@@ -66,7 +66,7 @@ function normalizeEmail(value: unknown): string {
 
 function normalizePhone(value: unknown): string {
   let digits = typeof value === "string" ? value.replace(/\D/g, "") : "";
-  if (digits.startsWith("55")) digits = digits.slice(2);
+  if (digits.startsWith("55") && digits.length > 11) digits = digits.slice(2);
   return digits;
 }
 
@@ -118,7 +118,8 @@ async function readCadastros(params: URLSearchParams): Promise<{ rows: Cadastro[
 async function findMatches(item: CaktoItem): Promise<{ rows: Cadastro[]; fields: string[] }> {
   const email = normalizeEmail(item.customer?.email);
   if (email) {
-    const found = await readCadastros(new URLSearchParams({ email: `ilike.${email}`, limit: "1000" }));
+    const escapedEmail = email.replace(/[\\%_]/g, "\\const found = await readCadastros(new URLSearchParams({ email: `ilike.${email}`, limit: "1000" }));");
+    const found = await readCadastros(new URLSearchParams({ email: `ilike.${escapedEmail}`, limit: "1000" }));
     if (found.rows.length) return found;
   }
   const phone = normalizePhone(item.customer?.phone);
@@ -143,7 +144,7 @@ async function patchCadastro(
   }
   const nextStatus = currentStatus === "novo" || currentStatus === "conversando" ? "pagou" : currentStatus;
   const notes = marker ? [currentNotes.trim(), marker].filter(Boolean).join("\n") : currentNotes;
-  const payload: Record<string, unknown> = { status: nextStatus };
+  const payload: Record<string, unknown> = { status: nextStatus, gateway: "cakto" };
   payload.pago_em = paidTimestamp(item.paidAt);
   if (fields.includes("observacoes") && marker) payload.observacoes = notes;
 
@@ -164,7 +165,28 @@ async function patchCadastro(
   const errorText = await response.text();
   const paidAtMissing = /pago_em/i.test(errorText);
   const notesMissing = /observacoes/i.test(errorText);
-  if (!paidAtMissing && !notesMissing) throw new Error("database_update_failed");
+  const gatewayMissing = /gateway/i.test(errorText);
+  if (gatewayMissing) {
+    const withoutGateway = { ...payload };
+    delete withoutGateway.gateway;
+    const retry = await update(withoutGateway);
+    if (retry.ok) {
+      return {
+        updated: true,
+        paidAtColumnMissing: !fields.includes("pago_em"),
+        markerUnavailable: !!marker && !fields.includes("observacoes"),
+      };
+    }
+    if (retry.status !== 400) throw new Error("database_update_failed");
+    const retryError = await retry.text();
+    if (/pago_em/i.test(retryError) || /observacoes/i.test(retryError)) {
+      // Segue para o fallback legado de status e marcador.
+    } else {
+      throw new Error("database_update_failed");
+    }
+  } else if (!paidAtMissing && !notesMissing) {
+    throw new Error("database_update_failed");
+  }
 
   let markerUnavailable = notesMissing || !fields.includes("observacoes");
   // Compatibilidade com bancos sem pago_em: o fallback atualiza somente o status.
