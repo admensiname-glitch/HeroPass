@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   ChevronDown,
   ChevronUp,
@@ -10,8 +10,11 @@ import {
   LayoutDashboard,
   LogOut,
   Mail,
+  ImagePlus,
   MessageCircle,
+  Mic,
   Send,
+  Square,
   Sparkles,
   Pencil,
   Phone,
@@ -53,9 +56,13 @@ import {
   type ContatoStatus,
 } from "@/lib/contatos";
 import {
+  JARVIS_ANEXO_BUCKET,
   JARVIS_POLL_MS,
   JARVIS_STATUS_LABEL,
+  jarvisAnexoPath,
   jarvisPayload,
+  validarJarvisAnexo,
+  type JarvisAnexoTipo,
   type JarvisMensagem,
 } from "@/lib/jarvis-mensagens";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/site-config";
@@ -321,6 +328,13 @@ function Page() {
   const [jarvisBusy, setJarvisBusy] = useState(false);
   const [jarvisError, setJarvisError] = useState("");
   const [jarvisNotice, setJarvisNotice] = useState("");
+  const [jarvisAnexo, setJarvisAnexo] = useState<{ file: File; tipo: JarvisAnexoTipo; preview: string } | null>(null);
+  const [jarvisGravando, setJarvisGravando] = useState(false);
+  const [jarvisAnexoUrls, setJarvisAnexoUrls] = useState<Record<string, string>>({});
+  const jarvisFileRef = useRef<HTMLInputElement | null>(null);
+  const jarvisRecorderRef = useRef<MediaRecorder | null>(null);
+  const jarvisChunksRef = useRef<Blob[]>([]);
+  const jarvisStreamRef = useRef<MediaStream | null>(null);
 
   const logout = useCallback(() => {
     const raw = sessionStorage.getItem(SESSION_KEY);
@@ -343,6 +357,11 @@ function Page() {
     setContatos([]);
     setJarvisMensagens([]);
     setJarvisTexto("");
+    setJarvisAnexo((atual) => { if (atual) URL.revokeObjectURL(atual.preview); return null; });
+    setJarvisAnexoUrls({});
+    jarvisRecorderRef.current?.stop();
+    jarvisStreamRef.current?.getTracks().forEach((t) => t.stop());
+    setJarvisGravando(false);
     setRevealed({});
     setSearch("");
     setContatoSearch("");
@@ -421,10 +440,19 @@ function Page() {
 
   const loadJarvis = useCallback(async (token: string) => {
     try {
-      const res = await authFetch(
-        "/rest/v1/vantta_jarvis_mensagens?select=id,parent_id,autor_tipo,autor_email,mensagem,status,prioridade,contexto,resposta,tentativas,iniciado_em,concluido_em,created_at,updated_at&order=created_at.asc&limit=200",
+      const baseCols = "id,parent_id,autor_tipo,autor_email,mensagem,status,prioridade,contexto,resposta,tentativas,iniciado_em,concluido_em,created_at,updated_at";
+      const anexoCols = ",anexo_path,anexo_tipo,anexo_nome,anexo_mime,anexo_tamanho,resposta_anexo_path,resposta_anexo_tipo,resposta_anexo_nome,resposta_anexo_mime,resposta_anexo_tamanho";
+      let res = await authFetch(
+        `/rest/v1/vantta_jarvis_mensagens?select=${baseCols}${anexoCols}&order=created_at.asc&limit=200`,
         { headers: { Authorization: `Bearer ${token}` } },
       );
+      if (res.status === 400) {
+        // SQL de anexos ainda não rodado: painel segue só com texto.
+        res = await authFetch(
+          `/rest/v1/vantta_jarvis_mensagens?select=${baseCols}&order=created_at.asc&limit=200`,
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+      }
       if (!res.ok) {
         setJarvisMensagens([]);
         setJarvisSetupNeeded(true);
@@ -526,20 +554,127 @@ function Page() {
     return () => window.clearInterval(timer);
   }, [loadJarvis, session, tab]);
 
-  async function sendJarvis(e: FormEvent) {
-    e.preventDefault();
-    if (!session || jarvisBusy) return;
+  // URLs assinadas (1h) dos anexos privados, só para exibir no painel.
+  useEffect(() => {
+    if (!session) return;
+    const paths = jarvisMensagens
+      .flatMap((m) => [m.anexo_path, m.resposta_anexo_path])
+      .filter((path): path is string => !!path && !jarvisAnexoUrls[path]);
+    if (paths.length === 0) return;
+    let cancelado = false;
+    void (async () => {
+      const novas: Record<string, string> = {};
+      for (const path of paths) {
+        try {
+          const res = await authFetch(`/storage/v1/object/sign/${JARVIS_ANEXO_BUCKET}/${path}`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${session.access_token}` },
+            body: JSON.stringify({ expiresIn: 3600 }),
+          });
+          if (!res.ok) continue;
+          const data = (await res.json()) as { signedURL?: string };
+          if (data.signedURL) novas[path] = `${SUPABASE_URL}/storage/v1${data.signedURL}`;
+        } catch { /* anexo sem URL assinada: tenta no próximo polling */ }
+      }
+      if (!cancelado && Object.keys(novas).length > 0) {
+        setJarvisAnexoUrls((atual) => ({ ...atual, ...novas }));
+      }
+    })();
+    return () => { cancelado = true; };
+  }, [jarvisMensagens, jarvisAnexoUrls, session]);
+
+  function limparJarvisAnexo() {
+    setJarvisAnexo((atual) => { if (atual) URL.revokeObjectURL(atual.preview); return null; });
+    if (jarvisFileRef.current) jarvisFileRef.current.value = "";
+  }
+
+  function escolherJarvisImagem(file: File | undefined) {
+    if (!file) return;
     setJarvisError("");
-    setJarvisNotice("");
-    let payload;
     try {
-      payload = { ...jarvisPayload(jarvisTexto, { aba: "jarvis" }), prioridade: jarvisPrioridade };
-    } catch {
-      setJarvisError("Escreve o pedido antes de enviar.");
+      const tipo = validarJarvisAnexo(file);
+      if (tipo !== "imagem") throw new Error("Escolhe uma imagem.");
+      limparJarvisAnexo();
+      setJarvisAnexo({ file, tipo, preview: URL.createObjectURL(file) });
+    } catch (err) {
+      setJarvisError(err instanceof Error ? err.message : "Imagem inválida.");
+    }
+  }
+
+  async function alternarGravacaoJarvis() {
+    setJarvisError("");
+    if (jarvisGravando) {
+      jarvisRecorderRef.current?.stop();
       return;
     }
-    setJarvisBusy(true);
     try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      jarvisStreamRef.current = stream;
+      const mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"]
+        .find((m) => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(m));
+      const recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      jarvisChunksRef.current = [];
+      recorder.ondataavailable = (ev) => { if (ev.data.size > 0) jarvisChunksRef.current.push(ev.data); };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        jarvisStreamRef.current = null;
+        setJarvisGravando(false);
+        const tipoMime = (recorder.mimeType || mime || "audio/webm").split(";")[0];
+        const blob = new Blob(jarvisChunksRef.current, { type: tipoMime });
+        const ext = tipoMime === "audio/mp4" ? "m4a" : tipoMime === "audio/ogg" ? "ogg" : "webm";
+        const file = new File([blob], `audio-jarvis.${ext}`, { type: tipoMime });
+        try {
+          validarJarvisAnexo(file);
+          limparJarvisAnexo();
+          setJarvisAnexo({ file, tipo: "audio", preview: URL.createObjectURL(file) });
+        } catch (err) {
+          setJarvisError(err instanceof Error ? err.message : "Áudio inválido.");
+        }
+      };
+      jarvisRecorderRef.current = recorder;
+      recorder.start();
+      setJarvisGravando(true);
+    } catch {
+      setJarvisError("Não consegui usar o microfone. Confere a permissão do navegador.");
+    }
+  }
+
+  async function sendJarvis(e: FormEvent) {
+    e.preventDefault();
+    if (!session || jarvisBusy || jarvisGravando) return;
+    if (!jarvisTexto.trim() && !jarvisAnexo) {
+      setJarvisError("Escreve o pedido ou anexa imagem/áudio antes de enviar.");
+      return;
+    }
+    setJarvisError("");
+    setJarvisNotice("");
+    setJarvisBusy(true);
+    let anexoPath: string | null = null;
+    try {
+      const texto = jarvisTexto.trim()
+        || (jarvisAnexo?.tipo === "audio" ? "[Áudio anexado]" : "[Imagem anexada]");
+      const payload: Record<string, unknown> = {
+        ...jarvisPayload(texto, { aba: "jarvis" }),
+        prioridade: jarvisPrioridade,
+      };
+      if (jarvisAnexo) {
+        anexoPath = jarvisAnexoPath(jarvisAnexo.file.type, crypto.randomUUID());
+        const up = await authFetch(`/storage/v1/object/${JARVIS_ANEXO_BUCKET}/${anexoPath}`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+            "Content-Type": jarvisAnexo.file.type,
+            "x-upsert": "false",
+          },
+          body: jarvisAnexo.file,
+        });
+        if (!up.ok) throw new Error(`upload HTTP ${up.status}`);
+        payload.anexo_path = anexoPath;
+        payload.anexo_tipo = jarvisAnexo.tipo;
+        payload.anexo_nome = jarvisAnexo.file.name.slice(0, 200);
+        payload.anexo_mime = jarvisAnexo.file.type.split(";")[0];
+        payload.anexo_tamanho = jarvisAnexo.file.size;
+      }
       const res = await authFetch("/rest/v1/vantta_jarvis_mensagens", {
         method: "POST",
         headers: { Authorization: `Bearer ${session.access_token}`, Prefer: "return=representation" },
@@ -547,11 +682,20 @@ function Page() {
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setJarvisTexto("");
+      limparJarvisAnexo();
       setJarvisPrioridade("normal");
       setJarvisNotice("Pedido na fila. O Jarvis pega na próxima rodada e responde aqui.");
       await loadJarvis(session.access_token);
     } catch {
-      setJarvisError("Não consegui enviar. Confere se a tabela do Jarvis já foi criada.");
+      // Não deixa arquivo órfão no bucket se a mensagem não entrou.
+      if (anexoPath) {
+        void authFetch(`/storage/v1/object/${JARVIS_ANEXO_BUCKET}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${session.access_token}` },
+          body: JSON.stringify({ prefixes: [anexoPath] }),
+        }).catch(() => undefined);
+      }
+      setJarvisError("Não consegui enviar. Confere se o SQL de anexos do Jarvis já foi rodado.");
     } finally {
       setJarvisBusy(false);
     }
@@ -2093,10 +2237,22 @@ function Page() {
                     </span>
                   </div>
                   <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed">{m.mensagem}</p>
+                  {m.anexo_path && m.anexo_tipo === "imagem" && jarvisAnexoUrls[m.anexo_path] && (
+                    <img src={jarvisAnexoUrls[m.anexo_path]} alt={m.anexo_nome || "Imagem anexada"} loading="lazy" className="mt-3 max-h-80 w-full rounded-2xl object-contain ring-1 ring-[var(--adm-borda)]" />
+                  )}
+                  {m.anexo_path && m.anexo_tipo === "audio" && jarvisAnexoUrls[m.anexo_path] && (
+                    <audio controls preload="metadata" src={jarvisAnexoUrls[m.anexo_path]} className="mt-3 w-full" />
+                  )}
                   {m.resposta && (
                     <div className="mt-4 rounded-2xl bg-[var(--adm-suave-verde)] p-4">
                       <p className="text-xs font-black uppercase tracking-wide text-[var(--adm-lima-texto)]">Jarvis</p>
                       <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--adm-texto)]">{m.resposta}</p>
+                      {m.resposta_anexo_path && m.resposta_anexo_tipo === "imagem" && jarvisAnexoUrls[m.resposta_anexo_path] && (
+                        <img src={jarvisAnexoUrls[m.resposta_anexo_path]} alt={m.resposta_anexo_nome || "Imagem do Jarvis"} loading="lazy" className="mt-3 max-h-80 w-full rounded-2xl object-contain ring-1 ring-[var(--adm-borda)]" />
+                      )}
+                      {m.resposta_anexo_path && m.resposta_anexo_tipo === "audio" && jarvisAnexoUrls[m.resposta_anexo_path] && (
+                        <audio controls preload="metadata" src={jarvisAnexoUrls[m.resposta_anexo_path]} className="mt-3 w-full" />
+                      )}
                     </div>
                   )}
                 </article>
@@ -2114,7 +2270,33 @@ function Page() {
                 placeholder="O que você quer que eu faça?"
                 className={`${inputClass} mt-2 resize-none`}
               />
-              <div className="mt-3 flex items-center justify-between gap-3">
+              {jarvisAnexo && (
+                <div className="mt-3 flex items-center gap-3 rounded-2xl bg-[var(--adm-suave)] p-3 ring-1 ring-[var(--adm-borda)]">
+                  {jarvisAnexo.tipo === "imagem" ? (
+                    <img src={jarvisAnexo.preview} alt="Prévia da imagem anexada" className="h-16 w-16 shrink-0 rounded-xl object-cover ring-1 ring-[var(--adm-borda)]" />
+                  ) : (
+                    <audio controls preload="metadata" src={jarvisAnexo.preview} className="min-w-0 flex-1" />
+                  )}
+                  <p className="min-w-0 flex-1 truncate text-xs font-bold text-[var(--adm-texto-2)]">{jarvisAnexo.file.name}</p>
+                  <button type="button" onClick={limparJarvisAnexo} aria-label="Remover anexo" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[var(--adm-borda)] bg-[var(--adm-card)] text-[var(--adm-texto)]">
+                    <X size={16} />
+                  </button>
+                </div>
+              )}
+              <input
+                ref={jarvisFileRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif"
+                className="hidden"
+                onChange={(e) => escolherJarvisImagem(e.target.files?.[0])}
+              />
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button type="button" onClick={() => jarvisFileRef.current?.click()} disabled={jarvisBusy || jarvisGravando} className={`flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold disabled:opacity-50 ${chipIdle}`}>
+                  <ImagePlus size={16} /> Imagem
+                </button>
+                <button type="button" onClick={() => void alternarGravacaoJarvis()} disabled={jarvisBusy} aria-pressed={jarvisGravando} className={`flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold disabled:opacity-50 ${jarvisGravando ? "bg-[var(--adm-erro-fundo)] text-[var(--adm-erro-texto)] ring-1 ring-[var(--adm-erro-borda)]" : chipIdle}`}>
+                  {jarvisGravando ? <Square size={16} /> : <Mic size={16} />} {jarvisGravando ? "Parar" : "Áudio"}
+                </button>
                 <button
                   type="button"
                   onClick={() => setJarvisPrioridade((v) => (v === "alta" ? "normal" : "alta"))}
@@ -2122,7 +2304,7 @@ function Page() {
                 >
                   Prioridade alta
                 </button>
-                <button type="submit" disabled={jarvisBusy || !jarvisTexto.trim()} className={`flex min-h-11 items-center gap-2 rounded-2xl px-5 text-sm font-black ${primaryBtn}`}>
+                <button type="submit" disabled={jarvisBusy || jarvisGravando || (!jarvisTexto.trim() && !jarvisAnexo)} className={`ml-auto flex min-h-11 items-center gap-2 rounded-2xl px-5 text-sm font-black ${primaryBtn}`}>
                   <Send size={16} /> {jarvisBusy ? "Enviando…" : "Enviar"}
                 </button>
               </div>
