@@ -206,9 +206,12 @@ async function patchCadastro(
   };
 }
 
-async function notifyAdmPayment(eventId: string, recordId: string) {
+async function notifyAdmPayment(eventId: string, recordId: string): Promise<boolean> {
   const secret = Deno.env.get("VANTTA_PUSH_INTERNAL_SECRET");
-  if (!secret) return; // Push é opcional; nunca bloqueia a confirmação do pagamento.
+  if (!secret) {
+    console.warn(JSON.stringify({ type: "adm_push_secret_missing" }));
+    return false;
+  }
   try {
     const response = await fetch(`${SUPABASE_URL}/functions/v1/vantta-adm-push`, {
       method: "POST",
@@ -219,11 +222,11 @@ async function notifyAdmPayment(eventId: string, recordId: string) {
       body: JSON.stringify({ source: "cakto", type: "payment", eventId, recordId }),
       signal: AbortSignal.timeout(5000),
     });
-    if (!response.ok) {
-      console.warn(JSON.stringify({ type: "adm_push_dispatch_failed", status: response.status }));
-    }
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return true;
   } catch {
     console.warn(JSON.stringify({ type: "adm_push_dispatch_unavailable" }));
+    return false;
   }
 }
 
@@ -279,7 +282,11 @@ Deno.serve(async (request: Request) => {
         // Também tenta novamente em reenvios: o dispatcher tem chave idempotente
         // e pode recuperar uma tentativa anterior que falhou.
         const notificationId = refId !== "sem-ref" ? refId : `${row.id}:${paidTimestamp(item.paidAt)}`;
-        await notifyAdmPayment(notificationId, row.id);
+        if (!await notifyAdmPayment(notificationId, row.id)) {
+          // O pagamento já foi gravado. Retorna erro para o provedor poder reenviar
+          // e recuperar a notificação sem repetir a atualização do cadastro.
+          throw new Error("adm_push_dispatch_failed");
+        }
         paidAtColumnMissing ||= result.paidAtColumnMissing;
         markerUnavailable ||= result.markerUnavailable;
       }
