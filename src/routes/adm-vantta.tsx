@@ -835,7 +835,7 @@ function Page() {
   // PWA: service worker só do painel + botão Instalar quando o navegador oferece.
   useEffect(() => {
     if ("serviceWorker" in navigator) {
-      void navigator.serviceWorker.register("/sw.js?v=4", { scope: "/" }).catch(() => undefined);
+      void navigator.serviceWorker.register("/sw.js?v=5", { scope: "/" }).catch(() => undefined);
     }
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches ||
