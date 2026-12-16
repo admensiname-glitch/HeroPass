@@ -8,6 +8,7 @@ export const INSTAGRAM_URL = "https://instagram.com/vantta_clube";
 /** Supabase project that stores Vantta Clube signups (publishable key is public by design; RLS allows anon INSERT only). */
 export const SUPABASE_URL = "https://wiulegwshqyqssnkmlbf.supabase.co";
 export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ASLxUAKFIAdC3E65Noy1vA_7pWMhKmQ";
+export const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY ?? "";
 
 export const whatsappUrl = (msg: string) => `${WHATSAPP_URL}?text=${encodeURIComponent(msg)}`;
 export const contactHref = WHATSAPP_URL;
