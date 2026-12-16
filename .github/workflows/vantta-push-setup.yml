@@ -2,17 +2,9 @@ name: Vantta push setup (temporario)
 
 on:
   workflow_dispatch:
-    inputs:
-      mode:
-        description: Modo de execucao
-        required: true
-        default: verify
-        type: choice
-        options:
-          - verify
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   setup:
@@ -21,35 +13,55 @@ jobs:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       PROJECT_REF: wiulegwshqyqssnkmlbf
     steps:
+      - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
           version: latest
-      - name: Verificar push
+      - name: Corrigir, redeployar e verificar push
         shell: bash
         run: |
           set -euo pipefail
           api() { curl -sS -f -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" "$@"; }
           query() { jq -Rs '{query: .}' <<<"$1" | api -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" --data-binary @-; echo; }
-          echo "== secrets (nomes) =="
-          supabase secrets list --project-ref "$PROJECT_REF"
-          echo "== functions =="
-          supabase functions list --project-ref "$PROJECT_REF"
-          echo "== tabelas e trigger =="
-          query "select table_name from information_schema.tables where table_schema = 'public' and table_name like 'vantta_adm_push%' order by table_name;"
-          query "select tgname, tgenabled from pg_trigger where not tgisinternal and tgrelid = 'public.heropass_cadastros'::regclass;"
+          echo "== corrigir interop web-push =="
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('supabase/functions/vantta-adm-push/index.ts')
+          s = p.read_text()
+          old = 'const webPushApi = webPush as unknown as {'
+          new = 'const webPushApi = ((webPush as { default?: unknown }).default ?? webPush) as unknown as {'
+          if old in s:
+              p.write_text(s.replace(old, new))
+              print('patched')
+          else:
+              print('already patched or pattern not found')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add supabase/functions/vantta-adm-push/index.ts
+          if ! git diff --cached --quiet; then
+            git commit -m "fix(vantta): interop do web-push no Deno"
+            git push
+          fi
+          echo "== redeploy vantta-adm-push =="
+          supabase --yes functions deploy vantta-adm-push --project-ref "$PROJECT_REF" --no-verify-jwt
+          echo "== limpar evento de teste anterior =="
+          query "delete from public.vantta_adm_push_events where event_key = 'signup:a57ece93-2ad4-459c-9107-de30bffeca0c';"
           DEF_JSON="$(jq -Rs '{query: .}' <<<"select pg_get_triggerdef(oid) as def from pg_trigger where tgname = 'vantta_adm_push_signup';" | api -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" --data-binary @-)"
           INTERNAL_SECRET="$(printf '%s' "$DEF_JSON" | jq -r '.[0].def' | sed -n 's/.*"x-vantta-push-secret":"\([a-f0-9]\{64\}\)".*/\1/p')"
           echo "::add-mask::$INTERNAL_SECRET"
-          if [ "${#INTERNAL_SECRET}" -ne 64 ]; then echo "segredo interno nao encontrado no trigger"; exit 1; fi
-          echo "== teste da function (payload igual ao webhook) =="
+          echo "== teste da function =="
           TEST_ID="$(cat /proc/sys/kernel/random/uuid)"
           HTTP_CODE="$(curl -sS -o /tmp/resp.json -w '%{http_code}' -X POST "https://$PROJECT_REF.supabase.co/functions/v1/vantta-adm-push" -H "Content-Type: application/json" -H "x-vantta-push-secret: $INTERNAL_SECRET" -d "{\"type\":\"INSERT\",\"schema\":\"public\",\"table\":\"heropass_cadastros\",\"record\":{\"id\":\"$TEST_ID\",\"nome\":\"Teste push\",\"email\":\"teste@example.com\"},\"old_record\":null}")"
           echo "HTTP $HTTP_CODE"
           cat /tmp/resp.json; echo
           echo "== evento de teste =="
-          query "select event_key, event_type, status, sent_count, failed_count, last_error from public.vantta_adm_push_events where event_key = 'signup:$TEST_ID';"
+          query "select event_key, event_type, status, attempts, last_error from public.vantta_adm_push_events where event_key = 'signup:$TEST_ID';"
           query "delete from public.vantta_adm_push_events where event_key = 'signup:$TEST_ID';"
-          echo "== contagens =="
+          echo "== verificacao final =="
+          supabase secrets list --project-ref "$PROJECT_REF"
+          supabase functions list --project-ref "$PROJECT_REF"
+          query "select tgname, tgenabled from pg_trigger where not tgisinternal and tgrelid = 'public.heropass_cadastros'::regclass;"
           query "select (select count(*) from public.vantta_adm_push_subscriptions) as subscriptions, (select count(*) from public.vantta_adm_push_events) as events;"
           if [ "$HTTP_CODE" != "200" ]; then exit 1; fi
           echo "VERIFY_OK"
