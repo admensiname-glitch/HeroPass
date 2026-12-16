@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { whatsappUrl } from "../lib/site-config";
 import { MessageCircle } from "lucide-react";
+import { trackFunnelEvent } from "../lib/funnel-analytics";
 
 function NotFoundComponent() {
   return (
@@ -135,6 +136,129 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  useEffect(() => {
+    trackFunnelEvent({ event_name: "page_view", route: pathname });
+  }, [pathname]);
+
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const anchor = event.target.closest("a");
+      if (!anchor) return;
+      const href = anchor.getAttribute("href") ?? "";
+      let cta: Parameters<typeof trackFunnelEvent>[0]["cta"];
+      let event_name: Parameters<typeof trackFunnelEvent>[0]["event_name"];
+      if (href.startsWith("/contratar")) {
+        event_name = "plan_cta_clicked";
+        cta = href.includes("plano=TotalPass") ? "totalpass_card" : "plan_card";
+        const url = new URL(href, window.location.origin);
+        trackFunnelEvent({ event_name, cta, plan: url.searchParams.get("plano") ?? undefined });
+        return;
+      }
+      if (href === "#planos") {
+        event_name = "plans_cta_clicked";
+        cta = anchor.closest(".vt-nav") ? "nav_plans" : anchor.closest(".vt-final-actions") ? "footer_plans" : anchor.closest(".vt-wellhub-info") ? "wellhub_plans" : "hero_plans";
+      } else if (href === "#beneficios") {
+        event_name = "benefits_cta_clicked";
+        cta = "hero_benefits";
+      } else if (href.includes("wa.me")) {
+        event_name = "contact_cta_clicked";
+        cta = anchor.classList.contains("vt-whatsapp-float") ? "floating_whatsapp" : anchor.closest(".vt-nav") ? "nav_contact" : anchor.closest(".vt-footer-links") ? "footer_contact" : "faq_contact";
+      } else {
+        return;
+      }
+      trackFunnelEvent({ event_name, cta, route: window.location.pathname });
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
+  useEffect(() => {
+    if (!("serviceWorker" in navigator)) return;
+    let registration: ServiceWorkerRegistration | null = null;
+    let disposed = false;
+    let hadController = Boolean(navigator.serviceWorker.controller);
+    const safeToActivate = () =>
+      !["/contratar", "/adm-vantta"].includes(window.location.pathname);
+
+    const activateWhenSafe = () => {
+      if (!registration?.waiting) return;
+      if (!safeToActivate()) {
+        return;
+      }
+      registration.waiting.postMessage({ type: "SKIP_WAITING" });
+    };
+
+    const onControllerChange = () => {
+      if (!hadController) {
+        hadController = true;
+        return;
+      }
+      if (!safeToActivate()) {
+        return;
+      }
+      const controller = navigator.serviceWorker.controller;
+      if (!controller) return;
+      const channel = new MessageChannel();
+      channel.port1.onmessage = (message) => {
+        const version = typeof message.data?.version === "string"
+          ? message.data.version
+          : controller.scriptURL;
+        const key = `vantta-sw-reloaded-${version}`;
+        try {
+          if (sessionStorage.getItem(key) !== "1") {
+            sessionStorage.setItem(key, "1");
+            window.location.reload();
+          }
+        } catch {
+          // If storage is unavailable, do not risk a reload loop.
+        }
+      };
+      controller.postMessage({ type: "GET_VERSION" }, [channel.port2]);
+    };
+
+    const checkForUpdate = () => {
+      if (document.visibilityState === "hidden" || !registration) return;
+      void registration.update().then(activateWhenSafe).catch(() => undefined);
+    };
+
+    navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+    void navigator.serviceWorker.register("/sw.js?v=2", { scope: "/" })
+      .then((reg) => {
+        if (disposed) return;
+        registration = reg;
+        void reg.update().then(activateWhenSafe).catch(() => undefined);
+        reg.addEventListener("updatefound", () => {
+          const installing = reg.installing;
+          installing?.addEventListener("statechange", () => {
+            if (installing.state === "installed" && navigator.serviceWorker.controller) {
+              activateWhenSafe();
+            }
+          });
+        });
+      })
+      .catch(() => undefined);
+
+    window.addEventListener("focus", checkForUpdate);
+    window.addEventListener("pageshow", checkForUpdate);
+    document.addEventListener("visibilitychange", checkForUpdate);
+    return () => {
+      disposed = true;
+      navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
+      window.removeEventListener("focus", checkForUpdate);
+      window.removeEventListener("pageshow", checkForUpdate);
+      document.removeEventListener("visibilitychange", checkForUpdate);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!["/contratar", "/adm-vantta"].includes(pathname)) {
+      void navigator.serviceWorker?.getRegistration("/").then((reg) => {
+        if (reg?.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+      }).catch(() => undefined);
+    }
+  }, [pathname]);
 
   return (
     <QueryClientProvider client={queryClient}>

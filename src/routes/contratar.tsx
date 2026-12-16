@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, WHATSAPP_URL } from "@/lib/site-config";
 import { resolveCheckout, type ResolvedCheckout } from "@/lib/gateways";
+import { trackFunnelEvent } from "@/lib/funnel-analytics";
 
 export const Route = createFileRoute("/contratar")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -73,6 +74,18 @@ function CheckoutPage() {
   const [resolvedCheckout, setResolvedCheckout] = useState<ResolvedCheckout | null>(null);
 
   useEffect(() => {
+    trackFunnelEvent({ event_name: "checkout_started", route: "/contratar" });
+  }, []);
+
+  useEffect(() => {
+    trackFunnelEvent({ event_name: "plan_selected", route: "/contratar", plan: selectedPlan.name });
+  }, [selectedPlan.name]);
+
+  useEffect(() => {
+    trackFunnelEvent({ event_name: "payment_method_selected", route: "/contratar", plan: selectedPlan.name });
+  }, [selectedPayment, selectedPlan.name]);
+
+  useEffect(() => {
     const valid = plano === "TotalPass" || plans.some((i) => i.name === plano);
     const current = selectedPlatform === "TotalPass" ? "TotalPass" : wellhubPlan.name;
     if (!valid || plano !== current) {
@@ -123,7 +136,18 @@ function CheckoutPage() {
                 <div className="pay-total"><span>Total no Pix</span><strong>{brl(selectedPlan.value)}</strong></div>
               </div>
               <p className="pay-note">Mensalidade do app é separada e paga no aplicativo. Após a confirmação do Pix, nossa equipe libera seu acesso e te chama no WhatsApp.</p>
-              <a className="checkout-submit pay-button" href={resolvedCheckout?.url ?? "#"}>Pagar {brl(selectedPlan.value)} no Pix <ArrowRight size={18} /></a>
+              <a
+                className="checkout-submit pay-button"
+                href={resolvedCheckout?.url ?? "#"}
+                onClick={() => trackFunnelEvent({
+                  event_name: "pix_checkout_opened",
+                  route: "/contratar",
+                  plan: selectedPlan.name,
+                  gateway: resolvedCheckout?.gatewayNome,
+                })}
+              >
+                Pagar {brl(selectedPlan.value)} no Pix <ArrowRight size={18} />
+              </a>
               <p className="checkout-secure"><ShieldCheck size={16} /> Pagamento processado com segurança. Precisa de ajuda? <a href={WHATSAPP_URL} target="_blank" rel="noreferrer">Chamar no WhatsApp</a></p>
               <button type="button" className="pay-back" onClick={()=>setShowCheckout(false)}>Voltar e revisar dados</button>
             </div>
@@ -226,6 +250,12 @@ function CheckoutPage() {
 
               await withTimeout(saveSignup, 8000);
 
+              trackFunnelEvent({
+                event_name: "checkout_ready",
+                route: "/contratar",
+                plan: selectedPlan.name,
+                gateway: checkout.gatewayNome,
+              });
               setSubmitting(false);
               setShowCheckout(true);
               window.scrollTo({ top: 0, behavior: "smooth" });
