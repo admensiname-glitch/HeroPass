@@ -64,8 +64,14 @@ export function contatoWritePayload(
   const telefone = normalizePhoneDigits(input.telefone);
   const base = { nome: input.nome, telefone, updated_at: new Date().toISOString() };
   if (schema === "etiqueta") {
-    // Tabela importada: sem origem/observacao até o SQL de correção rodar.
-    return { ...base, etiqueta: input.status, ddd: dddFromPhone(telefone) };
+    // `ddd` é coluna GERADA no banco: escrever nela falha (428C9).
+    // origem/observacao já existem após o SQL de correção.
+    return {
+      ...base,
+      etiqueta: input.status,
+      origem: input.origem,
+      observacao: input.observacao.trim() || null,
+    };
   }
   return {
     ...base,

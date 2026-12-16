@@ -434,6 +434,7 @@ function Page() {
     // Schema antigo do painel: status/origem/observacao. Tenta os dois:
     // pedir coluna inexistente (42703) NÃO significa tabela ausente.
     const selects: Array<{ schema: ContatoSchema; cols: string }> = [
+      { schema: "etiqueta", cols: "id,nome,telefone,etiqueta,ddd,origem,observacao,created_at,updated_at" },
       { schema: "etiqueta", cols: "id,nome,telefone,etiqueta,ddd,created_at,updated_at" },
       { schema: "status", cols: "id,nome,telefone,status,origem,observacao,created_at,updated_at" },
     ];
