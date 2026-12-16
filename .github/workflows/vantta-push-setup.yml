@@ -1,0 +1,83 @@
+name: Vantta push setup (temporario)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Modo de execucao
+        required: true
+        default: inspect
+        type: choice
+        options:
+          - inspect
+          - setup
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: wiulegwshqyqssnkmlbf
+      MODE: ${{ inputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Executar setup do push
+        shell: bash
+        run: |
+          set -euo pipefail
+          api() { curl -sS -f -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" "$@"; }
+          query() { jq -Rs '{query: .}' <<<"$1" | api -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" --data-binary @-; echo; }
+          echo "== habilitar database webhooks =="
+          api -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/webhooks/enable" --data '{}' || true
+          echo
+          if [ "$MODE" = "inspect" ]; then
+            echo "== secrets existentes (nomes) =="
+            supabase secrets list --project-ref "$PROJECT_REF" || true
+            echo "== colunas supabase_functions.hooks =="
+            query "select column_name, data_type, is_nullable, column_default from information_schema.columns where table_schema = 'supabase_functions' and table_name = 'hooks' order by ordinal_position;"
+            echo "== funcao http_request =="
+            query "select pg_get_functiondef(oid) as def from pg_proc where pronamespace = 'supabase_functions'::regnamespace and proname = 'http_request';"
+            echo "== triggers em heropass_cadastros =="
+            query "select tgname, pg_get_triggerdef(oid) as def from pg_trigger where not tgisinternal and tgrelid = 'public.heropass_cadastros'::regclass;"
+            echo "== tabelas de push =="
+            query "select table_name from information_schema.tables where table_schema = 'public' and table_name like 'vantta_adm_push%';"
+            exit 0
+          fi
+          if supabase secrets list --project-ref "$PROJECT_REF" | grep -q "VAPID_PUBLIC_KEY"; then
+            echo "VAPID_PUBLIC_KEY ja existe; abortando para nao rotacionar as chaves."
+            exit 1
+          fi
+          echo "== aplicar SQL =="
+          jq -Rs '{query: .}' supabase/vantta-adm-push.sql | api -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" --data-binary @-
+          echo
+          echo "== gerar VAPID =="
+          read -r VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY <<<"$(node -e "const c=require('crypto');const {publicKey,privateKey}=c.generateKeyPairSync('ec',{namedCurve:'prime256v1'});const pub=publicKey.export({format:'jwk'});const priv=privateKey.export({format:'jwk'});const raw=Buffer.concat([Buffer.from([4]),Buffer.from(pub.x,'base64url'),Buffer.from(pub.y,'base64url')]);console.log(raw.toString('base64url')+' '+priv.d);")"
+          echo "::add-mask::$VAPID_PRIVATE_KEY"
+          INTERNAL_SECRET="$(openssl rand -hex 32)"
+          echo "::add-mask::$INTERNAL_SECRET"
+          echo "VAPID_PUBLIC_KEY=$VAPID_PUBLIC_KEY"
+          echo "== gravar secrets =="
+          supabase secrets set --project-ref "$PROJECT_REF" "VAPID_PUBLIC_KEY=$VAPID_PUBLIC_KEY" "VAPID_PRIVATE_KEY=$VAPID_PRIVATE_KEY" "VAPID_SUBJECT=mailto:adm.ensiname@gmail.com" "VANTTA_PUSH_INTERNAL_SECRET=$INTERNAL_SECRET"
+          echo "== deploy functions =="
+          supabase functions deploy vantta-adm-push --project-ref "$PROJECT_REF" --no-verify-jwt
+          supabase functions deploy cakto-webhook --project-ref "$PROJECT_REF" --no-verify-jwt
+          echo "== criar database webhook =="
+          WEBHOOK_SQL="drop trigger if exists vantta_adm_push_signup on public.heropass_cadastros; create trigger vantta_adm_push_signup after insert on public.heropass_cadastros for each row execute function supabase_functions.http_request('https://$PROJECT_REF.supabase.co/functions/v1/vantta-adm-push', 'POST', '{\"Content-Type\":\"application/json\",\"x-vantta-push-secret\":\"$INTERNAL_SECRET\"}', '{}', '5000'); insert into supabase_functions.hooks (hook_table_id, hook_name) values ((select oid from pg_class where relname = 'heropass_cadastros' and relnamespace = 'public'::regnamespace), 'vantta_adm_push_signup') on conflict do nothing;"
+          query "$WEBHOOK_SQL"
+          echo "== teste da function (cadastro ficticio) =="
+          TEST_ID="$(cat /proc/sys/kernel/random/uuid)"
+          curl -sS -f -X POST "https://$PROJECT_REF.supabase.co/functions/v1/vantta-adm-push" -H "Content-Type: application/json" -H "x-vantta-push-secret: $INTERNAL_SECRET" -d "{\"type\":\"INSERT\",\"table\":\"heropass_cadastros\",\"record\":{\"id\":\"$TEST_ID\",\"nome\":\"Teste push\",\"email\":\"teste@example.com\"}}"
+          echo
+          query "delete from public.vantta_adm_push_events where event_key = 'signup:$TEST_ID';"
+          echo "== verificacao =="
+          supabase secrets list --project-ref "$PROJECT_REF"
+          supabase functions list --project-ref "$PROJECT_REF"
+          query "select table_name from information_schema.tables where table_schema = 'public' and table_name like 'vantta_adm_push%' order by table_name;"
+          query "select tgname from pg_trigger where not tgisinternal and tgrelid = 'public.heropass_cadastros'::regclass;"
+          echo "PUBLIC_KEY_FOR_LOVABLE=$VAPID_PUBLIC_KEY"
