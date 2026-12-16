@@ -1659,7 +1659,7 @@ function Page() {
         )}
 
         {tab === "contatos" && (
-          <section aria-label="Contatos">
+          <section aria-label="Contatos" className="w-full min-w-0 max-w-full">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-2xl font-black">Contatos</h2>
@@ -1824,16 +1824,16 @@ function Page() {
                 const region = regionFromPhone(c.telefone);
                 const wa = `https://wa.me/${normalizePhoneDigits(c.telefone)}`;
                 return (
-                  <article key={c.id} className={`${cardClass} p-4 sm:p-5`}>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <h3 className="truncate font-bold">{c.nome || "Sem nome"}</h3>
-                        <p className="mt-1 text-sm tabular-nums text-[var(--adm-texto-2)]">
+                  <article key={c.id} className={`${cardClass} box-border w-full min-w-0 max-w-full p-4 sm:p-5`}>
+                    <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="break-words font-bold sm:truncate">{c.nome || "Sem nome"}</h3>
+                        <p className="mt-1 break-words text-sm tabular-nums text-[var(--adm-texto-2)] [overflow-wrap:anywhere]">
                           {formatPhone(c.telefone)}
                         </p>
                       </div>
                       <span
-                        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-black ring-1 ${CONTATO_STATUS_STYLE[status] ?? CONTATO_STATUS_STYLE.sem_classificacao}`}
+                        className={`max-w-full rounded-full px-2.5 py-1 text-xs font-black ring-1 [overflow-wrap:anywhere] ${CONTATO_STATUS_STYLE[status] ?? CONTATO_STATUS_STYLE.sem_classificacao}`}
                       >
                         {CONTATO_STATUS_LABEL[status] ?? status}
                       </span>
@@ -1848,9 +1848,9 @@ function Page() {
                       )}
                     </div>
                     {c.observacao && (
-                      <p className="mt-3 text-sm leading-relaxed text-[var(--adm-texto-2)]">{c.observacao}</p>
+                      <p className="mt-3 min-w-0 break-words text-sm leading-relaxed text-[var(--adm-texto-2)] [overflow-wrap:anywhere]">{c.observacao}</p>
                     )}
-                    <div className="mt-4 grid grid-cols-[1fr_auto_auto_auto] items-center gap-2">
+                    <div className="mt-4 flex min-w-0 max-w-full flex-wrap items-center gap-2">
                       <label className="sr-only" htmlFor={`contato-status-${c.id}`}>
                         Status do contato
                       </label>
@@ -1861,7 +1861,7 @@ function Page() {
                         onChange={(e) =>
                           void changeContatoStatus(c, e.target.value as ContatoStatus)
                         }
-                        className="min-h-11 w-full rounded-2xl border border-[var(--adm-borda)] bg-[var(--adm-card)] px-3 text-sm font-bold text-[var(--adm-texto)] outline-none focus:border-[#0AA676]"
+                        className="min-h-11 w-full min-w-0 max-w-full flex-[1_1_100%] rounded-2xl border border-[var(--adm-borda)] bg-[var(--adm-card)] px-3 text-sm font-bold text-[var(--adm-texto)] outline-none focus:border-[#0AA676] sm:flex-[1_1_0%]"
                       >
                         {CONTATO_STATUSES.map((s) => (
                           <option key={s} value={s}>
