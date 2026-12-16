@@ -426,13 +426,21 @@ function Page() {
       );
       if (!res.ok) {
         // Antes do SQL v2 a tabela não existe: painel funciona e checkout usa fallback Cakto.
-        if (res.status === 404) setGatewaySetupNeeded(true);
-        return;
+        if (res.status === 404) {
+          setGatewaySetupNeeded(true);
+          return true;
+        }
+        setGatewayError("Não foi possível atualizar as gateways agora.");
+        return false;
       }
       setGateways((await res.json()) as Gateway[]);
       setGatewaySetupNeeded(false);
+      setGatewayError("");
+      return true;
     } catch {
       // Mantém os dados anteriores se a atualização falhar por rede.
+      setGatewayError("Não foi possível atualizar as gateways agora.");
+      return false;
     }
   }, []);
 
@@ -465,12 +473,15 @@ function Page() {
           setContatos(all);
           setContatosSchema(schema);
           setContatosSetupNeeded(false);
-          return;
+          setContatoError("");
+          return true;
         }
       } catch { /* tenta o outro schema */ }
     }
     // Não apaga a última lista válida quando a consulta falha.
     setContatosSetupNeeded(true);
+    setContatoError("Não foi possível atualizar os contatos agora. A lista anterior foi mantida.");
+    return false;
   }, []);
 
   const loadJarvis = useCallback(async (token: string) => {
@@ -489,8 +500,12 @@ function Page() {
         );
       }
       if (!res.ok) {
-        setJarvisSetupNeeded(true);
-        return;
+        if (res.status === 404) {
+          setJarvisSetupNeeded(true);
+          return true;
+        }
+        setJarvisError("Não foi possível atualizar as mensagens do Jarvis agora.");
+        return false;
       }
       const mensagens = (await res.json()) as JarvisMensagem[];
       const antes = jarvisStatusRef.current;
@@ -501,8 +516,12 @@ function Page() {
       setJarvisMensagens(mensagens);
       if (concluiu) setJarvisNotice("Pedido concluído pelo Jarvis. Resposta aqui embaixo.");
       setJarvisSetupNeeded(false);
+      setJarvisError("");
+      return true;
     } catch {
       setJarvisSetupNeeded(true);
+      setJarvisError("Não foi possível atualizar as mensagens do Jarvis agora.");
+      return false;
     }
   }, []);
 
@@ -520,14 +539,16 @@ function Page() {
         if (res.status === 404 || /vantta_funnel_summary|vantta_funnel_events|schema cache|function.*not found|does not exist/i.test(details)) {
           setFunnelRows([]);
           setFunnelSetupNeeded(true);
-          return;
+          return true;
         }
         throw new Error("Não foi possível carregar os agregados.");
       }
       setFunnelRows((await res.json()) as FunnelStage[]);
       setFunnelSetupNeeded(false);
+      return true;
     } catch {
       setFunnelError("Não foi possível carregar o funil agora. Atualize o painel para tentar novamente.");
+      return false;
     } finally {
       setFunnelLoading(false);
     }
@@ -571,12 +592,16 @@ function Page() {
           offset += page.length;
         }
         setRows(all);
-        await Promise.all([
+        const results = await Promise.all([
           loadGateways(token),
           loadFunnel(token),
           loadContatos(token),
           loadJarvis(token),
         ]);
+        if (results.some((result) => result === false)) {
+          setLoadError("Alguns dados não puderam ser atualizados. Os dados anteriores foram mantidos quando disponíveis.");
+          return false;
+        }
         return true;
       } catch {
         setLoadError("Não consegui carregar os dados. Tenta atualizar.");
