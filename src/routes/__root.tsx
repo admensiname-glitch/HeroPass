@@ -276,7 +276,7 @@ function RootComponent() {
       checkControllerVersion();
     };
     navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
-    void navigator.serviceWorker.register("/sw.js?v=4", { scope: "/" })
+    void navigator.serviceWorker.register("/sw.js?v=5", { scope: "/" })
       .then(async (reg) => {
         if (disposed) return;
         registration = reg;
