@@ -206,6 +206,27 @@ async function patchCadastro(
   };
 }
 
+async function notifyAdmPayment(eventId: string, recordId: string) {
+  const secret = Deno.env.get("VANTTA_PUSH_INTERNAL_SECRET");
+  if (!secret) return; // Push é opcional; nunca bloqueia a confirmação do pagamento.
+  try {
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/vantta-adm-push`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-vantta-push-secret": secret,
+      },
+      body: JSON.stringify({ source: "cakto", type: "payment", eventId, recordId }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) {
+      console.warn(JSON.stringify({ type: "adm_push_dispatch_failed", status: response.status }));
+    }
+  } catch {
+    console.warn(JSON.stringify({ type: "adm_push_dispatch_unavailable" }));
+  }
+}
+
 Deno.serve(async (request: Request) => {
   if (request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" });
   if (!SUPABASE_URL || !SERVICE_KEY) return json(500, { ok: false, error: "server_configuration_error" });
@@ -254,6 +275,8 @@ Deno.serve(async (request: Request) => {
         if (result.updated) {
           updated++;
           itemUpdated++;
+          const notificationId = refId !== "sem-ref" ? refId : `${row.id}:${paidTimestamp(item.paidAt)}`;
+          await notifyAdmPayment(notificationId, row.id);
         }
         paidAtColumnMissing ||= result.paidAtColumnMissing;
         markerUnavailable ||= result.markerUnavailable;
