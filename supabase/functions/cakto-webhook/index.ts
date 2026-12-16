@@ -163,8 +163,8 @@ async function patchCadastro(
   }
   if (response.status !== 400) throw new Error("database_update_failed");
   const errorText = await response.text();
-  const paidAtMissing = /pago_em/i.test(errorText);
-  const notesMissing = /observacoes/i.test(errorText);
+  let paidAtMissing = /pago_em/i.test(errorText);
+  let notesMissing = /observacoes/i.test(errorText);
   const gatewayMissing = /gateway/i.test(errorText);
   if (gatewayMissing) {
     const withoutGateway = { ...payload };
@@ -179,7 +179,9 @@ async function patchCadastro(
     }
     if (retry.status !== 400) throw new Error("database_update_failed");
     const retryError = await retry.text();
-    if (/pago_em/i.test(retryError) || /observacoes/i.test(retryError)) {
+    paidAtMissing ||= /pago_em/i.test(retryError);
+    notesMissing ||= /observacoes/i.test(retryError);
+    if (paidAtMissing || notesMissing) {
       // Segue para o fallback legado de status e marcador.
     } else {
       throw new Error("database_update_failed");
