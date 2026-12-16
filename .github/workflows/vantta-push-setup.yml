@@ -37,16 +37,7 @@ jobs:
           api -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/webhooks/enable" --data '{}' || true
           echo
           if [ "$MODE" = "inspect" ]; then
-            echo "== secrets existentes (nomes) =="
             supabase secrets list --project-ref "$PROJECT_REF" || true
-            echo "== colunas supabase_functions.hooks =="
-            query "select column_name, data_type, is_nullable, column_default from information_schema.columns where table_schema = 'supabase_functions' and table_name = 'hooks' order by ordinal_position;"
-            echo "== funcao http_request =="
-            query "select pg_get_functiondef(oid) as def from pg_proc where pronamespace = 'supabase_functions'::regnamespace and proname = 'http_request';"
-            echo "== triggers em heropass_cadastros =="
-            query "select tgname, pg_get_triggerdef(oid) as def from pg_trigger where not tgisinternal and tgrelid = 'public.heropass_cadastros'::regclass;"
-            echo "== tabelas de push =="
-            query "select table_name from information_schema.tables where table_schema = 'public' and table_name like 'vantta_adm_push%';"
             exit 0
           fi
           if supabase secrets list --project-ref "$PROJECT_REF" | grep -q "VAPID_PUBLIC_KEY"; then
@@ -63,10 +54,10 @@ jobs:
           echo "::add-mask::$INTERNAL_SECRET"
           echo "VAPID_PUBLIC_KEY=$VAPID_PUBLIC_KEY"
           echo "== gravar secrets =="
-          supabase secrets set --project-ref "$PROJECT_REF" "VAPID_PUBLIC_KEY=$VAPID_PUBLIC_KEY" "VAPID_PRIVATE_KEY=$VAPID_PRIVATE_KEY" "VAPID_SUBJECT=mailto:adm.ensiname@gmail.com" "VANTTA_PUSH_INTERNAL_SECRET=$INTERNAL_SECRET"
+          supabase --yes secrets set --project-ref "$PROJECT_REF" "VAPID_PUBLIC_KEY=$VAPID_PUBLIC_KEY" "VAPID_PRIVATE_KEY=$VAPID_PRIVATE_KEY" "VAPID_SUBJECT=mailto:adm.ensiname@gmail.com" "VANTTA_PUSH_INTERNAL_SECRET=$INTERNAL_SECRET"
           echo "== deploy functions =="
-          supabase functions deploy vantta-adm-push --project-ref "$PROJECT_REF" --no-verify-jwt
-          supabase functions deploy cakto-webhook --project-ref "$PROJECT_REF" --no-verify-jwt
+          supabase --yes functions deploy vantta-adm-push --project-ref "$PROJECT_REF" --no-verify-jwt
+          supabase --yes functions deploy cakto-webhook --project-ref "$PROJECT_REF" --no-verify-jwt
           echo "== criar database webhook =="
           WEBHOOK_SQL="drop trigger if exists vantta_adm_push_signup on public.heropass_cadastros; create trigger vantta_adm_push_signup after insert on public.heropass_cadastros for each row execute function supabase_functions.http_request('https://$PROJECT_REF.supabase.co/functions/v1/vantta-adm-push', 'POST', '{\"Content-Type\":\"application/json\",\"x-vantta-push-secret\":\"$INTERNAL_SECRET\"}', '{}', '5000');"
           query "$WEBHOOK_SQL"
