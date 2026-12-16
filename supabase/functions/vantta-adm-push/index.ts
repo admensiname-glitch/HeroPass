@@ -201,7 +201,7 @@ Deno.serve(async (request: Request) => {
   let body: Record<string, unknown>;
   try {
     body = await request.json() as Record<string, unknown>;
-  } catch {
+  } catch (error) { console.error("vantta-adm-push error", error);
     return json(400, { ok: false, error: "invalid_json" });
   }
 
