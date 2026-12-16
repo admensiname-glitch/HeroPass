@@ -68,7 +68,7 @@ jobs:
           supabase functions deploy vantta-adm-push --project-ref "$PROJECT_REF" --no-verify-jwt
           supabase functions deploy cakto-webhook --project-ref "$PROJECT_REF" --no-verify-jwt
           echo "== criar database webhook =="
-          WEBHOOK_SQL="drop trigger if exists vantta_adm_push_signup on public.heropass_cadastros; create trigger vantta_adm_push_signup after insert on public.heropass_cadastros for each row execute function supabase_functions.http_request('https://$PROJECT_REF.supabase.co/functions/v1/vantta-adm-push', 'POST', '{\"Content-Type\":\"application/json\",\"x-vantta-push-secret\":\"$INTERNAL_SECRET\"}', '{}', '5000'); insert into supabase_functions.hooks (hook_table_id, hook_name) values ((select oid from pg_class where relname = 'heropass_cadastros' and relnamespace = 'public'::regnamespace), 'vantta_adm_push_signup') on conflict do nothing;"
+          WEBHOOK_SQL="drop trigger if exists vantta_adm_push_signup on public.heropass_cadastros; create trigger vantta_adm_push_signup after insert on public.heropass_cadastros for each row execute function supabase_functions.http_request('https://$PROJECT_REF.supabase.co/functions/v1/vantta-adm-push', 'POST', '{\"Content-Type\":\"application/json\",\"x-vantta-push-secret\":\"$INTERNAL_SECRET\"}', '{}', '5000');"
           query "$WEBHOOK_SQL"
           echo "== teste da function (cadastro ficticio) =="
           TEST_ID="$(cat /proc/sys/kernel/random/uuid)"
