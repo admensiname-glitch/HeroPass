@@ -287,7 +287,6 @@ Deno.serve(async (request: Request) => {
     }
 
     return json(400, { ok: false, error: "unsupported_action" });
-  } catch {
-    return json(500, { ok: false, error: "push_internal_error", detail: error instanceof Error ? error.message : String(error) });
+  } catch (error) { console.error("vantta-adm-push error", error); return json(500, { ok: false, error: "push_internal_error", detail: error instanceof Error ? error.message : String(error) });
   }
 });
