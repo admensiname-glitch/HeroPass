@@ -242,6 +242,19 @@ function formatDate(iso: string) {
   });
 }
 
+function elapsedLabel(iso: string) {
+  const hours = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 3_600_000));
+  if (hours < 24) return `há ${hours}h`;
+  const days = Math.floor(hours / 24);
+  return `há ${days} dia${days === 1 ? "" : "s"}`;
+}
+
+function addAnnualTerm(iso: string) {
+  const date = new Date(iso);
+  date.setFullYear(date.getFullYear() + 1);
+  return date;
+}
+
 const cardClass =
   "rounded-3xl border border-[var(--adm-borda)] bg-[var(--adm-card)] shadow-[0_10px_36px_var(--adm-sombra)]";
 const inputClass =
@@ -918,17 +931,28 @@ function Page() {
     if (!session) return;
     setUpdating(row.id);
     try {
-      const res = await authFetch(
-        `/rest/v1/heropass_cadastros?id=eq.${encodeURIComponent(row.id)}`,
-        {
-          method: "PATCH",
-          headers: {
-            Authorization: `Bearer ${session.access_token}`,
-            Prefer: "return=representation",
+      const needsPaidAt = (status === "pagou" || status === "ativado") && !row.pago_em;
+      const patch = async (payload: Record<string, string>) =>
+        authFetch(
+          `/rest/v1/heropass_cadastros?id=eq.${encodeURIComponent(row.id)}`,
+          {
+            method: "PATCH",
+            headers: {
+              Authorization: `Bearer ${session.access_token}`,
+              Prefer: "return=representation",
+            },
+            body: JSON.stringify(payload),
           },
-          body: JSON.stringify({ status }),
-        },
-      );
+        );
+
+      let res = await patch({
+        status,
+        ...(needsPaidAt ? { pago_em: new Date().toISOString() } : {}),
+      });
+      // Compatibilidade com bancos em que a coluna opcional ainda não foi criada.
+      if (!res.ok && needsPaidAt && res.status === 400) {
+        res = await patch({ status });
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const updated = (await res.json()) as Cadastro[];
       if (updated.length === 0) {
@@ -1216,11 +1240,41 @@ function Page() {
 
   const operationalRows = useMemo(() => {
     const base = hideTests ? rows.filter((r) => !isTestRow(r)) : rows;
-    return base
-      .filter((r) => ["novo", "conversando"].includes(r.status ?? "novo"))
+    const activation = base
+      .filter((r) => r.status === "pagou")
+      .sort((a, b) => new Date(a.pago_em ?? a.created_at).getTime() - new Date(b.pago_em ?? b.created_at).getTime())
+      .map((r) => ({ row: r, kind: "ativacao" as const, date: r.pago_em ?? r.created_at }));
+    const fresh = base
+      .filter((r) => (r.status ?? "novo") === "novo")
       .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
-      .slice(0, 5);
+      .map((r) => ({ row: r, kind: "novo" as const, date: r.created_at }));
+    const stale = base
+      .filter((r) => r.status === "conversando" && Date.now() - new Date(r.created_at).getTime() >= 24 * 60 * 60 * 1000)
+      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
+      .map((r) => ({ row: r, kind: "retorno" as const, date: r.created_at }));
+    const renewals = base
+      .filter((r) => r.status === "ativado" && !!r.pago_em)
+      .map((r) => ({ row: r, kind: "renovacao" as const, date: addAnnualTerm(r.pago_em!) }))
+      .filter((item) => item.date.getTime() <= Date.now() + 7 * 24 * 60 * 60 * 1000)
+      .sort((a, b) => a.date.getTime() - b.date.getTime());
+    return [...activation, ...fresh, ...stale, ...renewals].slice(0, 6);
   }, [rows, hideTests]);
+
+  const funnelCounts = useMemo(() => {
+    const total = counts.todos ?? 0;
+    const conversandoOuMais = (counts.conversando ?? 0) + (counts.pagou ?? 0) + (counts.ativado ?? 0);
+    const pagouOuMais = (counts.pagou ?? 0) + (counts.ativado ?? 0);
+    const ativado = counts.ativado ?? 0;
+    return {
+      total,
+      conversandoOuMais,
+      pagouOuMais,
+      ativado,
+      rateContato: total ? conversandoOuMais / total * 100 : 0,
+      ratePago: conversandoOuMais ? pagouOuMais / conversandoOuMais * 100 : 0,
+      rateAtivado: pagouOuMais ? ativado / pagouOuMais * 100 : 0,
+    };
+  }, [counts]);
 
   const visibleContatos = useMemo(() => {
     const q = contatoSearch.trim().toLowerCase();
@@ -1545,59 +1599,85 @@ function Page() {
               </button>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {([
-                { status: "novo", label: "Novos", hint: "Aguardam primeiro contato" },
-                { status: "conversando", label: "Em contato", hint: "Verificar retorno/pagamento" },
-                { status: "pagou", label: "Pagos", hint: "Aguardam ativação" },
-              ] as const).map((item) => (
-                <button
-                  key={item.status}
-                  type="button"
-                  onClick={() => { setFilter(item.status); setSearch(""); }}
-                  aria-pressed={filter === item.status}
-                  className={`min-w-0 rounded-2xl border p-3 text-left transition ${filter === item.status ? "border-[#0AA676] bg-[var(--adm-suave-verde)]" : "border-[var(--adm-borda)] bg-[var(--adm-card)]"}`}
-                >
-                  <span className="block text-[11px] font-bold uppercase tracking-wide text-[var(--adm-texto-3)]">{item.label}</span>
-                  <strong className="mt-1 block text-2xl tabular-nums">{counts[item.status] ?? 0}</strong>
-                  <span className="mt-1 block text-[11px] leading-snug text-[var(--adm-texto-3)]">{item.hint}</span>
-                </button>
-              ))}
+            <div className={`${cardClass} mt-4 p-4`}>
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <h3 className="font-bold">Funil de cadastros</h3>
+                  <p className="mt-1 text-xs text-[var(--adm-texto-3)]">Retrato dos status atuais, não volume histórico por etapa.</p>
+                </div>
+                <span className="text-xs font-semibold text-[var(--adm-texto-3)]">{funnelCounts.total} no total</span>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {([
+                  { label: "Total", value: funnelCounts.total, rate: "100%" },
+                  { label: "Conversando ou além", value: funnelCounts.conversandoOuMais, rate: `${funnelCounts.rateContato.toFixed(1)}% do total` },
+                  { label: "Pagou ou além", value: funnelCounts.pagouOuMais, rate: `${funnelCounts.ratePago.toFixed(1)}% da etapa anterior` },
+                  { label: "Ativados", value: funnelCounts.ativado, rate: `${funnelCounts.rateAtivado.toFixed(1)}% da etapa anterior` },
+                ]).map((stage) => (
+                  <div key={stage.label} className="min-w-0 rounded-2xl bg-[var(--adm-suave)] p-3">
+                    <span className="block text-[10px] font-bold uppercase leading-snug tracking-wide text-[var(--adm-texto-3)]">{stage.label}</span>
+                    <strong className="mt-1 block text-2xl tabular-nums">{stage.value}</strong>
+                    <span className="mt-1 block text-[10px] leading-snug text-[var(--adm-texto-3)]">{stage.rate}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[var(--adm-texto-3)]">
+                {STATUSES.map((status) => (
+                  <button key={status} type="button" onClick={() => { setFilter(status); setSearch(""); }} className="font-semibold hover:text-[var(--adm-verde-texto)]">
+                    {STATUS_LABEL[status]}: {counts[status] ?? 0}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className={`${cardClass} mt-3 p-4`}>
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 className="font-bold">Fila de pendências</h3>
-                  <p className="mt-1 text-xs text-[var(--adm-texto-3)]">Cadastros mais antigos em novo ou em contato.</p>
+                  <h3 className="font-bold">Ações de hoje</h3>
+                  <p className="mt-1 text-xs text-[var(--adm-texto-3)]">Ativações primeiro, depois contatos parados e renovações.</p>
                 </div>
                 <span className="shrink-0 rounded-full bg-[var(--adm-suave)] px-2.5 py-1 text-xs font-bold tabular-nums">{operationalRows.length}</span>
               </div>
               {operationalRows.length === 0 ? (
                 <p className="mt-3 rounded-xl bg-[var(--adm-suave)] p-3 text-sm text-[var(--adm-texto-2)]">
-                  Nenhuma pendência por enquanto. Os cadastros novos e em contato estão em dia.
+                  Tudo em dia por aqui. Não há ativações, contatos prioritários ou renovações próximas.
                 </p>
               ) : (
                 <div className="mt-3 divide-y divide-[var(--adm-borda)]">
-                  {operationalRows.map((item) => {
+                  {operationalRows.map(({ row: item, kind, date }) => {
                     const itemStatus = item.status ?? "novo";
                     const digits = (item.telefone ?? "").replace(/\D/g, "");
                     const phone = digits ? (digits.length <= 11 ? `55${digits}` : digits) : "";
-                    const message = `Olá, ${item.nome || "tudo bem"}! Passando para saber se ficou alguma dúvida sobre sua contratação na Vantta. Se precisar de ajuda, estou à disposição. 😊`;
+                    const message = kind === "renovacao"
+                      ? `Olá, ${item.nome || "tudo bem"}! Sua associação anual Vantta está próxima do vencimento. Podemos ajudar com a renovação? 😊`
+                      : kind === "ativacao"
+                        ? `Olá, ${item.nome || "tudo bem"}! Recebemos a confirmação do seu pagamento e estamos cuidando da ativação. 😊`
+                        : `Olá, ${item.nome || "tudo bem"}! Passando para saber se ficou alguma dúvida sobre sua contratação na Vantta. Se precisar de ajuda, estou à disposição. 😊`;
                     const whatsapp = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}` : "";
+                    const reason = kind === "ativacao"
+                      ? `Aguardando ativação · ${elapsedLabel(date)}${item.pago_em ? "" : " (data do cadastro; sem pago_em)"}`
+                      : kind === "novo"
+                        ? `Sem primeiro contato · ${elapsedLabel(date)}`
+                        : kind === "retorno"
+                          ? `Sem atualização disponível · cadastro ${elapsedLabel(date)}`
+                          : `Renovação ${date.getTime() < Date.now() ? "vencida" : "em breve"} · ${date.toLocaleDateString("pt-BR")}`;
+                    const actionLabel = kind === "ativacao" ? "Ativar" : kind === "novo" ? "Iniciar contato" : "";
                     return (
-                      <div key={item.id} className="flex min-w-0 items-center gap-2 py-3">
+                      <div key={`${kind}-${item.id}`} className="flex min-w-0 items-center gap-2 py-3">
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-bold">{item.nome || "Sem nome"}</p>
-                          <p className="mt-0.5 text-xs text-[var(--adm-texto-3)]">{STATUS_LABEL[itemStatus] ?? itemStatus} · {formatDate(item.created_at)}</p>
+                          <p className="mt-0.5 text-xs leading-snug text-[var(--adm-texto-3)]">{reason}</p>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => { setFilter(itemStatus); setSearch(item.nome || item.telefone || ""); }}
-                          className={`min-h-9 shrink-0 rounded-xl px-3 text-xs font-bold ${chipIdle}`}
-                        >
-                          Ver
-                        </button>
+                        {actionLabel && (
+                          <button
+                            type="button"
+                            disabled={updating === item.id}
+                            onClick={() => void changeStatus(item, kind === "ativacao" ? "ativado" : "conversando")}
+                            className="min-h-9 shrink-0 rounded-xl bg-[var(--adm-suave-verde)] px-3 text-xs font-bold text-[var(--adm-verde-texto)] disabled:opacity-50"
+                          >
+                            {updating === item.id ? "Salvando…" : actionLabel}
+                          </button>
+                        )}
                         {whatsapp && (
                           <a href={whatsapp} target="_blank" rel="noreferrer" aria-label={`Chamar ${item.nome || "cliente"} no WhatsApp`} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#0AA676] text-white">
                             <MessageCircle size={16} />
@@ -1608,24 +1688,9 @@ function Page() {
                   })}
                 </div>
               )}
-            </div>
-
-            <div className="mt-3 rounded-2xl border border-[var(--adm-aviso-borda)] bg-[var(--adm-aviso-fundo)] p-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-[var(--adm-aviso-texto)]">Possíveis pagamentos pendentes</p>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--adm-aviso-texto)]">
-                    A base não possui status separado de aguardando pagamento. Esta visão usa “Conversando” como fila de retorno; não confirma checkout ou Pix gerado.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => { setFilter("conversando"); setSearch(""); }}
-                  className="min-h-10 shrink-0 rounded-xl border border-[var(--adm-aviso-borda)] bg-[var(--adm-card)] px-3 text-xs font-bold text-[var(--adm-aviso-texto)]"
-                >
-                  Ver {counts.conversando ?? 0}
-                </button>
-              </div>
+              <p className="mt-3 text-[11px] leading-relaxed text-[var(--adm-texto-3)]">
+                Renovação calculada como associação anual a partir de pago_em. Sem essa data, o painel não inventa vencimento.
+              </p>
             </div>
 
             <div className="relative mt-4">
