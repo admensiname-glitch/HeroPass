@@ -1645,9 +1645,10 @@ function Page() {
               ) : (
                 <div className="mt-3 divide-y divide-[var(--adm-borda)]">
                   {operationalRows.map(({ row: item, kind, date }) => {
-                    const itemStatus = item.status ?? "novo";
                     const digits = (item.telefone ?? "").replace(/\D/g, "");
                     const phone = digits ? (digits.length <= 11 ? `55${digits}` : digits) : "";
+                    const actionDate = date instanceof Date ? date : new Date(date);
+                    const actionDateIso = actionDate.toISOString();
                     const message = kind === "renovacao"
                       ? `Olá, ${item.nome || "tudo bem"}! Sua associação anual Vantta está próxima do vencimento. Podemos ajudar com a renovação? 😊`
                       : kind === "ativacao"
@@ -1655,12 +1656,12 @@ function Page() {
                         : `Olá, ${item.nome || "tudo bem"}! Passando para saber se ficou alguma dúvida sobre sua contratação na Vantta. Se precisar de ajuda, estou à disposição. 😊`;
                     const whatsapp = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}` : "";
                     const reason = kind === "ativacao"
-                      ? `Aguardando ativação · ${elapsedLabel(date)}${item.pago_em ? "" : " (data do cadastro; sem pago_em)"}`
+                      ? `Aguardando ativação · ${elapsedLabel(actionDateIso)}${item.pago_em ? "" : " (data do cadastro; sem pago_em)"}`
                       : kind === "novo"
-                        ? `Sem primeiro contato · ${elapsedLabel(date)}`
+                        ? `Sem primeiro contato · ${elapsedLabel(actionDateIso)}`
                         : kind === "retorno"
-                          ? `Sem atualização disponível · cadastro ${elapsedLabel(date)}`
-                          : `Renovação ${date.getTime() < Date.now() ? "vencida" : "em breve"} · ${date.toLocaleDateString("pt-BR")}`;
+                          ? `Cadastro ${elapsedLabel(actionDateIso)} (sem data de última movimentação)`
+                          : `Renovação ${actionDate.getTime() < Date.now() ? "vencida" : "em breve"} · ${actionDate.toLocaleDateString("pt-BR")}`;
                     const actionLabel = kind === "ativacao" ? "Ativar" : kind === "novo" ? "Iniciar contato" : "";
                     return (
                       <div key={`${kind}-${item.id}`} className="flex min-w-0 items-center gap-2 py-3">
