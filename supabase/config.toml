@@ -1,2 +1,5 @@
 [functions.cakto-webhook]
 verify_jwt = false
+
+[functions.vantta-adm-push]
+verify_jwt = false
