@@ -1597,7 +1597,7 @@ function Page() {
               <div className="min-w-0">
                 <h2 className="font-bold">Notificações do ADM</h2>
                 <p className="mt-1 text-xs text-[var(--adm-texto-3)]">
-                  {pushSubscribed ? "Ativas neste dispositivo" : pushPermission === "denied" ? "Bloqueadas nas permissões do navegador" : "Desativadas neste dispositivo"}
+                  {!pushSupported ? "Não suportadas neste navegador" : pushSubscribed ? "Assinatura ativa · permissão concedida" : pushPermission === "denied" ? "Permissão bloqueada no navegador" : pushPermission === "granted" ? "Permissão concedida · assinatura inativa" : "Permissão não solicitada · assinatura inativa"}
                 </p>
               </div>
             </div>
