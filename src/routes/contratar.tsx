@@ -133,16 +133,16 @@ function CheckoutPage() {
         <div className="container checkout-container">
           <div className="checkout-heading">
             <span className="checkout-eyebrow">UM CLUBE, MUITAS VANTAGENS</span>
-            <h1>Crie sua conta Vantta antes do pagamento.</h1>
-            <div className="checkout-steps" aria-label="Etapas: plataforma, criação da conta e pagamento"><span className="is-active">1 · Plataforma</span><span>2 · Criar conta</span><span>3 · Pix</span></div>
-            <p>Escolha a plataforma, informe seus dados para criar seu cadastro e, em seguida, siga para o pagamento da associação via Pix.</p>
+            <h1>{selectedPlatform === "TotalPass" ? "Crie sua conta Vantta antes do pagamento." : "Informe seus dados para contratar."}</h1>
+            <div className="checkout-steps" aria-label={selectedPlatform === "TotalPass" ? "Etapas: plataforma, criação da conta e pagamento" : "Etapas: plataforma, dados para pagamento e Pix"}><span className="is-active">1 · Plataforma</span><span>2 · {selectedPlatform === "TotalPass" ? "Criar conta" : "Seus dados"}</span><span>3 · Pix</span></div>
+            <p>{selectedPlatform === "TotalPass" ? "Escolha a plataforma, informe seus dados para criar sua conta Vantta e, em seguida, siga para o pagamento da associação via Pix." : "Escolha a plataforma e informe os dados necessários para preencher o pagamento. A contratação Wellhub segue direto para o Pix, sem criar uma conta Vantta antes."}</p>
           </div>
 
           {showCheckout ? (
             <div className="checkout-form pay-panel">
               <span className="checkout-eyebrow">PAGAMENTO VIA PIX</span>
-              <h2>Sua conta foi criada. Agora conclua o Pix.</h2>
-              <p className="pay-sub">Seu cadastro foi recebido e seus dados já vão preenchidos para o pagamento. Para concluir, pague a associação anual via Pix no botão abaixo.</p>
+              <h2>{selectedPlatform === "TotalPass" ? "Sua conta foi criada. Agora conclua o Pix." : "Seus dados estão prontos. Agora conclua o Pix."}</h2>
+              <p className="pay-sub">{selectedPlatform === "TotalPass" ? "Seu cadastro foi recebido e seus dados já vão preenchidos para o pagamento." : "Seus dados serão enviados ao checkout para facilitar o pagamento, sem criar uma conta Vantta nesta etapa."} Para concluir, pague a associação anual via Pix no botão abaixo.</p>
               <div className="pay-lines">
                 <div><span>{selectedPlatform === "TotalPass" ? selectedPlan.name : `${selectedPlan.name} · Wellhub`} — associação anual</span><strong>{brl(selectedPlan.value)}</strong></div>
                 <div className="pay-total"><span>Total no Pix</span><strong>{brl(selectedPlan.value)}</strong></div>
@@ -235,34 +235,33 @@ function CheckoutPage() {
                 cep,
                 status: "novo",
               };
-              const signupController = new AbortController();
-              const signupTimeout = window.setTimeout(() => signupController.abort(), 15000);
-              const postSignup = (payload: Record<string, unknown>) =>
-                fetch(`${SUPABASE_URL}/rest/v1/heropass_cadastros`, {
-                  method: "POST",
-                  headers: {
-                    apikey: SUPABASE_PUBLISHABLE_KEY,
-                    Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-                    "Content-Type": "application/json",
-                    Prefer: "return=minimal",
-                  },
-                  body: JSON.stringify(payload),
-                  keepalive: true,
-                  signal: signupController.signal,
-                });
+              if (selectedPlatform === "TotalPass") {
+                const signupController = new AbortController();
+                const signupTimeout = window.setTimeout(() => signupController.abort(), 15000);
+                const postSignup = (payload: Record<string, unknown>) =>
+                  fetch(`${SUPABASE_URL}/rest/v1/heropass_cadastros`, {
+                    method: "POST",
+                    headers: {
+                      apikey: SUPABASE_PUBLISHABLE_KEY,
+                      Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+                      "Content-Type": "application/json",
+                      Prefer: "return=minimal",
+                    },
+                    body: JSON.stringify(payload),
+                    keepalive: true,
+                    signal: signupController.signal,
+                  });
 
-              try {
-                let response = await postSignup({
-                  ...basePayload,
-                  ...(checkout ? { gateway: checkout.gatewayNome, taxa: 0, valor_total: selectedPlan.value } : {}),
-                });
-                if (!response.ok) {
-                  // Antes do SQL v2 as colunas novas não existem: grava o cadastro base.
-                  response = await postSignup(basePayload);
+                try {
+                  let response = await postSignup({
+                    ...basePayload,
+                    ...(checkout ? { gateway: checkout.gatewayNome, taxa: 0, valor_total: selectedPlan.value } : {}),
+                  });
+                  if (!response.ok) response = await postSignup(basePayload);
+                  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                } finally {
+                  window.clearTimeout(signupTimeout);
                 }
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-              } finally {
-                window.clearTimeout(signupTimeout);
               }
 
               if (checkout) {
@@ -445,7 +444,9 @@ function CheckoutPage() {
 
             {submitError && <div className="checkout-error-summary" role="alert" aria-live="assertive">{submitError}</div>}
             <button className="checkout-submit" type="submit" disabled={submitting} aria-busy={submitting}>
-              {submitting ? "Criando sua conta…" : "Criar conta e continuar para o Pix"} <ArrowRight size={18} />
+              {submitting
+                ? selectedPlatform === "TotalPass" ? "Criando sua conta…" : "Preparando pagamento…"
+                : selectedPlatform === "TotalPass" ? "Criar conta e continuar para o Pix" : "Continuar para o pagamento Pix"} <ArrowRight size={18} />
             </button>
             {notice && (
               <p className="checkout-notice" role="status">
