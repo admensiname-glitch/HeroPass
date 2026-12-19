@@ -36,7 +36,7 @@ function formatCpf(value: string) {
 }
 function isValidCpf(value: string) {
   const cpf = digits(value);
-  if (cpf.length !== 11 || /^(\\d)\\1{10}$/.test(cpf)) return false;
+  if (cpf.length !== 11 || new Set(cpf).size === 1) return false;
   const digit = (base: string, factor: number) => {
     let total = 0;
     for (const char of base) total += Number(char) * factor--;
@@ -211,15 +211,6 @@ function CheckoutPage() {
               setSubmitting(true);
               setNotice(false);
 
-              const withTimeout = async (promise: Promise<unknown>, ms: number) => {
-                let timer: ReturnType<typeof setTimeout> | undefined;
-                try {
-                  await Promise.race([promise, new Promise((resolve) => { timer = setTimeout(resolve, ms); })]);
-                } finally {
-                  if (timer) clearTimeout(timer);
-                }
-              };
-
               const titular = visiblePeople[0];
               const participantsText = visiblePeople
                 .map((p, i) => `${personLabel(i)}: ${p.nome.trim()} | CPF ${p.cpf} | Nasc. ${p.nascimento} | WhatsApp ${p.telefone} | ${p.email.trim()}`)
@@ -244,6 +235,8 @@ function CheckoutPage() {
                 cep,
                 status: "novo",
               };
+              const signupController = new AbortController();
+              const signupTimeout = window.setTimeout(() => signupController.abort(), 15000);
               const postSignup = (payload: Record<string, unknown>) =>
                 fetch(`${SUPABASE_URL}/rest/v1/heropass_cadastros`, {
                   method: "POST",
@@ -255,25 +248,22 @@ function CheckoutPage() {
                   },
                   body: JSON.stringify(payload),
                   keepalive: true,
+                  signal: signupController.signal,
                 });
 
-              const saveSignup = (async () => {
-                try {
-                  let response = await postSignup({
-                    ...basePayload,
-                    ...(checkout ? { gateway: checkout.gatewayNome, taxa: 0, valor_total: selectedPlan.value } : {}),
-                  });
-                  if (!response.ok) {
-                    // Antes do SQL v2 as colunas novas não existem: grava o cadastro base.
-                    response = await postSignup(basePayload);
-                  }
-                  if (!response.ok) console.error("Falha ao salvar cadastro no Supabase:", response.status);
-                } catch (error) {
-                  console.error("Falha ao salvar cadastro no Supabase:", error);
+              try {
+                let response = await postSignup({
+                  ...basePayload,
+                  ...(checkout ? { gateway: checkout.gatewayNome, taxa: 0, valor_total: selectedPlan.value } : {}),
+                });
+                if (!response.ok) {
+                  // Antes do SQL v2 as colunas novas não existem: grava o cadastro base.
+                  response = await postSignup(basePayload);
                 }
-              })();
-
-              await withTimeout(saveSignup, 8000);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+              } finally {
+                window.clearTimeout(signupTimeout);
+              }
 
               if (checkout) {
                 trackFunnelEvent({
