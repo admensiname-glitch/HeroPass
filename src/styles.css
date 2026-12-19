@@ -5185,3 +5185,16 @@ html:has(.adm-tema){background:#063344}
 @media(prefers-reduced-motion:reduce){
   .vt-page *, .checkout-page *, .adm-tema *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Revisão de acessibilidade, CTA TotalPass e feedback fixo do ADM */
+.vt-faq-question{margin:0}
+.vt-faq-question button{min-height:48px}
+.vt-faq-item [hidden]{display:none!important}
+.vt-totalpass-payment-note{margin:8px 0 18px;color:var(--vt-muted);font-size:13px;line-height:1.5}
+.vt-page a,.vt-page button,.checkout-page a,.checkout-page button{touch-action:manipulation}
+.adm-tema a:focus-visible,.adm-tema button:focus-visible,.adm-tema input:focus-visible,.adm-tema select:focus-visible,.adm-tema textarea:focus-visible{outline:3px solid var(--adm-forte);outline-offset:3px}
+.adm-feedback-fixed{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:80;width:min(92vw,680px);display:grid;gap:8px;pointer-events:none}
+.adm-feedback-fixed p{margin:0;border:1px solid var(--adm-borda);border-radius:14px;background:var(--adm-card);padding:12px 16px;box-shadow:0 12px 32px var(--adm-sombra);color:var(--adm-texto);font-size:13px;font-weight:700;line-height:1.45}
+.adm-feedback-fixed [role="alert"]{border-color:var(--adm-erro-borda);background:var(--adm-erro-fundo);color:var(--adm-erro-texto)}
+@media(max-width:640px){.adm-feedback-fixed{top:70px;width:calc(100vw - 24px)}}
