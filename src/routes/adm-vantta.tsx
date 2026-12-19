@@ -1648,9 +1648,12 @@ function Page() {
           </section>
         )}
         {loadError && (
-          <p className="mb-4 rounded-2xl border border-[var(--adm-erro-borda)] bg-[var(--adm-erro-fundo)] p-4 text-sm text-[var(--adm-erro-texto)]">
-            {loadError}
-          </p>
+          <div role="alert" aria-live="assertive" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--adm-erro-borda)] bg-[var(--adm-erro-fundo)] p-4 text-sm text-[var(--adm-erro-texto)]">
+            <span>{loadError}</span>
+            <button type="button" onClick={() => void refreshPanel()} disabled={refreshing || loading} className="min-h-11 rounded-xl border border-[var(--adm-erro-borda)] px-4 font-bold disabled:opacity-60">
+              {refreshing || loading ? "Tentando novamente…" : "Tentar novamente"}
+            </button>
+          </div>
         )}
         {loading && rows.length === 0 && (
           <p className="mb-4 text-sm text-[var(--adm-texto-3)]">Carregando dados…</p>
