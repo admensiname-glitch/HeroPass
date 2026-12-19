@@ -1605,7 +1605,8 @@ function Page() {
       </header>
 
       <div className="adm-conteudo mx-auto box-border w-full min-w-0 max-w-5xl px-4 pb-32 pt-5 sm:px-6 sm:pt-7">
-        <section aria-label="Notificações do ADM" className={`${cardClass} mb-4 p-4 sm:p-5`}>
+        {!(pushPermission === "granted" && pushSubscribed) && (
+          <section aria-label="Notificações do ADM" className={`${cardClass} mb-4 p-4 sm:p-5`}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 items-start gap-3">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[var(--adm-suave-verde)] text-[var(--adm-verde-texto)]">
@@ -1644,7 +1645,8 @@ function Page() {
           </p>
           {pushKeyError && <p role="alert" className="mt-2 text-xs font-semibold text-[var(--adm-erro-texto)]">{pushKeyError}</p>}
           {pushMessage && <p role="status" className="mt-2 text-xs font-semibold text-[var(--adm-verde-texto)]">{pushMessage}</p>}
-        </section>
+          </section>
+        )}
         {loadError && (
           <p className="mb-4 rounded-2xl border border-[var(--adm-erro-borda)] bg-[var(--adm-erro-fundo)] p-4 text-sm text-[var(--adm-erro-texto)]">
             {loadError}
