@@ -5171,3 +5171,17 @@ body:has(.adm-tema[data-tema="escuro"]){background:#05202c}
   html:has(.adm-tema),body:has(.adm-tema){background:#063344}
 }
 html:has(.adm-tema){background:#063344}
+
+
+/* Ajustes de conversão, validação e acessibilidade — dezembro/2026 */
+.vt-hero-price{margin:16px 0 0;color:#fff;font-family:"Sora",sans-serif;font-size:clamp(15px,1.5vw,19px);line-height:1.5}
+.vt-hero-price strong{display:inline-block;color:#fff;font-size:1.18em;font-weight:800}
+.checkout-plan-summary{position:sticky;top:10px;z-index:6}
+.checkout-field-error{display:block;color:#a51f18;font-size:12px;font-weight:650;line-height:1.45}
+.checkout-field input[aria-invalid="true"]{border-color:#b42318;background:#fffafa}
+.checkout-error-summary{margin:16px 0 0;padding:14px 16px;border:1px solid #e6aaa5;border-radius:12px;background:#fff1f0;color:#8f1d18;font-size:13px;font-weight:700;line-height:1.5}
+.checkout-field input:focus-visible,.checkout-page button:focus-visible,.checkout-page a:focus-visible,.checkout-page input:focus-visible{outline:3px solid #087b70;outline-offset:3px}
+.vt-page a:focus-visible,.vt-page button:focus-visible{outline:3px solid #8AC038;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+  .vt-page *, .checkout-page *, .adm-tema *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
