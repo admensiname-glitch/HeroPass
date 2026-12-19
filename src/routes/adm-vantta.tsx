@@ -73,6 +73,7 @@ import {
   type JarvisMensagem,
 } from "@/lib/jarvis-mensagens";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, VAPID_PUBLIC_KEY } from "@/lib/site-config";
+import { matchesVapidApplicationServerKey, vapidApplicationServerKey, vapidKeyConfigurationError } from "@/lib/vapid";
 
 /**
  * Painel administrativo da Vantta Clube (rota escondida, sem link no site).
@@ -384,6 +385,7 @@ function Page() {
   const [pushBusy, setPushBusy] = useState(false);
   const [pushMessage, setPushMessage] = useState("");
   const [pushNeedsInstall, setPushNeedsInstall] = useState(false);
+  const pushKeyError = useMemo(() => vapidKeyConfigurationError(VAPID_PUBLIC_KEY), []);
   const jarvisFileRef = useRef<HTMLInputElement | null>(null);
   const jarvisRecorderRef = useRef<MediaRecorder | null>(null);
   const jarvisChunksRef = useRef<Blob[]>([]);
@@ -700,13 +702,6 @@ function Page() {
     return data;
   }
 
-  function vapidApplicationServerKey(value: string): Uint8Array {
-    const padding = "=".repeat((4 - value.length % 4) % 4);
-    const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
-    const raw = window.atob(base64);
-    return Uint8Array.from(raw, (character) => character.charCodeAt(0));
-  }
-
   useEffect(() => {
     if (!session) return;
     let active = true;
@@ -730,6 +725,16 @@ function Page() {
         pushRegistrationRef.current = registration;
         const subscription = await registration.pushManager.getSubscription();
         if (subscription) {
+          if (!pushKeyError) {
+            const expectedKey = vapidApplicationServerKey(VAPID_PUBLIC_KEY);
+            if (!matchesVapidApplicationServerKey(subscription, expectedKey)) {
+              if (active) {
+                setPushSubscribed(false);
+                setPushMessage("A assinatura deste dispositivo usa uma chave VAPID anterior. Ative novamente para renovar.");
+              }
+              return;
+            }
+          }
           try {
             const status = await callPushApi(session.access_token, {
               action: "status",
@@ -752,14 +757,15 @@ function Page() {
       }
     })();
     return () => { active = false; };
-  }, [session]);
+  }, [session, pushKeyError]);
 
   async function enablePush() {
-    if (!session || !VAPID_PUBLIC_KEY || !pushSupported) return;
+    if (!session || !pushSupported) return;
     setPushBusy(true);
     setPushMessage("");
     let createdSubscription: PushSubscription | null = null;
     try {
+      const applicationServerKey = vapidApplicationServerKey(VAPID_PUBLIC_KEY);
       if (pushNeedsInstall) throw new Error("No iPhone/iPad, instale o Vantta ADM na Tela de Início e abra pelo ícone.");
       let permission = Notification.permission;
       if (permission === "default") permission = await Notification.requestPermission();
@@ -768,16 +774,27 @@ function Page() {
       const registration = pushRegistrationRef.current ?? await navigator.serviceWorker.ready;
       pushRegistrationRef.current = registration;
       let subscription = await registration.pushManager.getSubscription();
+      let cleanupWarning = "";
+      if (subscription && !matchesVapidApplicationServerKey(subscription, applicationServerKey)) {
+        try {
+          await callPushApi(session.access_token, { action: "unsubscribe", endpoint: subscription.endpoint });
+        } catch {
+          cleanupWarning = " A assinatura antiga foi removida do navegador; se o backend mantiver o endpoint antigo, ele será limpo quando retornar 404/410.";
+        }
+        await subscription.unsubscribe();
+        subscription = null;
+        setPushSubscribed(false);
+      }
       if (!subscription) {
         subscription = await registration.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: vapidApplicationServerKey(VAPID_PUBLIC_KEY),
+          applicationServerKey,
         });
         createdSubscription = subscription;
       }
       await callPushApi(session.access_token, { action: "subscribe", subscription: subscription.toJSON() });
       setPushSubscribed(true);
-      setPushMessage("Notificações ativadas neste dispositivo.");
+      setPushMessage("Notificações ativadas neste dispositivo." + cleanupWarning);
     } catch (error) {
       if (createdSubscription) await createdSubscription.unsubscribe().catch(() => false);
       setPushMessage(error instanceof Error ? error.message : "Não foi possível ativar as notificações.");
@@ -1597,13 +1614,13 @@ function Page() {
               <div className="min-w-0">
                 <h2 className="font-bold">Notificações do ADM</h2>
                 <p className="mt-1 text-xs text-[var(--adm-texto-3)]">
-                  {!pushSupported ? "Não suportadas neste navegador" : pushSubscribed ? "Assinatura ativa · permissão concedida" : pushPermission === "denied" ? "Permissão bloqueada no navegador" : pushPermission === "granted" ? "Permissão concedida · assinatura inativa" : "Permissão não solicitada · assinatura inativa"}
+                  {pushKeyError ? pushKeyError : !pushSupported ? "Não suportadas neste navegador" : pushSubscribed ? "Assinatura ativa · permissão concedida" : pushPermission === "denied" ? "Permissão bloqueada no navegador" : pushPermission === "granted" ? "Permissão concedida · assinatura inativa" : "Permissão não solicitada · assinatura inativa"}
                 </p>
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
               {!pushSubscribed ? (
-                <button type="button" onClick={() => void enablePush()} disabled={pushBusy || !pushSupported || !VAPID_PUBLIC_KEY || pushNeedsInstall || pushPermission === "denied"} className={`min-h-10 rounded-xl px-3 text-xs font-bold ${primaryBtn}`}>
+                <button type="button" onClick={() => void enablePush()} disabled={pushBusy || !pushSupported || !!pushKeyError || pushNeedsInstall || pushPermission === "denied"} className={`min-h-10 rounded-xl px-3 text-xs font-bold ${primaryBtn}`}>
                   {pushBusy ? "Aguarde…" : "Ativar neste dispositivo"}
                 </button>
               ) : (
@@ -1622,9 +1639,10 @@ function Page() {
             Você recebe avisos de novos cadastros e pagamentos confirmados. Nenhum CPF, e-mail ou telefone aparece na notificação.
             {!pushSupported ? " Este navegador/dispositivo não oferece Web Push ou não está em contexto HTTPS." : ""}
             {pushNeedsInstall ? " No iPhone/iPad, instale o PWA na Tela de Início e abra pelo ícone para ativar." : ""}
-            {!VAPID_PUBLIC_KEY ? " Configuração da chave pública VAPID pendente no ambiente do site." : ""}
+            
             {pushPermission === "denied" ? " Libere a permissão nas configurações do navegador para ativar novamente." : ""}
           </p>
+          {pushKeyError && <p role="alert" className="mt-2 text-xs font-semibold text-[var(--adm-erro-texto)]">{pushKeyError}</p>}
           {pushMessage && <p role="status" className="mt-2 text-xs font-semibold text-[var(--adm-verde-texto)]">{pushMessage}</p>}
         </section>
         {loadError && (
