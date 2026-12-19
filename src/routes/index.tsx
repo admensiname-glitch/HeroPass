@@ -215,7 +215,7 @@ function HomePage() {
         <div className="container vt-hero-inner">
           <div className="vt-hero-copy">
             <span className="vt-eyebrow">WELLHUB E TOTALPASS PARA PESSOA FÍSICA</span>
-            <h1>Wellhub e TotalPass sem vínculo com empresa.<span>Wellhub a partir de R$ 149,90/ano.</span></h1>
+            <h1>Wellhub e TotalPass sem vínculo com empresa.{" "}<span>Wellhub a partir de R$ 149,90/ano.</span></h1>
             <p>Escolha seu plano, crie sua conta Vantta e siga para o pagamento via Pix.</p>
             <div className="vt-hero-actions">
               <a className="vt-button vt-button-primary" href="/contratar?plano=Individual">Contratar agora <ArrowRight size={18} /></a>
