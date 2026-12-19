@@ -31,7 +31,7 @@ export function vapidApplicationServerKey(value: string): Uint8Array {
   const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
   let decoded: string;
   try {
-    decoded = window.atob(base64 + "=".repeat(requiredPadding));
+    decoded = atob(base64 + "=".repeat(requiredPadding));
   } catch {
     throw new Error(MALFORMED_VAPID_KEY_ERROR);
   }
