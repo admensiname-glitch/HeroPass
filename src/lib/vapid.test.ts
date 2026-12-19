@@ -23,6 +23,8 @@ describe("vapidApplicationServerKey", () => {
     ["vazia", ""],
     ["só espaços", "   \n  "],
     ["curta", "abc"],
+    ["comprimento observado no .env (83 caracteres)", "A".repeat(83)],
+    ["prefixo diferente de 0x04", "A".repeat(87)],
     ["caracteres inválidos", VALID_KEY.slice(0, 20) + "*" + VALID_KEY.slice(21)],
     ["tamanho/formato inválido", "AA=="],
   ])("rejeita chave %s sem expor o valor", (_label, value) => {
