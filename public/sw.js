@@ -1,7 +1,7 @@
 /* Service worker do Painel Vantta (PWA instalável).
    Só cuida do painel e de arquivos estáticos do próprio site.
    Nunca guarda dados do Supabase, login ou respostas de API. */
-const CACHE = "vantta-adm-v5";
+const CACHE = "vantta-adm-v6";
 const STATIC_RE = /\.(?:js|css|png|jpg|jpeg|webp|svg|ico|woff2?)$/;
 
 self.addEventListener("install", (event) => {
@@ -80,6 +80,7 @@ self.addEventListener("push", (event) => {
       icon: typeof payload.icon === "string" && payload.icon.startsWith("https://")
         ? payload.icon
         : "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-logo.jpg",
+      badge: "/notification-badge.png",
       data: { url: "/adm-vantta" },
       renotify: false,
     }),
