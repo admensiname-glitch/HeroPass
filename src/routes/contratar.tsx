@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, WHATSAPP_URL } from "@/lib/site-config";
 import { resolveCheckout, type ResolvedCheckout } from "@/lib/gateways";
@@ -33,6 +33,19 @@ const emptyPerson = (): Person => ({ nome: "", cpf: "", nascimento: "", telefone
 function formatCpf(value: string) {
   const d = value.replace(/\D/g, "").slice(0, 11);
   return d.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+}
+function isValidCpf(value: string) {
+  const cpf = digits(value);
+  if (cpf.length !== 11 || /^(\\d)\\1{10}$/.test(cpf)) return false;
+  const digit = (base: string, factor: number) => {
+    let total = 0;
+    for (const char of base) total += Number(char) * factor--;
+    const remainder = (total * 10) % 11;
+    return remainder === 10 ? 0 : remainder;
+  };
+  const first = digit(cpf.slice(0, 9), 10);
+  const second = digit(cpf.slice(0, 9) + first, 11);
+  return Number(cpf[9]) === first && Number(cpf[10]) === second;
 }
 function formatPhone(value: string) {
   const d = value.replace(/\D/g, "").slice(0, 11);
@@ -73,6 +86,9 @@ function CheckoutPage() {
   const [people, setPeople] = useState<Person[]>(() => Array.from({ length: 5 }, emptyPerson));
   const [resolvedCheckout, setResolvedCheckout] = useState<ResolvedCheckout | null>(null);
   const [checkoutUnavailable, setCheckoutUnavailable] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState("");
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     trackFunnelEvent({ event_name: "checkout_started", route: "/contratar" });
@@ -94,6 +110,9 @@ function CheckoutPage() {
   const updatePerson = (index: number, key: keyof Person, value: string) => {
     const formatted = key === "cpf" ? formatCpf(value) : key === "telefone" ? formatPhone(value) : key === "nascimento" ? formatDate(value) : value;
     setPeople((prev) => prev.map((p, i) => (i === index ? { ...p, [key]: formatted } : p)));
+    const field = `p${index}-${key}`;
+    setFieldErrors((prev) => { const next = { ...prev }; delete next[field]; return next; });
+    setSubmitError("");
   };
 
   const personLabel = (index: number) => (index === 0 ? "Titular" : `Participante ${index + 1}`);
@@ -114,15 +133,15 @@ function CheckoutPage() {
         <div className="container checkout-container">
           <div className="checkout-heading">
             <span className="checkout-eyebrow">UM CLUBE, MUITAS VANTAGENS</span>
-            <h1>Vamos preparar sua associação?</h1>
-            <div className="checkout-steps" aria-hidden="true"><span className="is-active">1 · Plataforma</span><span>2 · Dados</span><span>3 · Pagamento</span></div>
-            <p>Confira o resumo da sua escolha, preencha os dados de cada participante e indique como deseja pagar a associação anual.</p>
+            <h1>Crie sua conta Vantta antes do pagamento.</h1>
+            <div className="checkout-steps" aria-label="Etapas: plataforma, criação da conta e pagamento"><span className="is-active">1 · Plataforma</span><span>2 · Criar conta</span><span>3 · Pix</span></div>
+            <p>Escolha a plataforma, informe seus dados para criar seu cadastro e, em seguida, siga para o pagamento da associação via Pix.</p>
           </div>
 
           {showCheckout ? (
             <div className="checkout-form pay-panel">
               <span className="checkout-eyebrow">PAGAMENTO VIA PIX</span>
-              <h2>Quase lá! Confira e pague</h2>
+              <h2>Sua conta foi criada. Agora conclua o Pix.</h2>
               <p className="pay-sub">Seu cadastro foi recebido e seus dados já vão preenchidos para o pagamento. Para concluir, pague a associação anual via Pix no botão abaixo.</p>
               <div className="pay-lines">
                 <div><span>{selectedPlatform === "TotalPass" ? selectedPlan.name : `${selectedPlan.name} · Wellhub`} — associação anual</span><strong>{brl(selectedPlan.value)}</strong></div>
@@ -159,7 +178,7 @@ function CheckoutPage() {
             noValidate
             onSubmit={async (event) => {
               event.preventDefault();
-              if (submitting) return;
+              if (submittingRef.current) return;
               const form = event.currentTarget;
 
               // Friendly validation, person by person.
@@ -167,7 +186,7 @@ function CheckoutPage() {
               visiblePeople.forEach((p, i) => {
                 const who = personLabel(i);
                 if (p.nome.trim().length < 3) problems.push([`p${i}-nome`, `Informe o nome completo do ${who.toLowerCase()}.`]);
-                if (digits(p.cpf).length !== 11) problems.push([`p${i}-cpf`, `Informe um CPF com 11 dígitos para o ${who.toLowerCase()}.`]);
+                if (!isValidCpf(p.cpf)) problems.push([`p${i}-cpf`, `Informe um CPF válido para o ${who.toLowerCase()}.`]);
                 if (!validBirthDate(p.nascimento)) problems.push([`p${i}-nascimento`, `Informe a data de nascimento do ${who.toLowerCase()} (DD/MM/AAAA).`]);
                 if (digits(p.telefone).length < 10 || digits(p.telefone).length > 11) problems.push([`p${i}-telefone`, `Informe um WhatsApp válido com DDD para o ${who.toLowerCase()}.`]);
                 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email.trim())) problems.push([`p${i}-email`, `Informe um e-mail válido para o ${who.toLowerCase()}.`]);
@@ -181,10 +200,14 @@ function CheckoutPage() {
                 const input = form.elements.namedItem(name);
                 if (input instanceof HTMLInputElement) input.setCustomValidity(message);
               }
+              setFieldErrors(Object.fromEntries(problems));
+              setSubmitError(problems.length ? "Revise os campos indicados antes de continuar." : "");
               if (problems.length > 0) {
-                form.reportValidity();
+                const first = form.elements.namedItem(problems[0][0]);
+                if (first instanceof HTMLElement) first.focus();
                 return;
               }
+              submittingRef.current = true;
               setSubmitting(true);
               setNotice(false);
 
@@ -202,6 +225,7 @@ function CheckoutPage() {
                 .map((p, i) => `${personLabel(i)}: ${p.nome.trim()} | CPF ${p.cpf} | Nasc. ${p.nascimento} | WhatsApp ${p.telefone} | ${p.email.trim()}`)
                 .join(" ; ");
 
+              try {
               // Resolve apenas links Pix de gateways cadastradas, ativas e em ordem de prioridade.
               const checkout = await resolveCheckout(selectedPlan.name, titular, selectedPayment);
               setResolvedCheckout(checkout);
@@ -260,9 +284,14 @@ function CheckoutPage() {
                   payment_method: "pix",
                 });
               }
-              setSubmitting(false);
               setShowCheckout(true);
-              window.scrollTo({ top: 0, behavior: "smooth" });
+              window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+              } catch {
+                setSubmitError("Não foi possível concluir seu cadastro agora. Seus dados continuam preenchidos; tente novamente.");
+              } finally {
+                submittingRef.current = false;
+                setSubmitting(false);
+              }
             }}
           >
             <div className="checkout-plan-summary">
@@ -276,7 +305,7 @@ function CheckoutPage() {
                   {" "}· associação anual
                 </small>
               </div>
-              <div className="checkout-summary-total">
+              <div className="checkout-summary-total" aria-live="polite" aria-atomic="true">
                 <span>TOTAL DA ASSOCIAÇÃO ANUAL</span>
                 <strong className="checkout-plan-price">{selectedPlan.price}<small>/ano</small></strong>
               </div>
@@ -349,28 +378,34 @@ function CheckoutPage() {
                   <div className="checkout-fields">
                     <label className="checkout-field checkout-field-full">
                       <span>Nome completo</span>
-                      <input name={`p${index}-nome`} type="text" placeholder="Digite o nome completo" autoComplete={index === 0 ? "name" : "off"} value={person.nome} onChange={(e) => updatePerson(index, "nome", e.target.value)} required />
+                      <input id={`p${index}-nome`} name={`p${index}-nome`} type="text" placeholder="Digite o nome completo" autoComplete={index === 0 ? "name" : "off"} value={person.nome} onChange={(e) => updatePerson(index, "nome", e.target.value)} aria-invalid={!!fieldErrors[`p${index}-nome`]} aria-describedby={fieldErrors[`p${index}-nome`] ? `p${index}-nome-error` : undefined} required />
+                      {fieldErrors[`p${index}-nome`] && <small id={`p${index}-nome-error`} className="checkout-field-error">{fieldErrors[`p${index}-nome`]}</small>}
                     </label>
                     <label className="checkout-field">
                       <span>CPF</span>
-                      <input name={`p${index}-cpf`} type="text" inputMode="numeric" placeholder="000.000.000-00" autoComplete="off" maxLength={14} value={person.cpf} onChange={(e) => updatePerson(index, "cpf", e.target.value)} required />
+                      <input id={`p${index}-cpf`} name={`p${index}-cpf`} type="text" inputMode="numeric" placeholder="000.000.000-00" autoComplete="off" maxLength={14} value={person.cpf} onChange={(e) => updatePerson(index, "cpf", e.target.value)} aria-invalid={!!fieldErrors[`p${index}-cpf`]} aria-describedby={fieldErrors[`p${index}-cpf`] ? `p${index}-cpf-error` : undefined} required />
+                      {fieldErrors[`p${index}-cpf`] && <small id={`p${index}-cpf-error`} className="checkout-field-error">{fieldErrors[`p${index}-cpf`]}</small>}
                     </label>
                     <label className="checkout-field">
                       <span>Data de nascimento</span>
-                      <input name={`p${index}-nascimento`} type="text" inputMode="numeric" placeholder="DD/MM/AAAA" autoComplete={index === 0 ? "bday" : "off"} maxLength={10} value={person.nascimento} onChange={(e) => updatePerson(index, "nascimento", e.target.value)} required />
+                      <input id={`p${index}-nascimento`} name={`p${index}-nascimento`} type="text" inputMode="numeric" placeholder="DD/MM/AAAA" autoComplete={index === 0 ? "bday" : "off"} maxLength={10} value={person.nascimento} onChange={(e) => updatePerson(index, "nascimento", e.target.value)} aria-invalid={!!fieldErrors[`p${index}-nascimento`]} aria-describedby={fieldErrors[`p${index}-nascimento`] ? `p${index}-nascimento-error` : undefined} required />
+                      {fieldErrors[`p${index}-nascimento`] && <small id={`p${index}-nascimento-error`} className="checkout-field-error">{fieldErrors[`p${index}-nascimento`]}</small>}
                     </label>
                     <label className="checkout-field">
                       <span>WhatsApp</span>
-                      <input name={`p${index}-telefone`} type="tel" placeholder="(00) 00000-0000" autoComplete={index === 0 ? "tel" : "off"} maxLength={15} value={person.telefone} onChange={(e) => updatePerson(index, "telefone", e.target.value)} required />
+                      <input id={`p${index}-telefone`} name={`p${index}-telefone`} type="tel" placeholder="(00) 00000-0000" autoComplete={index === 0 ? "tel" : "off"} maxLength={15} value={person.telefone} onChange={(e) => updatePerson(index, "telefone", e.target.value)} aria-invalid={!!fieldErrors[`p${index}-telefone`]} aria-describedby={fieldErrors[`p${index}-telefone`] ? `p${index}-telefone-error` : undefined} required />
+                      {fieldErrors[`p${index}-telefone`] && <small id={`p${index}-telefone-error`} className="checkout-field-error">{fieldErrors[`p${index}-telefone`]}</small>}
                     </label>
                     <label className="checkout-field">
                       <span>E-mail</span>
-                      <input name={`p${index}-email`} type="email" placeholder="seu@email.com" autoComplete={index === 0 ? "email" : "off"} value={person.email} onChange={(e) => updatePerson(index, "email", e.target.value)} required />
+                      <input id={`p${index}-email`} name={`p${index}-email`} type="email" placeholder="seu@email.com" autoComplete={index === 0 ? "email" : "off"} value={person.email} onChange={(e) => updatePerson(index, "email", e.target.value)} aria-invalid={!!fieldErrors[`p${index}-email`]} aria-describedby={fieldErrors[`p${index}-email`] ? `p${index}-email-error` : undefined} required />
+                      {fieldErrors[`p${index}-email`] && <small id={`p${index}-email-error`} className="checkout-field-error">{fieldErrors[`p${index}-email`]}</small>}
                     </label>
                     {index === 0 && (
                       <label className="checkout-field">
                         <span>CEP</span>
-                        <input name="cep" type="text" inputMode="numeric" placeholder="00000-000" autoComplete="postal-code" maxLength={9} value={cep} onChange={(e) => setCep(formatCep(e.target.value))} required />
+                        <input id="cep" name="cep" type="text" inputMode="numeric" placeholder="00000-000" autoComplete="postal-code" maxLength={9} value={cep} onChange={(e) => { setCep(formatCep(e.target.value)); setFieldErrors((prev) => { const next = { ...prev }; delete next.cep; return next; }); setSubmitError(""); }} aria-invalid={!!fieldErrors.cep} aria-describedby={fieldErrors.cep ? "cep-error" : undefined} required />
+                        {fieldErrors.cep && <small id="cep-error" className="checkout-field-error">{fieldErrors.cep}</small>}
                       </label>
                     )}
                   </div>
@@ -418,8 +453,9 @@ function CheckoutPage() {
               </span>
             </label>
 
-            <button className="checkout-submit" type="submit" disabled={submitting}>
-              {submitting ? "Enviando..." : "Continuar"} <ArrowRight size={18} />
+            {submitError && <div className="checkout-error-summary" role="alert" aria-live="assertive">{submitError}</div>}
+            <button className="checkout-submit" type="submit" disabled={submitting} aria-busy={submitting}>
+              {submitting ? "Criando sua conta…" : "Criar conta e continuar para o Pix"} <ArrowRight size={18} />
             </button>
             {notice && (
               <p className="checkout-notice" role="status">
