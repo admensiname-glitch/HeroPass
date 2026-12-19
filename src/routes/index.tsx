@@ -3,7 +3,6 @@ import { useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
-  BadgePercent,
   Check,
   ChevronDown,
   CreditCard,
@@ -171,81 +170,11 @@ const steps = [
 ];
 
 const faqs = [
-  {
-    question: "O que é o Vantta Clube?",
-    answer:
-      "O Vantta Clube é um clube completo de benefícios que reúne grandes vantagens em um só lugar, como saúde, bem-estar, odontologia, educação, compras, lazer e muito mais.",
-  },
-  {
-    question: "O valor da associação é mensal?",
-    answer:
-      "Não. A associação Vantta é anual: você paga uma vez por ano pelo acesso ao clube de benefícios. A mensalidade do aplicativo escolhido (Wellhub ou TotalPass) é separada e paga diretamente no app, no plano que você escolher por lá.",
-  },
-  {
-    question: "Qual a diferença entre Individual, Duplo, Triplo e Quarteto?",
-    answer:
-      "É a quantidade de pessoas incluídas na associação anual: Individual para 1 pessoa (R$ 149,90), Duplo para 2 (R$ 269,90), Triplo para 3 (R$ 369,90) e Quarteto para 4 (R$ 469,90). Quanto mais pessoas, menor o custo por pessoa.",
-  },
-  {
-    question: "Como funciona o Wellhub no Vantta?",
-    answer:
-      "O Wellhub é um dos benefícios disponíveis para associados Vantta: uma plataforma completa de bem-estar com opções de academias, estúdios e aplicativos. Você escolhe o plano dentro do app e paga a mensalidade por lá.",
-  },
-  {
-    question: "Como funciona o TotalPass no Vantta?",
-    answer:
-      "O TotalPass tem um plano só, de R$ 250,00/ano: 1 titular e mais até 4 dependentes (5 pessoas no total), sem precisar escolher tamanho de plano. A mensalidade do aplicativo é separada e paga no app.",
-  },
-  {
-    question: "Quais são as formas de pagamento da associação?",
-    answer:
-      "Pix à vista. O total é o valor do plano escolhido, sem taxa adicional para você.",
-  },
-  {
-    question: "A ativação é automática após o pagamento?",
-    answer:
-      "Não. Após a confirmação do pagamento, sua solicitação passa pela validação da nossa equipe, que te acompanha nos próximos passos de ativação.",
-  },
-  {
-    question: "Preciso ter empresa para entrar?",
-    answer:
-      "Não. O Vantta Clube foi feito para pessoa física: você se associa pelo site, sem precisar de CNPJ ou vínculo com empresa.",
-  },
-  {
-    question: "Por que pago a associação e ainda a mensalidade do app?",
-    answer:
-      "São coisas diferentes: a associação anual do Vantta te dá acesso ao clube e aos benefícios. A mensalidade do Wellhub ou do TotalPass é o plano que você usa dentro do aplicativo, pago direto no app, no nível que você escolher.",
-  },
-  {
-    question: "Posso colocar minha família?",
-    answer:
-      "Pode. No Wellhub, os planos Duplo, Triplo e Quarteto incluem 2, 3 ou 4 pessoas. No TotalPass Família, são 1 titular e até 4 dependentes no mesmo plano de R$ 250,00/ano.",
-  },
-  {
-    question: "E se eu já tiver academia?",
-    answer:
-      "Você pode trocar a mensalidade de uma academia só pelo acesso a várias academias e estúdios pelo app, além dos outros benefícios do clube, como saúde, odontologia, educação e lazer.",
-  },
-  {
-    question: "Meus dados estão seguros?",
-    answer:
-      "Sim. Pedimos só os dados necessários para sua associação e ativação, e tratamos suas informações conforme nossa Política de Privacidade. Nunca pedimos sua senha do aplicativo.",
-  },
-  {
-    question: "Vocês entregam a conta antes do pagamento?",
-    answer:
-      "Somente no TotalPass: a conta é entregue primeiro e depois você paga a associação. No Wellhub, a ativação acontece após a confirmação do pagamento e a validação da nossa equipe.",
-  },
-  {
-    question: "Preciso informar meu CPF para o TotalPass?",
-    answer:
-      "Sim. Para preparar o TotalPass Família, pedimos nome completo, e-mail e CPF do titular. Os dependentes são cadastrados depois, com a ajuda da nossa equipe.",
-  },
-  {
-    question: "Ainda estou na dúvida. Com quem falo?",
-    answer:
-      "Fale com nossa equipe no WhatsApp antes de contratar. A gente te ajuda a escolher entre Wellhub e TotalPass e tira qualquer dúvida, sem compromisso.",
-  },
+  { question: "Quanto custa a associação?", answer: "No Wellhub, os planos anuais são: Individual R$ 149,90, Duplo R$ 269,90, Triplo R$ 369,90 e Quarteto R$ 469,90. O TotalPass Família custa R$ 250,00/ano. A mensalidade do aplicativo é separada e paga diretamente nele." },
+  { question: "Como posso pagar?", answer: "A associação é paga à vista via Pix. O total corresponde ao valor anual do plano escolhido." },
+  { question: "Como funciona a criação da conta?", answer: "Primeiro você preenche seus dados e cria seu cadastro Vantta. Depois, segue para o pagamento da associação via Pix." },
+  { question: "O que está incluído no TotalPass Família?", answer: "A associação TotalPass Família custa R$ 250,00/ano e inclui 1 titular e até 4 dependentes. A mensalidade do aplicativo é separada." },
+  { question: "Como faço para contratar?", answer: "Escolha Wellhub ou TotalPass, informe os dados solicitados, conclua seu cadastro e siga para o pagamento via Pix. Se precisar, fale com nossa equipe pelo WhatsApp." },
 ];
 
 function HomePage() {
@@ -285,29 +214,14 @@ function HomePage() {
       <section className="vt-hero" id="inicio">
         <div className="container vt-hero-inner">
           <div className="vt-hero-copy">
-            <span className="vt-eyebrow">UM CLUBE COMPLETO. MUITOS BENEFÍCIOS.</span>
-            <h1>
-              Mais benefícios para sua vida.{" "}
-              <span>Menos preocupações no seu dia a dia.</span>
-            </h1>
-            <p>
-              Um clube completo com vantagens em saúde, bem-estar, odontologia,
-              educação, compras, lazer, aplicativos e muito mais.
-            </p>
+            <span className="vt-eyebrow">WELLHUB E TOTALPASS PARA PESSOA FÍSICA</span>
+            <h1>Seu acesso ao Wellhub começa aqui.<span>Associação a partir de R$ 149,90/ano.</span></h1>
+            <p>Escolha seu plano, crie sua conta Vantta e siga para o pagamento via Pix.</p>
+            <p className="vt-hero-price">Planos Wellhub a partir de <strong>R$ 149,90/ano</strong></p>
             <div className="vt-hero-actions">
-              <a className="vt-button vt-button-primary" href="#planos">
-                Ver planos <ArrowRight size={18} />
-              </a>
-              <a className="vt-button vt-button-ghost" href="#beneficios">
-                Ver benefícios
-              </a>
+              <a className="vt-button vt-button-primary" href="/contratar?plano=Individual">Contratar agora <ArrowRight size={18} /></a>
+              <a className="vt-button vt-button-ghost" href="#planos">Ver todos os planos</a>
             </div>
-            <ul className="vt-hero-tags">
-              <li>Economia</li>
-              <li>Bem-estar</li>
-              <li>Saúde</li>
-              <li>Benefícios exclusivos</li>
-            </ul>
           </div>
           <div className="vt-hero-art">
             <img
@@ -382,10 +296,7 @@ function HomePage() {
           <div className="vt-section-heading">
             <span className="vt-eyebrow vt-eyebrow-dark">BENEFÍCIOS</span>
             <h2>Tudo isso em um só clube.</h2>
-            <p>
-              Um universo de benefícios pensado para facilitar sua vida e ajudar
-              você a economizar de verdade no dia a dia.
-            </p>
+            <p>Benefícios essenciais para cuidar de você e da sua família.</p>
           </div>
           <div className="vt-benefits-grid">
             {benefits.map((benefit) => (
@@ -399,29 +310,6 @@ function HomePage() {
             ))}
           </div>
 
-          <div className="vt-discover">
-            <h3>Você provavelmente ainda não conhece tudo o que pode aproveitar.</h3>
-            <p>
-              Converse com nossa equipe e descubra suas vantagens.
-            </p>
-            <div className="vt-discover-grid">
-              <div>
-                <BadgePercent size={26} />
-                <strong>MAIS ECONOMIA</strong>
-                <p>Benefícios que ajudam seu dinheiro render muito mais.</p>
-              </div>
-              <div>
-                <HeartPulse size={26} />
-                <strong>MAIS CUIDADO</strong>
-                <p>Saúde e bem-estar para você e toda a sua família.</p>
-              </div>
-              <div>
-                <ShieldCheck size={26} />
-                <strong>MAIS PRATICIDADE</strong>
-                <p>Vários benefícios reunidos em um único lugar.</p>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -484,7 +372,7 @@ function HomePage() {
               <span className="vt-plan-badge vt-totalpass-badge">TITULAR + 4 DEPENDENTES</span>
               <h3>TotalPass Família</h3>
               <p className="vt-totalpass-for">
-                Para até 5 pessoas, com o menor custo por pessoa do clube.
+                Associação anual para até 5 pessoas.
               </p>
               <ul className="vt-plan-features vt-totalpass-features">
                 <li><Check size={17} /> 1 titular + até 4 dependentes</li>
