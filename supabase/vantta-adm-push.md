@@ -26,6 +26,8 @@ A chave pública precisa ser a mesma nos dois ambientes:
 
 A chave privada existe **somente** no Supabase como secret `VAPID_PRIVATE_KEY`.
 
+A aplicação lê exclusivamente `VITE_VAPID_PUBLIC_KEY` em `src/lib/site-config.ts`. O valor deve ser a **chave pública** correspondente ao secret Supabase `VAPID_PUBLIC_KEY` (nunca `VAPID_PRIVATE_KEY`): base64url com 87 caracteres sem padding ou 88 com padding, sem aspas nem espaços, decodificando para exatamente 65 bytes cujo primeiro byte é `0x04` (ponto P-256 não comprimido). Se o valor estiver ausente ou malformado, o ADM informa isso antes de tentar a assinatura. Não versione arquivos `.env`; configure a variável no ambiente de build e gere uma nova publicação após qualquer correção.
+
 ## 2. Executar o SQL
 
 No Supabase Dashboard do projeto `wiulegwshqyqssnkmlbf`, abra **SQL Editor → New query**, cole e execute o arquivo:
@@ -96,7 +98,7 @@ Idempotência:
 
 ## 6. Ativar e testar
 
-1. Configure `VITE_VAPID_PUBLIC_KEY` no ambiente de build do site e publique um novo build. A chave pública não é segredo; não adicione a chave privada a nenhuma variável `VITE_*`.
+1. Configure `VITE_VAPID_PUBLIC_KEY` no ambiente de build do site com o mesmo valor público de `VAPID_PUBLIC_KEY` no Supabase; confirme 87–88 caracteres e decodificação para 65 bytes iniciados por `0x04`. Não versione `.env`; depois de corrigir a variável, publique um novo build. A chave pública não é segredo; não adicione a chave privada a nenhuma variável `VITE_*`.
 2. Abra `https://vanttaclube.lovable.app/adm-vantta` (ou o domínio publicado do ADM), entre com um e-mail da allowlist e localize **Notificações do ADM**.
 3. No computador, use Chrome/Edge/Firefox atualizado em HTTPS e clique **Ativar neste dispositivo**. Permita notificações quando o navegador perguntar.
 4. No iPhone/iPad (iOS/iPadOS 16.4 ou superior): abra no Safari, toque em **Compartilhar → Adicionar à Tela de Início**, abra o ADM pelo ícone instalado, entre e então ative as notificações. Uma aba Safari comum não habilita Web Push no iOS.
