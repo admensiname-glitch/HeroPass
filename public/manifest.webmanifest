@@ -1,6 +1,6 @@
 {
   "name": "Painel Vantta",
-  "short_name": "Vantta ADM",
+  "short_name": "Vantta",
   "description": "Painel administrativo da Vantta Clube",
   "id": "/adm-vantta",
   "start_url": "/adm-vantta",
