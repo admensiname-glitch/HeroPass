@@ -1,0 +1,63 @@
+name: Vantta push setup (temporario)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rotate-vapid:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gerar novo VAPID e atualizar secrets Supabase e .env
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          node <<'NODE'
+          const crypto = require('crypto');
+          const fs = require('fs');
+          (async () => {
+            if (!process.env.SUPABASE_ACCESS_TOKEN) throw new Error('SUPABASE_ACCESS_TOKEN ausente');
+            const ecdh = crypto.createECDH('prime256v1');
+            ecdh.generateKeys();
+            let priv = ecdh.getPrivateKey();
+            if (priv.length < 32) priv = Buffer.concat([Buffer.alloc(32 - priv.length), priv]);
+            const pub = ecdh.getPublicKey(null, 'uncompressed');
+            if (pub.length !== 65 || priv.length !== 32) throw new Error('tamanhos de chave invalidos');
+            const publicKey = pub.toString('base64url');
+            const privateKey = priv.toString('base64url');
+            if (publicKey.length !== 87 || privateKey.length !== 43) throw new Error('comprimentos base64url invalidos');
+            console.log('::add-mask::' + privateKey);
+            const ref = 'wiulegwshqyqssnkmlbf';
+            const headers = { Authorization: 'Bearer ' + process.env.SUPABASE_ACCESS_TOKEN, 'Content-Type': 'application/json' };
+            const body = [
+              { name: 'VAPID_PUBLIC_KEY', value: publicKey },
+              { name: 'VAPID_PRIVATE_KEY', value: privateKey }
+            ];
+            let res = await fetch('https://api.supabase.com/v1/projects/' + ref + '/secrets', { method: 'POST', headers, body: JSON.stringify(body) });
+            let txt = await res.text();
+            if (!res.ok) throw new Error('Supabase POST ' + res.status + ': ' + txt.slice(0, 300));
+            console.log('Supabase secrets atualizados, HTTP ' + res.status);
+            res = await fetch('https://api.supabase.com/v1/projects/' + ref + '/secrets', { headers });
+            txt = await res.text();
+            if (res.ok) {
+              const list = JSON.parse(txt);
+              for (const item of body) {
+                const found = list.find((s) => s.name === item.name);
+                const digest = crypto.createHash('sha256').update(item.value).digest('hex');
+                console.log(item.name + ' presente=' + !!found + ' digest_confere=' + (!!found && found.digest === digest));
+              }
+            } else {
+              console.log('Supabase GET de verificacao HTTP ' + res.status);
+            }
+            fs.writeFileSync('.env', 'VITE_VAPID_PUBLIC_KEY=' + publicKey + '\n');
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### Novo VAPID (chave publica)\n\nVITE_VAPID_PUBLIC_KEY=' + publicKey + '\n');
+            console.log('VITE_VAPID_PUBLIC_KEY=' + publicKey);
+          })().catch((e) => { console.error(e.message); process.exit(1); });
+          NODE
+      - name: Commitar .env com a nova chave publica
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .env
+          git commit -m "chore(vantta): rotacionar chave publica VAPID no .env"
+          git push
