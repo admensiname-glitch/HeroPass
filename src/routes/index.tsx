@@ -48,6 +48,7 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-hero.jpg" },
+      { property: "og:image:alt", content: "Vantta Clube — benefícios Wellhub e TotalPass" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Vantta Clube | Wellhub e TotalPass para pessoa física" },
       {
@@ -56,7 +57,10 @@ export const Route = createFileRoute("/")({
       },
       { name: "twitter:image", content: "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-hero.jpg" },
     ],
-    links: [{ rel: "canonical", href: "https://vanttaclube.lovable.app/" }],
+    links: [
+      { rel: "canonical", href: "https://vanttaclube.lovable.app/" },
+      { rel: "preload", as: "image", href: "https://wiulegwshqyqssnkmlbf.supabase.co/storage/v1/object/public/site-assets/vantta-hero.jpg", fetchPriority: "high" },
+    ],
   }),
   component: HomePage,
 });
@@ -172,9 +176,9 @@ const steps = [
 const faqs = [
   { question: "Quanto custa a associação?", answer: "No Wellhub, os planos anuais são: Individual R$ 149,90, Duplo R$ 269,90, Triplo R$ 369,90 e Quarteto R$ 469,90. O TotalPass Família custa R$ 250,00/ano. A mensalidade do aplicativo é separada e paga diretamente nele." },
   { question: "Como posso pagar?", answer: "A associação é paga à vista via Pix. O total corresponde ao valor anual do plano escolhido." },
-  { question: "Como funciona a criação da conta?", answer: "Primeiro você preenche seus dados e cria seu cadastro Vantta. Depois, segue para o pagamento da associação via Pix." },
+  { question: "Quando preciso criar minha conta Vantta?", answer: "A criação da conta antes do pagamento é necessária somente para o TotalPass. Na contratação Wellhub, você informa os dados para o checkout e segue diretamente para o pagamento via Pix." },
   { question: "O que está incluído no TotalPass Família?", answer: "A associação TotalPass Família custa R$ 250,00/ano e inclui 1 titular e até 4 dependentes. A mensalidade do aplicativo é separada." },
-  { question: "Como faço para contratar?", answer: "Escolha Wellhub ou TotalPass, informe os dados solicitados, conclua seu cadastro e siga para o pagamento via Pix. Se precisar, fale com nossa equipe pelo WhatsApp." },
+  { question: "Como faço para contratar?", answer: "Escolha Wellhub ou TotalPass e siga as etapas indicadas. No TotalPass, você cria sua conta Vantta antes do pagamento; no Wellhub, segue diretamente para o checkout Pix. Se precisar, fale com nossa equipe pelo WhatsApp." },
 ];
 
 function HomePage() {
@@ -216,9 +220,9 @@ function HomePage() {
           <div className="vt-hero-copy">
             <span className="vt-eyebrow">WELLHUB E TOTALPASS PARA PESSOA FÍSICA</span>
             <h1>Wellhub e TotalPass sem vínculo com empresa.<span style={{ display: "block" }}>Wellhub a partir de R$ 149,90/ano.</span></h1>
-            <p>Escolha seu plano, crie sua conta Vantta e siga para o pagamento via Pix.</p>
+            <p>Escolha sua plataforma e siga para a contratação com os dados necessários.</p>
             <div className="vt-hero-actions">
-              <a className="vt-button vt-button-primary" href="/contratar?plano=Individual">Contratar agora <ArrowRight size={18} /></a>
+              <a className="vt-button vt-button-primary" href="/contratar?plano=Individual" aria-label="Contratar plano Wellhub Individual por R$ 149,90 ao ano">Contratar agora <ArrowRight size={18} /></a>
               <a className="vt-button vt-button-ghost" href="#planos">Ver todos os planos</a>
             </div>
           </div>
@@ -382,9 +386,10 @@ function HomePage() {
             </div>
             <div className="vt-totalpass-price-box">
               <p className="vt-totalpass-price">R$ 250,00<small> /ano</small></p>
-              <p className="vt-totalpass-per">R$ 50,00 por pessoa/ano</p>
-              <a className="vt-button vt-button-primary vt-plan-cta" href="/contratar?plano=TotalPass" aria-label="Contratar TotalPass Família">
-                Contratar TotalPass <ArrowRight size={17} />
+              <p className="vt-totalpass-per">R$ 50,00 por pessoa/ano · titular + até 4 dependentes</p>
+              <p className="vt-totalpass-payment-note">Associação anual. Mensalidade do aplicativo paga separadamente.</p>
+              <a className="vt-button vt-button-primary vt-plan-cta" href="/contratar?plano=TotalPass" aria-label="Contratar TotalPass Família por R$ 250,00 ao ano">
+                Contratar por R$ 250,00/ano <ArrowRight size={17} />
               </a>
             </div>
           </article>
@@ -458,23 +463,23 @@ function HomePage() {
           </div>
           <div className="vt-faq-list">
             {faqs.map((faq, index) => (
-              <div className={`vt-faq-item ${openFaq === index ? "is-open" : ""}`} key={faq.question}>
-                <button
-                  type="button"
-                  onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                  aria-expanded={openFaq === index}
-                  aria-controls={`faq-resposta-${index}`}
-                  id={`faq-pergunta-${index}`}
-                >
-                  <span>{faq.question}</span>
-                  <ChevronDown size={19} aria-hidden="true" />
-                </button>
-                {openFaq === index && (
-                  <p id={`faq-resposta-${index}`} role="region" aria-labelledby={`faq-pergunta-${index}`}>
-                    {faq.answer}
-                  </p>
-                )}
-              </div>
+              <article className={`vt-faq-item ${openFaq === index ? "is-open" : ""}`} key={faq.question}>
+                <h3 className="vt-faq-question">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                    aria-expanded={openFaq === index}
+                    aria-controls={`faq-resposta-${index}`}
+                    id={`faq-pergunta-${index}`}
+                  >
+                    <span>{faq.question}</span>
+                    <ChevronDown size={19} aria-hidden="true" />
+                  </button>
+                </h3>
+                <div id={`faq-resposta-${index}`} role="region" aria-labelledby={`faq-pergunta-${index}`} hidden={openFaq !== index}>
+                  <p>{faq.answer}</p>
+                </div>
+              </article>
             ))}
           </div>
         </div>
